@@ -1,0 +1,475 @@
+"""
+form_signers.py
+
+File containing the signer objects that run the PDF Signing Code
+
+The two main signer objects are:
+FormASigner: the signer for the A series of Forms
+FormBSigner: the signer for the B series of Forms
+
+src/pdf_cred/demo_scripts/pdf_generation.py shows some quick demos on how these objects are used
+generally you will initialize the object then use the .sign_form() method
+"""
+
+import os
+import pymupdf
+from typing import Literal, Generator
+from functools import cached_property
+from pydantic import BaseModel
+from pdf_cred.datatypes.field_locations import (
+    ObserverFormBase,
+    ObserverFormALocations,
+    ObserverFormBLocations,
+    ObserverAppointeeField,
+)
+from pdf_cred.datatypes.record_defintions import (
+    ObserverRecord,
+    AppointmentRecord,
+    SignatureRecord,
+    CentralCommitteeSignaturesRecord,
+    CandidateSignatureRecord,
+    BallotCommitteeSignatureRecord,
+    ObserverPrecinctRecord,
+)
+from pdf_cred.utils.path import FORMS_PATH
+
+SIGN_OPTIONS = Literal["central_committee", "candidates", "ballot_committee"]
+
+
+# TODO: add logic to try and figure out if we are trying to put too much text in a form section
+class FormSignerBase(BaseModel):
+    form_locations: ObserverFormBase
+    observers: list[ObserverRecord]
+    appointment: AppointmentRecord
+    signatures: SignatureRecord
+
+    @cached_property
+    def font(self) -> pymupdf.Font:
+        return pymupdf.Font("Helvetica")
+
+    @cached_property
+    def text_color(self) -> tuple[int, int, int]:
+        return 0, 0, 0  # (0,0,0) means the color of the text is black
+
+    @cached_property
+    def pdf_document(self) -> pymupdf.Document:
+        blank_form = os.path.join(FORMS_PATH, self.form_locations.form_name + ".pdf")
+        return pymupdf.open(blank_form)
+
+    def _validate_options(self, signature_option: SIGN_OPTIONS):
+        if signature_option == "central_committee":
+            if not isinstance(self.signatures, CentralCommitteeSignaturesRecord):
+                raise Exception(
+                    f"ERROR: Cannot use option 'central_committee'. signatures field needs to be of type CentralCommitteeSignaturesRecord not: {type(self.signatures)}"
+                )
+            if self.form_locations.central_committee_signature_field is None:
+                raise Exception(
+                    f"ERROR: Cannot use option 'central_committee'. Form Definition is missing CentralCommitteeSignaturesField: {self.form_locations.form_name}"
+                )
+        elif signature_option == "candidates":
+            if not isinstance(self.signatures, CandidateSignatureRecord):
+                raise Exception(
+                    f"ERROR: Cannot use option 'candidates'. signatures field needs to be of type CandidateSignaturesRecord not: {type(self.signatures)}"
+                )
+            if self.form_locations.candidate_signature_field is None:
+                raise Exception(
+                    f"ERROR: Cannot use option 'candidates'. Form Definition is missing CandidateSignaturesField: {self.form_locations.form_name}"
+                )
+        elif signature_option == "ballot_committee":
+            if not isinstance(self.signatures, BallotCommitteeSignatureRecord):
+                raise Exception(
+                    f"ERROR: Cannot use option 'ballot_committee'. signatures field needs to be of type BallotCommitteeSignaturesRecord not: {type(self.signatures)}"
+                )
+            if self.form_locations.ballot_committee_signature_field is None:
+                raise Exception(
+                    f"ERROR: Cannot use option 'ballot_committee'. Form Definition is missing BallotCommitteeSignaturesField: {self.form_locations.form_name}"
+                )
+        else:
+            raise ValueError(
+                f"ERROR: unknown signature option detected: {signature_option}"
+            )
+
+    def add_date_text(self, date: str):
+        text_writer = pymupdf.TextWriter(
+            self.pdf_document[0].rect, color=self.text_color
+        )
+        text_writer.append(
+            pos=self.form_locations.date_today, text=date, font=self.font
+        )
+        text_writer.write_text(self.pdf_document[0])
+
+    def add_central_committee_signature_text(self):
+        text_writer = pymupdf.TextWriter(
+            self.pdf_document[0].rect, color=self.text_color
+        )
+        # add name of country or state
+        text_writer.append(
+            pos=self.form_locations.central_committee_signature_field.county_or_state_name,
+            text=self.signatures.county_or_state_name,
+            font=self.font,
+        )
+        # add name of party
+        text_writer.append(
+            pos=self.form_locations.central_committee_signature_field.party_name,
+            text=self.signatures.party_name,
+            font=self.font,
+        )
+        # add checkbox x
+        text_writer.append(
+            pos=self.form_locations.central_committee_signature_field.check_box,
+            text="X",
+            font=self.font,
+        )
+        text_writer.write_text(self.pdf_document[0])
+
+    def add_central_committee_signatures(self):
+        if len(self.signatures.signatures) != 2:
+            raise Exception(
+                f"ERROR: Expected 2 signatures for Central Committee Block, found {len(self.signatures.signatures)}"
+            )
+        page = self.pdf_document[0]
+        # add signature for chair
+        page.insert_image(
+            self.form_locations.central_committee_signature_field.chairperson_signature,
+            filename=self.signatures.signatures[0],
+        )
+        # add signature for secretary
+        page.insert_image(
+            self.form_locations.central_committee_signature_field.secretary_signature,
+            filename=self.signatures.signatures[1],
+        )
+
+    def add_candidate_text(self):
+        text_writer = pymupdf.TextWriter(
+            self.pdf_document[0].rect, color=self.text_color
+        )
+        # add checkbox x
+        text_writer.append(
+            pos=self.form_locations.candidate_signature_field.check_box,
+            text="X",
+            font=self.font,
+        )
+        text_writer.write_text(self.pdf_document[0])
+
+    # TODO: Add logic for what happens when we need like a large number of signatures
+    def add_candidate_signatures(self):
+        page = self.pdf_document[0]
+        if len(self.signatures.signatures) < 5:
+            raise Exception(
+                f"ERROR: A minimum of 5 signatures is required for Candidate Signatures Block, found {len(self.signatures.signatures)}"
+            )
+        if len(self.signatures.signatures) > len(
+            self.form_locations.candidate_signature_field.candidate_signatures
+        ):
+            raise Exception(
+                f"ERROR: More Signatures found ({len(self.signatures.signatures)}) than there are slots in the Candidate Signatures Block: ({len(self.form_locations.candidate_signature_field.candidate_signatures)})"
+            )
+
+        # add signatures for all candidates
+        for index, candidate_signature in enumerate(self.signatures.signatures):
+            page.insert_image(
+                self.form_locations.candidate_signature_field.candidate_signatures[
+                    index
+                ],
+                filename=candidate_signature,
+            )
+
+
+class FormASigner(FormSignerBase):
+    form_locations: ObserverFormALocations
+
+    def form_slot_generator(
+        self,
+    ) -> Generator[tuple[pymupdf.Page, ObserverAppointeeField], None, None]:
+        for page_number in range(
+            1, 1000
+        ):  # TODO: come up with better solution than a hard cap (or at least document)
+            self.pdf_document.fullcopy_page(pno=page_number)
+            for observer_appointee_field in self.form_locations.observer_appointees:
+                yield self.pdf_document[page_number], observer_appointee_field
+
+    def observer_generator(self) -> Generator[ObserverRecord, None, None]:
+        for observer_record in self.observers:
+            if observer_record.precinct_records is None:
+                yield observer_record
+            else:
+                for precinct_record in observer_record.precinct_records:
+                    k = 5  # how big each grouping is
+                    for precinct_groups in [
+                        precinct_record.precincts[i : i + k]
+                        for i in range(0, len(precinct_record.precincts), k)
+                    ]:
+                        individual_precinct_record = ObserverPrecinctRecord(
+                            city=precinct_record.city, precincts=precinct_groups
+                        )
+                        yield ObserverRecord(
+                            name=observer_record.name,
+                            address=observer_record.address,
+                            precinct_records=[individual_precinct_record],
+                            amended=observer_record.amended,
+                        )
+
+    def add_appointment_text(self):
+        text_writer = pymupdf.TextWriter(
+            self.pdf_document[0].rect, color=self.text_color
+        )
+        # add county
+        text_writer.append(
+            pos=self.form_locations.specify_appointment.county,
+            text=self.appointment.county,
+            font=self.font,
+        )
+        # add date of election
+        text_writer.append(
+            pos=self.form_locations.specify_appointment.date_election,
+            text=self.appointment.date_election,
+            font=self.font,
+        )
+        # add name of contest if required by form
+        if self.form_locations.specify_appointment.name_of_contest is not None:
+            if self.appointment.name_of_contest is None:
+                raise Exception(
+                    f"ERROR: Form {self.form_locations.form_name} requires 'name of contest' but isn't present for appointment record for {self.appointment}"
+                )
+            text_writer.append(
+                pos=self.form_locations.specify_appointment.name_of_contest,
+                text=self.appointment.name_of_contest,
+                font=self.font,
+            )
+        text_writer.write_text(self.pdf_document[0])
+
+    def add_observers_text_single_page(self):
+        text_writer = pymupdf.TextWriter(
+            self.pdf_document[0].rect, color=self.text_color
+        )
+        # add name
+        text_writer.append(
+            pos=self.form_locations.observer_appointees[0].name,
+            text=self.observers[0].name,
+            font=self.font,
+        )
+        # add address
+        if self.observers[0].address is None:
+            raise Exception(
+                f"ERROR: Form {self.form_locations.form_name} requires 'address' but isn't present for observer record for {self.observers[0].name}"
+            )
+        text_writer.append(
+            pos=self.form_locations.observer_appointees[0].address_line,
+            text=self.observer[0].address,
+            font=self.font,
+        )
+        # optionally check box
+        if (
+            self.form_locations.observer_appointees[0].amendment_checkbox is not None
+            and self.observers[0].amended is not None
+            and self.observers[0].amended
+        ):
+            text_writer.append(
+                pos=self.form_locations.observer_appointees[0].amendment_checkbox,
+                text="X",
+                font=self.font,
+            )
+        text_writer.write_text(self.pdf_document[0])
+
+    def add_observers_text_multipage(self):
+        form_slot_generator = self.form_slot_generator()
+        for observer in self.observer_generator():
+            page, observer_appointee_field = next(form_slot_generator)
+            text_writer = pymupdf.TextWriter(page.rect, color=self.text_color)
+            # add name
+            text_writer.append(
+                pos=observer_appointee_field.name, text=observer.name, font=self.font
+            )
+            # add address
+            if observer.address is None:
+                raise Exception()
+            text_writer.append(
+                pos=observer_appointee_field.address_line,
+                text=observer.address,
+                font=self.font,
+            )
+            if self.form_locations.form_name == "215-a":
+                # add precinct
+                if (
+                    observer.precinct_records is None
+                    or len(observer.precinct_records) == 0
+                ):
+                    raise Exception(
+                        f"ERROR: Form {self.form_locations.form_name} requires 'precinct' but isn't present for observer record for '{observer.name}'"
+                    )
+                text_writer.append(
+                    pos=observer_appointee_field.precinct_or_date_line_1,
+                    text=observer.precinct_records[0].city,
+                    font=self.font,
+                )
+                text_writer.append(
+                    pos=observer_appointee_field.precinct_or_date_line_2,
+                    text=", ".join(observer.precinct_records[0].precincts),
+                    font=self.font,
+                )
+            if self.form_locations.form_name in ["214-a", "216-a"]:
+                # add date
+                if observer.date_observation is None:
+                    raise Exception(
+                        f"ERROR: Form {self.form_locations.form_name} requires 'date of election' but isn't present for observer record for '{observer.name}'"
+                    )
+                elif isinstance(observer.date_observation, str):
+                    text_writer.append(
+                        pos=observer.precinct_or_date_line_1,
+                        text=observer.date_observation,
+                        font=self.font,
+                    )
+                elif isinstance(observer.date_observation, tuple):
+                    text_writer.append(
+                        pos=observer.precinct_or_date_line_1,
+                        text=observer.date_observation[0],
+                        font=self.font,
+                    )
+                    text_writer.append(
+                        pos=observer.precinct_or_date_line_2,
+                        text=observer.date_observation[1],
+                        font=self.font,
+                    )
+                else:
+                    raise TypeError(
+                        f"ERROR: Unexpected datatype for 'date_observation' for '{observer.name}'. Expected 'str' or 'tuple[str,str]'. Got: {type(observer.date_observation)}"
+                    )
+
+            # optionally check box
+            if (
+                observer_appointee_field.amendment_check_box is not None
+                and observer.amended is not None
+                and observer.amended
+            ):
+                text_writer.append(
+                    pos=observer_appointee_field.amendment_check_box,
+                    text="X",
+                    font=self.font,
+                )
+            text_writer.write_text(page)
+
+    def sign_form(
+        self,
+        date_today: str,
+        signature_option: SIGN_OPTIONS,
+        output_file: str,
+    ):
+        self._validate_options(signature_option)
+
+        self.add_date_text(date_today)
+        self.add_appointment_text()
+        if self.form_locations.form_name in ["214-a", "215-a", "216-a"]:
+            self.add_observers_text_multipage()
+        elif self.form_locations.form_name in ["217-a", "218-a", "219-a"]:
+            self.add_observers_text_single_page()
+        else:
+            raise Exception(
+                f"ERROR: Form name not recognized: {self.form_locations.form_name}"
+            )
+        if signature_option == "central_committee":
+            self.add_central_committee_signature_text()
+            self.add_central_committee_signatures()
+        elif signature_option == "candidates":
+            self.add_candidate_text()
+            self.add_candidate_signatures()
+        elif signature_option == "ballot_committee":
+            raise NotImplementedError(
+                "ERROR: 'ballot_committee' option not implemented"
+            )
+        else:
+            raise ValueError(
+                f"ERROR: unknown signature option detected: {signature_option}"
+            )
+        self.pdf_document.save(output_file)
+
+
+class FormBSigner(FormSignerBase):
+    form_locations: ObserverFormBLocations
+
+    def add_authorization_text(self):
+        text_writer = pymupdf.TextWriter(
+            self.pdf_document[0].rect, color=self.text_color
+        )
+        # add name
+        text_writer.append(
+            pos=self.form_locations.observer_authorization.name,
+            text=self.observers[0].name,
+            font=self.font,
+        )
+        # add country
+        text_writer.append(
+            pos=self.form_locations.observer_authorization.county,
+            text=self.appointment.county,
+            font=self.font,
+        )
+        # add precinct if required by form
+        if self.form_locations.observer_authorization.precinct is not None:
+            # add precinct
+            if (
+                self.observers[0].precinct_records is None
+                or len(self.observers[0].precinct_records) == 0
+                or len(self.observers[0].precinct_records[0].precincts) == 0
+            ):
+                raise Exception(
+                    f"ERROR: Form {self.form_locations.form_name} requires precinct but isn't present for observer: {self.observers[0].name}"
+                )
+            if (
+                len(self.observers[0].precinct_records) > 1
+                or len(self.observers[0].precinct_records[0].precincts) > 1
+            ):
+                raise Exception(
+                    f"ERROR: Form {self.form_locations.form_name} requires ONE precinct but multiple were found for: {self.observers[0].name}"
+                )
+            text_writer.append(
+                pos=self.form_locations.observer_authorization.precinct,
+                text=f"{self.observers[0].precinct_records[0].city} {self.observers[0].precinct_records[0].precincts[0]}",
+                font=self.font,
+            )
+        # add date of election
+        text_writer.append(
+            pos=self.form_locations.observer_authorization.date_election,
+            text=self.appointment.date_election,
+            font=self.font,
+        )
+        # add name of contest if required by form
+        if self.form_locations.observer_authorization.name_of_contest is not None:
+            if self.appointment.name_of_contest is None:
+                raise Exception(
+                    f"ERROR: Form {self.form_locations.form_name} requires 'name of contest' but isn't present for appointment record for {self.appointment}"
+                )
+            text_writer.append(
+                pos=self.form_locations.specify_appointment.name_of_contest,
+                text=self.appointment.name_of_contest,
+                font=self.font,
+            )
+        text_writer.write_text(self.pdf_document[0])
+
+    def sign_form(
+        self,
+        date_today: str,
+        signature_option: SIGN_OPTIONS,
+        output_file: str,
+    ):
+        self._validate_options(signature_option)
+        if len(self.observers) != 1:
+            raise Exception(
+                f"ERROR: Form B Requires one observer. Got: {len(self.observers)}"
+            )
+
+        self.add_date_text(date_today)
+        self.add_authorization_text()
+        if signature_option == "central_committee":
+            self.add_central_committee_signature_text()
+            self.add_central_committee_signatures()
+        elif signature_option == "candidates":
+            self.add_candidate_text()
+            self.add_candidate_signatures()
+        elif signature_option == "ballot_committee":
+            raise NotImplementedError(
+                "ERROR: 'ballot_committee' option not implemented"
+            )
+        else:
+            raise ValueError(
+                f"ERROR: unknown signature option detected: {signature_option}"
+            )
+        self.pdf_document.save(output_file)
