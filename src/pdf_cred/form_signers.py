@@ -106,7 +106,9 @@ class FormSignerBase(BaseModel):
             raise TypeError(
                 f"ERROR: Cannot use option 'central_committee'. signatures field needs to be of type CentralCommitteeSignaturesRecord not: {type(self.signatures)}"
             )
-        central_committee_signature_field = self.form_locations.central_committee_signature_field
+        central_committee_signature_field = (
+            self.form_locations.central_committee_signature_field
+        )
         central_committee_signature_record = self.signatures
         text_writer = pymupdf.TextWriter(
             self.pdf_document[0].rect, color=self.text_color
@@ -140,7 +142,9 @@ class FormSignerBase(BaseModel):
             raise TypeError(
                 f"ERROR: Cannot use option 'central_committee'. Form Definition is missing CentralCommitteeSignaturesField: {self.form_locations.form_name}"
             )
-        central_committee_signature_field = self.form_locations.central_committee_signature_field
+        central_committee_signature_field = (
+            self.form_locations.central_committee_signature_field
+        )
         page = self.pdf_document[0]
         # add signature for chair
         page.insert_image(
@@ -192,9 +196,7 @@ class FormSignerBase(BaseModel):
         # add signatures for all candidates
         for index, candidate_signature in enumerate(self.signatures.signatures):
             page.insert_image(
-                candidate_signature_field.candidate_signatures[
-                    index
-                ],
+                candidate_signature_field.candidate_signatures[index],
                 filename=candidate_signature,
             )
 
