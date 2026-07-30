@@ -8,7 +8,11 @@ from pdf_cred.datatypes.field_locations import (
     ObserverFormALocations,
 )
 from pdf_cred.datatypes.compound_records import ObserverNoticeRecord
-from pdf_cred.datatypes.record_defintions import ObserverRecord, ObserverPrecinctRecord
+from pdf_cred.datatypes.record_defintions import (
+    ObserverRecord,
+    ObserverPrecinctRecord,
+    CentralCommitteeSignaturesRecord,
+)
 from pdf_cred.form_signers import FormBSigner, FormASigner
 from pdf_cred.data_preprocessing import observer_data_generator
 from pdf_cred.utils.path import CONFIG_PATH, OUTPUT_PATH, DATA_PATH
@@ -38,54 +42,74 @@ def csv_form_runner_form_a():
         amended_key="Amended",
     )
 
-    notice_records : list[ObserverNoticeRecord] = []
+    notice_records: list[ObserverNoticeRecord] = []
     for observer, appointment, signatures in data_generator:
-        found_notice_record : None | ObserverNoticeRecord = None
+        found_notice_record: None | ObserverNoticeRecord = None
         for notice_record in notice_records:
-            if notice_record.appointment == appointment and notice_record.signatures == signatures:
+            if (
+                notice_record.appointment == appointment
+                and notice_record.signatures == signatures
+            ):
                 found_notice_record = notice_record
                 break
         if found_notice_record is None:
             notice_records.append(
                 ObserverNoticeRecord(
-                    appointment=appointment,
-                    signatures=signatures,
-                    observers=[observer]
+                    appointment=appointment, signatures=signatures, observers=[observer]
                 )
             )
         else:
-            found_observer_record : None | ObserverRecord = None
+            found_observer_record: None | ObserverRecord = None
             for observer_record in found_notice_record.observers:
-                if observer_record.name == observer.name and observer_record.amended == observer.amended:
+                if (
+                    observer_record.name == observer.name
+                    and observer_record.amended == observer.amended
+                ):
                     found_observer_record = observer_record
                     break
-            if found_observer_record is None:
+            if (
+                found_observer_record is None
+                or found_observer_record.precinct_records is None
+                or observer.precinct_records is None
+            ):
+                # if we haven't found this observer on this notice
+                # OR if the observer has no precinct records then
+                # just add them since only precincts can be combined
                 found_notice_record.observers.append(observer)
             else:
-                found_precinct_record : None | ObserverPrecinctRecord = None
-                for precinct_record in found_observer_record.precinct_records:
-                    if precinct_record.city == observer.precinct_records[0].city:
-                        found_precinct_record = precinct_record
-                        break
+                found_precinct_record: None | ObserverPrecinctRecord = None
+                if found_observer_record.precinct_records is not None:
+                    for precinct_record in found_observer_record.precinct_records:
+                        if precinct_record.city == observer.precinct_records[0].city:
+                            found_precinct_record = precinct_record
+                            break
                 if found_precinct_record is None:
                     found_observer_record.precinct_records += observer.precinct_records
                 else:
-                    found_precinct_record.precincts.append(observer.precinct_records[0].precincts[0])
+                    found_precinct_record.precincts.append(
+                        observer.precinct_records[0].precincts[0]
+                    )
 
     for notice_record in notice_records:
-        name=notice_record.signatures.county_or_state_name
+        if not isinstance(notice_record.signatures, CentralCommitteeSignaturesRecord):
+            raise TypeError(
+                f"ERROR: 'CentralCommitteeSignatureRecord' is required not '{type(notice_record.signatures)}'"
+            )
+        name = notice_record.signatures.county_or_state_name
 
         # form 215A
         form_signer = FormASigner(
             form_locations=form215A,
             observers=notice_record.observers,
             appointment=notice_record.appointment,
-            signatures=notice_record.signatures
+            signatures=notice_record.signatures,
         )
         form_signer.sign_form(
             date_today="07/23/2026",
             signature_option="central_committee",
-            output_file=os.path.join(OUTPUT_PATH, f"test_central_committee_form_215A_{name}.pdf"),
+            output_file=os.path.join(
+                OUTPUT_PATH, f"test_central_committee_form_215A_{name}.pdf"
+            ),
         )
 
 
