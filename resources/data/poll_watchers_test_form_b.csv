@@ -1,0 +1,4 @@
+Observer Name,Observer Address,County,Precinct City,Precinct Name,Party,Chair Signature,Secretary Signature,Amended
+John Smith,"1234 Place Ave, Columbus, OH 43085",Franklin,Columbus,1A,Democratic,resources/signatures/TestSignature.jpg,resources/signatures/TestSignature.jpg,No
+Jane Smith,"4321 Avenue Pl, Columbus, OH 43085",Franklin,Columbus,3B,Democratic,resources/signatures/TestSignature.jpg,resources/signatures/TestSignature.jpg,Yes
+Michael Michaelson,"1111 Central Cir, Columbus, OH 43085",Franklin,Columbus,2F,Democratic,resources/signatures/TestSignature.jpg,resources/signatures/TestSignature.jpg,No
