@@ -58,29 +58,29 @@ class FormSignerBase(BaseModel):
     def _validate_options(self, signature_option: SIGN_OPTIONS):
         if signature_option == "central_committee":
             if not isinstance(self.signatures, CentralCommitteeSignaturesRecord):
-                raise Exception(
+                raise TypeError(
                     f"ERROR: Cannot use option 'central_committee'. signatures field needs to be of type CentralCommitteeSignaturesRecord not: {type(self.signatures)}"
                 )
             if self.form_locations.central_committee_signature_field is None:
-                raise Exception(
+                raise TypeError(
                     f"ERROR: Cannot use option 'central_committee'. Form Definition is missing CentralCommitteeSignaturesField: {self.form_locations.form_name}"
                 )
         elif signature_option == "candidates":
             if not isinstance(self.signatures, CandidateSignatureRecord):
-                raise Exception(
+                raise TypeError(
                     f"ERROR: Cannot use option 'candidates'. signatures field needs to be of type CandidateSignaturesRecord not: {type(self.signatures)}"
                 )
             if self.form_locations.candidate_signature_field is None:
-                raise Exception(
+                raise TypeError(
                     f"ERROR: Cannot use option 'candidates'. Form Definition is missing CandidateSignaturesField: {self.form_locations.form_name}"
                 )
         elif signature_option == "ballot_committee":
             if not isinstance(self.signatures, BallotCommitteeSignatureRecord):
-                raise Exception(
+                raise TypeError(
                     f"ERROR: Cannot use option 'ballot_committee'. signatures field needs to be of type BallotCommitteeSignaturesRecord not: {type(self.signatures)}"
                 )
             if self.form_locations.ballot_committee_signature_field is None:
-                raise Exception(
+                raise TypeError(
                     f"ERROR: Cannot use option 'ballot_committee'. Form Definition is missing BallotCommitteeSignaturesField: {self.form_locations.form_name}"
                 )
         else:
@@ -98,24 +98,34 @@ class FormSignerBase(BaseModel):
         text_writer.write_text(self.pdf_document[0])
 
     def add_central_committee_signature_text(self):
+        if self.form_locations.central_committee_signature_field is None:
+            raise TypeError(
+                f"ERROR: Cannot use option 'central_committee'. Form Definition is missing CentralCommitteeSignaturesField: {self.form_locations.form_name}"
+            )
+        if not isinstance(self.signatures, CentralCommitteeSignaturesRecord):
+            raise TypeError(
+                f"ERROR: Cannot use option 'central_committee'. signatures field needs to be of type CentralCommitteeSignaturesRecord not: {type(self.signatures)}"
+            )
+        central_committee_signature_field = self.form_locations.central_committee_signature_field
+        central_committee_signature_record = self.signatures
         text_writer = pymupdf.TextWriter(
             self.pdf_document[0].rect, color=self.text_color
         )
         # add name of country or state
         text_writer.append(
-            pos=self.form_locations.central_committee_signature_field.county_or_state_name,
-            text=self.signatures.county_or_state_name,
+            pos=central_committee_signature_field.county_or_state_name,
+            text=central_committee_signature_record.county_or_state_name,
             font=self.font,
         )
         # add name of party
         text_writer.append(
-            pos=self.form_locations.central_committee_signature_field.party_name,
-            text=self.signatures.party_name,
+            pos=central_committee_signature_field.party_name,
+            text=central_committee_signature_record.party_name,
             font=self.font,
         )
         # add checkbox x
         text_writer.append(
-            pos=self.form_locations.central_committee_signature_field.check_box,
+            pos=central_committee_signature_field.check_box,
             text="X",
             font=self.font,
         )
@@ -126,25 +136,35 @@ class FormSignerBase(BaseModel):
             raise Exception(
                 f"ERROR: Expected 2 signatures for Central Committee Block, found {len(self.signatures.signatures)}"
             )
+        if self.form_locations.central_committee_signature_field is None:
+            raise TypeError(
+                f"ERROR: Cannot use option 'central_committee'. Form Definition is missing CentralCommitteeSignaturesField: {self.form_locations.form_name}"
+            )
+        central_committee_signature_field = self.form_locations.central_committee_signature_field
         page = self.pdf_document[0]
         # add signature for chair
         page.insert_image(
-            self.form_locations.central_committee_signature_field.chairperson_signature,
+            central_committee_signature_field.chairperson_signature,
             filename=self.signatures.signatures[0],
         )
         # add signature for secretary
         page.insert_image(
-            self.form_locations.central_committee_signature_field.secretary_signature,
+            central_committee_signature_field.secretary_signature,
             filename=self.signatures.signatures[1],
         )
 
     def add_candidate_text(self):
+        if self.form_locations.candidate_signature_field is None:
+            raise TypeError(
+                f"ERROR: Cannot use option 'candidates'. Form Definition is missing CandidateSignaturesField: {self.form_locations.form_name}"
+            )
+        candidate_signature_field = self.form_locations.candidate_signature_field
         text_writer = pymupdf.TextWriter(
             self.pdf_document[0].rect, color=self.text_color
         )
         # add checkbox x
         text_writer.append(
-            pos=self.form_locations.candidate_signature_field.check_box,
+            pos=candidate_signature_field.check_box,
             text="X",
             font=self.font,
         )
@@ -152,13 +172,18 @@ class FormSignerBase(BaseModel):
 
     # TODO: Add logic for what happens when we need like a large number of signatures
     def add_candidate_signatures(self):
+        if self.form_locations.candidate_signature_field is None:
+            raise TypeError(
+                f"ERROR: Cannot use option 'candidates'. Form Definition is missing CandidateSignaturesField: {self.form_locations.form_name}"
+            )
+        candidate_signature_field = self.form_locations.candidate_signature_field
         page = self.pdf_document[0]
         if len(self.signatures.signatures) < 5:
             raise Exception(
                 f"ERROR: A minimum of 5 signatures is required for Candidate Signatures Block, found {len(self.signatures.signatures)}"
             )
         if len(self.signatures.signatures) > len(
-            self.form_locations.candidate_signature_field.candidate_signatures
+            candidate_signature_field.candidate_signatures
         ):
             raise Exception(
                 f"ERROR: More Signatures found ({len(self.signatures.signatures)}) than there are slots in the Candidate Signatures Block: ({len(self.form_locations.candidate_signature_field.candidate_signatures)})"
@@ -167,7 +192,7 @@ class FormSignerBase(BaseModel):
         # add signatures for all candidates
         for index, candidate_signature in enumerate(self.signatures.signatures):
             page.insert_image(
-                self.form_locations.candidate_signature_field.candidate_signatures[
+                candidate_signature_field.candidate_signatures[
                     index
                 ],
                 filename=candidate_signature,
