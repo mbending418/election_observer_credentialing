@@ -11,6 +11,7 @@ dependencies = [
     "click (>=8.4.2,<9.0.0)",
     "pymupdf (>=1.28.0,<2.0.0)",
     "pydantic (>=2.13.4,<3.0.0)",
+    "pandas (>=3.0.5,<4.0.0)",
 ]
 
 [tool.poetry]
@@ -24,8 +25,10 @@ build-backend = "poetry.core.masonry.api"
 dev = [
     "black (>=26.5.1,<27.0.0)",
     "mypy (>=2.3.0,<3.0.0)",
-    "jupyter (>=1.1.1,<2.0.0)"
+    "jupyter (>=1.1.1,<2.0.0)",
+    "pandas-stubs (>=3.0.3.260530,<4.0.0.0)"
 ]
 
 [project.scripts]
 pdf_generation_demo = "pdf_cred.demo_scripts.pdf_generation:run_sign_pdf"
+pdf_from_csv_demo = "pdf_cred.demo_scripts.generate_pdf_from_csv:run_csv_sign"
