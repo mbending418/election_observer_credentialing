@@ -13,7 +13,7 @@ generally you will initialize the object then use the .sign_form() method
 
 import os
 import pymupdf
-from typing import Literal, Generator
+from typing import Generator
 from functools import cached_property
 from pydantic import BaseModel
 from pdf_cred.datatypes.field_locations import (
@@ -32,8 +32,7 @@ from pdf_cred.datatypes.record_defintions import (
     ObserverPrecinctRecord,
 )
 from pdf_cred.utils.path import FORMS_PATH
-
-SIGN_OPTIONS = Literal["central_committee", "candidates", "ballot_committee"]
+from pdf_cred.datatypes.typing import SIGN_OPTIONS
 
 
 # TODO: add logic to try and figure out if we are trying to put too much text in a form section
