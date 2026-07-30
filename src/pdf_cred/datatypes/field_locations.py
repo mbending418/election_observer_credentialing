@@ -49,6 +49,7 @@ class CentralCommitteeSignaturesField(BaseModel):
     chairperson_signature (tuple[int, int, int, int]): Location of the blank for "Chairperson"
     secretary_signature (tuple[int, int, int, int]): Location of the blank for "Secretary"
     """
+
     check_box: tuple[int, int]
     county_or_state_name: tuple[int, int]
     party_name: tuple[int, int]
@@ -64,6 +65,7 @@ class CandidateSignaturesField(BaseModel):
     check_box (tuple[int, int]): Location of the checkbox indicating to use this block
     candidate_signatures (list[tuple[int, int, int, int]]): Location of the blanks for the Candidates' signatures
     """
+
     check_box: tuple[int, int]
     candidate_signatures: list[tuple[int, int, int, int]]
 
@@ -79,6 +81,7 @@ class BallotCommitteeSignaturesField(BaseModel):
     committee_name (tuple[int, int]): Location of the blank for "Name of Committee if Applicable"
     committee_signatures (list[tuple[int, int, int, int]]): Location of the blanks for the Committee Member signatures
     """
+
     check_box: tuple[int, int]
     committee_stance: tuple[int, int]
     committee_issue: tuple[int, int]
@@ -97,6 +100,7 @@ class SpecifyAppointmentField(BaseModel):
     date_election (tuple[int, int]): Location of the blank "Date of Election"
     name_of_contest (None | tuple[int, int]): Location of the blank "Name of Contest"
     """
+
     county: tuple[int, int]
     date_election: tuple[int, int]
     name_of_contest: None | tuple[int, int] = Field(default=None)
@@ -114,6 +118,7 @@ class ObserverAppointeeField(BaseModel):
     precinct_or_date_line_2 (None | tuple[int, int]): Location of the second blank for "Precinct(s)" or "Date(s)"
     amendment_check_box (None | tuple[int, int]): Location of the checkbox indicating "Substitution/Amendment"
     """
+
     name: tuple[int, int]
     address_line: tuple[int, int]
     # address_line_2: None | tuple[int, int] = Field(default=None) # TODO: validate we don't need a second address line
@@ -135,6 +140,7 @@ class ObserverAuthorizationField(BaseModel):
     date_election (tuple[int, int]): Location of the blank "Date of Election"
     name_of_contest (None | tuple[int, int]): Location of the blank "Name of Contest"
     """
+
     name: tuple[int, int]
     county: tuple[int, int]
     precinct: None | tuple[int, int] = Field(default=None)

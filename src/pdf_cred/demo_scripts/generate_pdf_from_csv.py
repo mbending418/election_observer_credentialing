@@ -23,12 +23,13 @@ with open(os.path.join(CONFIG_PATH, "215-a.json"), "r") as json_file:
     form215A_dict = json.load(json_file)
 form215A: ObserverFormALocations = ObserverFormALocations(**form215A_dict)
 
+
 def csv_form_runner():
 
     observer_df = pd.read_csv(os.path.join(DATA_PATH, "poll_watchers_test.csv"))
     data_generator = observer_data_generator(
-        df = observer_df,
-        signature_option = "central_committee",
+        df=observer_df,
+        signature_option="central_committee",
         observer_name_key="Observer Name",
         observer_address_key="Observer Address",
         county_name_key="County",
@@ -36,8 +37,8 @@ def csv_form_runner():
         precinct_city_key="Precinct City",
         precinct_name_key="Precinct Name",
         county_or_state_key="County",
-        party_name_key="Party")
-
+        party_name_key="Party",
+    )
 
     for observer, appointment, signatures in data_generator:
         name = observer.name.replace(" ", "_")

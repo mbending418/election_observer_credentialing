@@ -1,30 +1,38 @@
 import pandas as pd
 from typing import Generator
 
-from pdf_cred.datatypes.record_defintions import ObserverRecord, ObserverPrecinctRecord, AppointmentRecord, \
-    SignatureRecord, CentralCommitteeSignaturesRecord, CandidateSignatureRecord, BallotCommitteeSignatureRecord
+from pdf_cred.datatypes.record_defintions import (
+    ObserverRecord,
+    ObserverPrecinctRecord,
+    AppointmentRecord,
+    SignatureRecord,
+    CentralCommitteeSignaturesRecord,
+    CandidateSignatureRecord,
+    BallotCommitteeSignatureRecord,
+)
 from pdf_cred.datatypes.typing import SIGN_OPTIONS
 
 DATE_OF_ELECTION_DEFAULT = "11/03/2026"
 
+
 def observer_data_generator(
-        df : pd.DataFrame,
-        signature_option: SIGN_OPTIONS,
-        observer_name_key: str,
-        observer_address_key: str,
-        county_name_key: str,
-        signature_keys : list[str],
-        date_of_election: str = DATE_OF_ELECTION_DEFAULT,
-        precinct_city_key: None | str = None,
-        precinct_name_key: None | str = None,
-        date_observation_key: None | str = None,
-        amended_key: None | str = None,
-        name_of_contest_key: None | str = None,
-        county_or_state_key: None | str = None,
-        party_name_key: None | str = None,
-        stance_key: None | str = None,
-        issue_key: None | str = None,
-        committee_key: None | str = None
+    df: pd.DataFrame,
+    signature_option: SIGN_OPTIONS,
+    observer_name_key: str,
+    observer_address_key: str,
+    county_name_key: str,
+    signature_keys: list[str],
+    date_of_election: str = DATE_OF_ELECTION_DEFAULT,
+    precinct_city_key: None | str = None,
+    precinct_name_key: None | str = None,
+    date_observation_key: None | str = None,
+    amended_key: None | str = None,
+    name_of_contest_key: None | str = None,
+    county_or_state_key: None | str = None,
+    party_name_key: None | str = None,
+    stance_key: None | str = None,
+    issue_key: None | str = None,
+    committee_key: None | str = None,
 ) -> Generator[tuple[ObserverRecord, AppointmentRecord, SignatureRecord], None, None]:
     """
     Parses a DataFrame representing observer data (usually loaded from CSV) and
@@ -68,42 +76,54 @@ def observer_data_generator(
         observer = ObserverRecord(
             name=row[observer_name_key],
             address=row[observer_address_key],
-            precinct_records= None if precinct_record is None else [precinct_record],
-            date_observation= None if date_observation_key is None else row[date_observation_key],
-            amended= None if amended_key is None else row[amended_key]
+            precinct_records=None if precinct_record is None else [precinct_record],
+            date_observation=(
+                None if date_observation_key is None else row[date_observation_key]
+            ),
+            amended=None if amended_key is None else row[amended_key],
         )
         appointment = AppointmentRecord(
             county=row[county_name_key],
             date_election=date_of_election,
-            name_of_contest= None if name_of_contest_key is None else row[name_of_contest_key],
+            name_of_contest=(
+                None if name_of_contest_key is None else row[name_of_contest_key]
+            ),
         )
 
         if signature_option is "central_committee":
             if county_or_state_key is None:
-                raise ValueError("ERROR: signature option 'central_committee' requires column 'county_or_state'")
+                raise ValueError(
+                    "ERROR: signature option 'central_committee' requires column 'county_or_state'"
+                )
             if party_name_key is None:
-                raise ValueError("ERROR: signature option 'central_committee' requires column 'party_name'")
+                raise ValueError(
+                    "ERROR: signature option 'central_committee' requires column 'party_name'"
+                )
 
-            signatures : SignatureRecord = CentralCommitteeSignaturesRecord(
+            signatures: SignatureRecord = CentralCommitteeSignaturesRecord(
                 signatures=[row[signature_key] for signature_key in signature_keys],
-                county_or_state_name= row[county_or_state_key],
-                party_name= row[party_name_key]
+                county_or_state_name=row[county_or_state_key],
+                party_name=row[party_name_key],
             )
         elif signature_option is "candidates":
-            signatures =CandidateSignatureRecord(
+            signatures = CandidateSignatureRecord(
                 signatures=[row[signature_key] for signature_key in signature_keys]
             )
         elif signature_option is "ballot_committee":
             if stance_key is None:
-                raise ValueError("ERROR: signature option 'ballot_committee' requires column 'stance'")
+                raise ValueError(
+                    "ERROR: signature option 'ballot_committee' requires column 'stance'"
+                )
             if issue_key is None:
-                raise ValueError("ERROR: signature option 'ballot_committee' requires column 'issue'")
+                raise ValueError(
+                    "ERROR: signature option 'ballot_committee' requires column 'issue'"
+                )
 
-            signatures= BallotCommitteeSignatureRecord(
+            signatures = BallotCommitteeSignatureRecord(
                 signatures=[row[signature_key] for signature_key in signature_keys],
-                stance= row[stance_key],
-                issue= row[issue_key],
-                committee= None if committee_key is None else row[committee_key]
+                stance=row[stance_key],
+                issue=row[issue_key],
+                committee=None if committee_key is None else row[committee_key],
             )
         else:
             raise ValueError(
