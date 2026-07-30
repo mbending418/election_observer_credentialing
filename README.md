@@ -21,7 +21,9 @@ Using venv (python virtual environment)
 Using Poetry
 
     poetry run pdf_generation_demo
+    poetry run pdf_from_csv_demo
     
 Using the venv you set up earlier
     
     venv/Scripts/pdf_generation_demo
+    venv/Scripts/pdf_from_csv_demo
