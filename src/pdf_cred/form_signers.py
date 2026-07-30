@@ -254,17 +254,17 @@ class FormASigner(FormSignerBase):
             )
         text_writer.append(
             pos=self.form_locations.observer_appointees[0].address_line,
-            text=self.observer[0].address,
+            text=self.observers[0].address,
             font=self.font,
         )
         # optionally check box
         if (
-            self.form_locations.observer_appointees[0].amendment_checkbox is not None
+            self.form_locations.observer_appointees[0].amendment_check_box is not None
             and self.observers[0].amended is not None
             and self.observers[0].amended
         ):
             text_writer.append(
-                pos=self.form_locations.observer_appointees[0].amendment_checkbox,
+                pos=self.form_locations.observer_appointees[0].amendment_check_box,
                 text="X",
                 font=self.font,
             )
@@ -314,18 +314,18 @@ class FormASigner(FormSignerBase):
                     )
                 elif isinstance(observer.date_observation, str):
                     text_writer.append(
-                        pos=observer.precinct_or_date_line_1,
+                        pos=observer_appointee_field.precinct_or_date_line_1,
                         text=observer.date_observation,
                         font=self.font,
                     )
                 elif isinstance(observer.date_observation, tuple):
                     text_writer.append(
-                        pos=observer.precinct_or_date_line_1,
+                        pos=observer_appointee_field.precinct_or_date_line_1,
                         text=observer.date_observation[0],
                         font=self.font,
                     )
                     text_writer.append(
-                        pos=observer.precinct_or_date_line_2,
+                        pos=observer_appointee_field.precinct_or_date_line_2,
                         text=observer.date_observation[1],
                         font=self.font,
                     )
@@ -437,7 +437,7 @@ class FormBSigner(FormSignerBase):
                     f"ERROR: Form {self.form_locations.form_name} requires 'name of contest' but isn't present for appointment record for {self.appointment}"
                 )
             text_writer.append(
-                pos=self.form_locations.specify_appointment.name_of_contest,
+                pos=self.form_locations.observer_authorization.name_of_contest,
                 text=self.appointment.name_of_contest,
                 font=self.font,
             )

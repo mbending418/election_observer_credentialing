@@ -98,13 +98,13 @@ def sign_form_runner():
         output_file=os.path.join(OUTPUT_PATH, "test_candidate_form_215B.pdf"),
     )
     # form 215A
-    form_signer = FormASigner(
+    form_a_signer = FormASigner(
         form_locations=form215A,
         observers=[observer2 for i in range(20)],
         appointment=appointment,
         signatures=committee_signatures,
     )
-    form_signer.sign_form(
+    form_a_signer.sign_form(
         date_today="07/23/2026",
         signature_option="central_committee",
         output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_215A.pdf"),
