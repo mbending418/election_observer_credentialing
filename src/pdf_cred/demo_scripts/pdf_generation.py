@@ -1,3 +1,11 @@
+"""
+pdf_generation.py
+
+demonstrates using the form signers in form_signers.py
+and programmatically defined dummy data to create PDFs
+
+sign_form_runner() will create all the different PDFs
+"""
 import os
 import json
 import click
@@ -79,7 +87,15 @@ form214A: ObserverFormALocations = ObserverFormALocations(**form214A_dict)
 
 
 def sign_form_runner():
-
+    """
+    Use dummy data to generate:
+        a Form 214B PDF authorized by a Central Committee
+        a Form 215B PDF authorized by a Central Committee
+        a Form 215B PDF authorized by a Candidate Committee
+        a Form 215A PDF authorized by a Central Committee
+        a Form 214A PDF authroized by a Central Committee
+    :return:
+    """
     # form 214B
     # sign for central committee
     form_signer = FormBSigner(
@@ -109,6 +125,7 @@ def sign_form_runner():
         output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_215B.pdf"),
     )
 
+    # form 215B
     # sign for candidates
     form_signer = FormBSigner(
         form_locations=form215B,
@@ -122,7 +139,9 @@ def sign_form_runner():
         signature_option="candidates",
         output_file=os.path.join(OUTPUT_PATH, "test_candidate_form_215B.pdf"),
     )
+
     # form 215A
+    # sign for central committee
     form_a_signer = FormASigner(
         form_locations=form215A,
         observers=[observer2 for i in range(20)],
@@ -136,6 +155,7 @@ def sign_form_runner():
     )
 
     # form 214A
+    # sign for central committee
     form_a_signer = FormASigner(
         form_locations=form214A,
         observers=[observer3 for i in range(20)],
@@ -151,4 +171,8 @@ def sign_form_runner():
 
 @click.command()
 def run_sign_pdf():
+    """
+    click command line utility to run the PDF signer runner
+    :return:
+    """
     sign_form_runner()
