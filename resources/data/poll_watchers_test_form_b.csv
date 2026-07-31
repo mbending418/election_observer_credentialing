@@ -1,4 +1,5 @@
-Observer Name,Observer Address,County,Precinct City,Precinct Name,Party,Chair Signature,Secretary Signature,Amended
-John Smith,"1234 Place Ave, Columbus, OH 43085",Franklin,Columbus,1A,Democratic,resources/signatures/TestSignature.jpg,resources/signatures/TestSignature.jpg,No
-Jane Smith,"4321 Avenue Pl, Columbus, OH 43085",Franklin,Columbus,3B,Democratic,resources/signatures/TestSignature.jpg,resources/signatures/TestSignature.jpg,Yes
-Michael Michaelson,"1111 Central Cir, Columbus, OH 43085",Franklin,Columbus,2F,Democratic,resources/signatures/TestSignature.jpg,resources/signatures/TestSignature.jpg,No
+Observer Name,Observer Address,County,Precinct City,Precinct Name,Signature Block,Party,Chair Signature,Secretary Signature,Candidate 3,Candidate 4,Candidate 5,Amended
+John Smith,"1234 Place Ave, Columbus, OH 43085",Franklin,Columbus,1A,central_committee,Democratic,resources/signatures/TestSignature.jpg,resources/signatures/TestSignature.jpg,,,,No
+Jane Smith,"4321 Avenue Pl, Columbus, OH 43085",Franklin,Columbus,3B,central_committee,Democratic,resources/signatures/TestSignature.jpg,resources/signatures/TestSignature.jpg,,,,Yes
+Michael Michaelson,"1111 Central Cir, Columbus, OH 43085",Franklin,Columbus,2F,central_committee,Democratic,resources/signatures/TestSignature.jpg,resources/signatures/TestSignature.jpg,,,,No
+Person Personington,"2222 Circle Ctr, Columbus, OH 43085",Franklin,Columbus,2E,candidates,Democratic,resources/signatures/TestSignature.jpg,resources/signatures/TestSignature.jpg,resources/signatures/TestSignature.jpg,resources/signatures/TestSignature.jpg,resources/signatures/TestSignature.jpg,No

@@ -30,20 +30,20 @@ def csv_form_runner_form_a():
     observer_df = pd.read_csv(os.path.join(DATA_PATH, "poll_watchers_test_form_a.csv"))
     data_generator = observer_data_generator(
         df=observer_df,
-        signature_option="central_committee",
+        signature_option_key="Signature Block",
         observer_name_key="Observer Name",
         observer_address_key="Observer Address",
         county_name_key="County",
-        signature_keys=["Chair Signature", "Secretary Signature"],
         precinct_city_key="Precinct City",
         precinct_name_key="Precinct Name",
+        central_committee_signature_keys=("Chair Signature", "Secretary Signature"),
         county_or_state_key="County",
         party_name_key="Party",
         amended_key="Amended",
     )
 
     notice_records: list[ObserverNoticeRecord] = []
-    for observer, appointment, signatures in data_generator:
+    for signature_option, observer, appointment, signatures in data_generator:
         found_notice_record: None | ObserverNoticeRecord = None
         for notice_record in notice_records:
             if (
@@ -55,7 +55,10 @@ def csv_form_runner_form_a():
         if found_notice_record is None:
             notice_records.append(
                 ObserverNoticeRecord(
-                    appointment=appointment, signatures=signatures, observers=[observer]
+                    signature_option=signature_option,
+                    appointment=appointment,
+                    signatures=signatures,
+                    observers=[observer],
                 )
             )
         else:
@@ -106,7 +109,7 @@ def csv_form_runner_form_a():
         )
         form_signer.sign_form(
             date_today="07/23/2026",
-            signature_option="central_committee",
+            signature_option=notice_record.signature_option,
             output_file=os.path.join(
                 OUTPUT_PATH, f"test_central_committee_form_215A_{name}.pdf"
             ),
@@ -118,18 +121,25 @@ def csv_form_runner_form_b():
     observer_df = pd.read_csv(os.path.join(DATA_PATH, "poll_watchers_test_form_b.csv"))
     data_generator = observer_data_generator(
         df=observer_df,
-        signature_option="central_committee",
+        signature_option_key="Signature Block",
         observer_name_key="Observer Name",
         observer_address_key="Observer Address",
         county_name_key="County",
-        signature_keys=["Chair Signature", "Secretary Signature"],
         precinct_city_key="Precinct City",
         precinct_name_key="Precinct Name",
+        central_committee_signature_keys=("Chair Signature", "Secretary Signature"),
         county_or_state_key="County",
         party_name_key="Party",
+        candidate_signature_keys=[
+            "Chair Signature",
+            "Secretary Signature",
+            "Candidate 3",
+            "Candidate 4",
+            "Candidate 5",
+        ],
     )
 
-    for observer, appointment, signatures in data_generator:
+    for signature_option, observer, appointment, signatures in data_generator:
         name = observer.name.replace(" ", "_")
         # form 215B
         # sign for central committee
@@ -142,7 +152,7 @@ def csv_form_runner_form_b():
 
         form_signer.sign_form(
             date_today="07/23/2026",
-            signature_option="central_committee",
+            signature_option=signature_option,
             output_file=os.path.join(
                 OUTPUT_PATH, f"test_central_committee_form_215B_{name}.pdf"
             ),
