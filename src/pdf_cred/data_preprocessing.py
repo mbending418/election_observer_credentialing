@@ -1,3 +1,9 @@
+"""
+data_preprocessing.py
+
+functions and generators for parsing CSV files into data structures
+and for otherwise presenting data in a useful format to the signing code
+"""
 import pandas as pd
 from typing import Generator
 from pdf_cred.datatypes.typing import SIGN_OPTIONS
@@ -77,12 +83,15 @@ def observer_data_generator(
 
     for _, row in df.iterrows():
 
+        # add precinct as precinct record if keys are present
         if precinct_city_key is not None and precinct_name_key is not None:
             precinct_record = ObserverPrecinctRecord(
                 city=row[precinct_city_key], precincts=[row[precinct_name_key]]
             )
         else:
             precinct_record = None
+
+        # date_observation should be None | str representing the date | Tuple[str,str] representing (start date,end date)
         if date_observation_key is not None and date_observation_end_key is not None:
             date_observation = (
                 row[date_observation_key],
@@ -92,6 +101,8 @@ def observer_data_generator(
             date_observation = row[date_observation_key]
         else:
             date_observation = None
+
+        # Create the Record for the Observer
         observer = ObserverRecord(
             name=row[observer_name_key],
             address=row[observer_address_key],
@@ -99,6 +110,8 @@ def observer_data_generator(
             date_observation=date_observation,
             amended=None if amended_key is None else row[amended_key],
         )
+
+        # Create the Record for the Appointment
         appointment = AppointmentRecord(
             county=row[county_name_key],
             date_election=date_of_election,
@@ -106,6 +119,8 @@ def observer_data_generator(
                 None if name_of_contest_key is None else row[name_of_contest_key]
             ),
         )
+
+        # Create the Record for the Signature Block
         signature_option = row[signature_option_key]
         if signature_option == "central_committee":
             if county_or_state_key is None:
