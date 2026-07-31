@@ -9,6 +9,9 @@ FormBSigner: the signer for the B series of Forms
 
 src/pdf_cred/demo_scripts/pdf_generation.py shows some quick demos on how these objects are used
 generally you will initialize the object then use the .sign_form() method
+
+src/pdf_cred/demo_scripts/generate_pdf_from_csv.py also shows how to use these objects
+by loading the data from CSV then signing the PDFS
 """
 
 import os
@@ -37,6 +40,16 @@ from pdf_cred.datatypes.typing import SIGN_OPTIONS
 
 # TODO: add logic to try and figure out if we are trying to put too much text in a form section
 class FormSignerBase(BaseModel):
+    """
+    FormSignerBase
+    Base Signer for signing Election Observer PDFs
+
+    form_locations (ObserverFormBase): data model storing locations of different form locations
+    observers (list[ObserverRecord]): list of observers to put on this form
+    appointment (AppointmentRecord): record of info about the appointment
+    signatures (SignatureRecord): record of signatures for the signature box
+
+    """
     form_locations: ObserverFormBase
     observers: list[ObserverRecord]
     appointment: AppointmentRecord
@@ -89,15 +102,33 @@ class FormSignerBase(BaseModel):
             )
 
     def add_date_text(self, date: str):
+        """
+        Fill the "Today's Date" Field on the form
+        :param date: today's date
+
+        Includes:
+            "Today's Date"
+        :return:
+        """
         text_writer = pymupdf.TextWriter(
             self.pdf_document[0].rect, color=self.text_color
         )
+        # Add text for "Today's Date"
         text_writer.append(
             pos=self.form_locations.date_today, text=date, font=self.font
         )
         text_writer.write_text(self.pdf_document[0])
 
     def add_central_committee_signature_text(self):
+        """
+        Fill out text for the Signature Block in the "Central Committee" Block
+
+        Includes:
+            "Name of County or State"
+            "Name of Political Party"
+            "Check Box"
+        :return:
+        """
         if self.form_locations.central_committee_signature_field is None:
             raise TypeError(
                 f"ERROR: Cannot use option 'central_committee'. Form Definition is missing CentralCommitteeSignaturesField: {self.form_locations.form_name}"
@@ -113,19 +144,19 @@ class FormSignerBase(BaseModel):
         text_writer = pymupdf.TextWriter(
             self.pdf_document[0].rect, color=self.text_color
         )
-        # add name of country or state
+        # add text for "Name of County or State"
         text_writer.append(
             pos=central_committee_signature_field.county_or_state_name,
             text=central_committee_signature_record.county_or_state_name,
             font=self.font,
         )
-        # add name of party
+        # add text for "Name of Political Party"
         text_writer.append(
             pos=central_committee_signature_field.party_name,
             text=central_committee_signature_record.party_name,
             font=self.font,
         )
-        # add checkbox x
+        # add X for "Check Box" of this section
         text_writer.append(
             pos=central_committee_signature_field.check_box,
             text="X",
@@ -134,6 +165,14 @@ class FormSignerBase(BaseModel):
         text_writer.write_text(self.pdf_document[0])
 
     def add_central_committee_signatures(self):
+        """
+        Fill out Signatures to the Signature Block in the "Central Committee" Block
+
+        Includes:
+            "Chairperson"
+            "Secretary"
+        :return:
+        """
         if len(self.signatures.signatures) != 2:
             raise Exception(
                 f"ERROR: Expected 2 signatures for Central Committee Block, found {len(self.signatures.signatures)}"
@@ -146,18 +185,25 @@ class FormSignerBase(BaseModel):
             self.form_locations.central_committee_signature_field
         )
         page = self.pdf_document[0]
-        # add signature for chair
+        # add signature to "Chairperson"
         page.insert_image(
             central_committee_signature_field.chairperson_signature,
             filename=self.signatures.signatures[0],
         )
-        # add signature for secretary
+        # add signature for "Secretary"
         page.insert_image(
             central_committee_signature_field.secretary_signature,
             filename=self.signatures.signatures[1],
         )
 
     def add_candidate_text(self):
+        """
+        Fill out text for the Signature Block in the "Candidates" Block
+
+        Includes:
+            "Check Box"
+        :return:
+        """
         if self.form_locations.candidate_signature_field is None:
             raise TypeError(
                 f"ERROR: Cannot use option 'candidates'. Form Definition is missing CandidateSignaturesField: {self.form_locations.form_name}"
@@ -166,7 +212,7 @@ class FormSignerBase(BaseModel):
         text_writer = pymupdf.TextWriter(
             self.pdf_document[0].rect, color=self.text_color
         )
-        # add checkbox x
+        # add X for "Check Box" of this section
         text_writer.append(
             pos=candidate_signature_field.check_box,
             text="X",
@@ -176,6 +222,15 @@ class FormSignerBase(BaseModel):
 
     # TODO: Add logic for what happens when we need like a large number of signatures
     def add_candidate_signatures(self):
+        """
+        Fill out Signatures to the Signature Block in the "Candidates" Block
+
+        Includes:
+            "Candidate 1"
+            "Candidate 2"
+            etc.
+        :return:
+        """
         if self.form_locations.candidate_signature_field is None:
             raise TypeError(
                 f"ERROR: Cannot use option 'candidates'. Form Definition is missing CandidateSignaturesField: {self.form_locations.form_name}"
@@ -193,7 +248,7 @@ class FormSignerBase(BaseModel):
                 f"ERROR: More Signatures found ({len(self.signatures.signatures)}) than there are slots in the Candidate Signatures Block: ({len(self.form_locations.candidate_signature_field.candidate_signatures)})"
             )
 
-        # add signatures for all candidates
+        # add signatures for each candidate slot
         for index, candidate_signature in enumerate(self.signatures.signatures):
             page.insert_image(
                 candidate_signature_field.candidate_signatures[index],
@@ -236,22 +291,33 @@ class FormASigner(FormSignerBase):
                         )
 
     def add_appointment_text(self):
+        """
+        Fill out text for the part of the form reading
+            "hereby appoint the following person(s)..."
+
+        Includes:
+            "Name of County"
+            "Date of Election"
+            "Name of Contest" (if required by form)
+
+        :return:
+        """
         text_writer = pymupdf.TextWriter(
             self.pdf_document[0].rect, color=self.text_color
         )
-        # add county
+        # Add text for "County"
         text_writer.append(
             pos=self.form_locations.specify_appointment.county,
             text=self.appointment.county,
             font=self.font,
         )
-        # add date of election
+        # Add text for "Date of Election"
         text_writer.append(
             pos=self.form_locations.specify_appointment.date_election,
             text=self.appointment.date_election,
             font=self.font,
         )
-        # add name of contest if required by form
+        # Add text for "Name of Contest" if required by form
         if self.form_locations.specify_appointment.name_of_contest is not None:
             if self.appointment.name_of_contest is None:
                 raise Exception(
@@ -265,16 +331,25 @@ class FormASigner(FormSignerBase):
         text_writer.write_text(self.pdf_document[0])
 
     def add_observers_text_single_page(self):
+        """
+        Fill out the information about the observer for a form with a single observer
+
+        Includes:
+            "Name"
+            "Address"
+            "Substitution/Amended Checkbox"
+        :return:
+        """
         text_writer = pymupdf.TextWriter(
             self.pdf_document[0].rect, color=self.text_color
         )
-        # add name
+        # Add text for "Name"
         text_writer.append(
             pos=self.form_locations.observer_appointees[0].name,
             text=self.observers[0].name,
             font=self.font,
         )
-        # add address
+        # Add text for "Address"
         if self.observers[0].address is None:
             raise Exception(
                 f"ERROR: Form {self.form_locations.form_name} requires 'address' but isn't present for observer record for {self.observers[0].name}"
@@ -284,7 +359,7 @@ class FormASigner(FormSignerBase):
             text=self.observers[0].address,
             font=self.font,
         )
-        # optionally check box
+        # Add X for "Substitution/Amended Checkbox" if required
         if (
             self.form_locations.observer_appointees[0].amendment_check_box is not None
             and self.observers[0].amended is not None
@@ -298,15 +373,26 @@ class FormASigner(FormSignerBase):
         text_writer.write_text(self.pdf_document[0])
 
     def add_observers_text_multipage(self):
+        """
+         Fill out the information about the observer for a form with a multiple observer
+        Includes:
+            "Name"
+            "Address"
+            "Precinct(s)" (if required by form)
+            "Date(s)" (if required by form)
+            "Substitution/Amended Checkbox"
+
+        :return:
+        """
         form_slot_generator = self.form_slot_generator()
         for observer in self.observer_generator():
             page, observer_appointee_field = next(form_slot_generator)
             text_writer = pymupdf.TextWriter(page.rect, color=self.text_color)
-            # add name
+            # Add text for "Name"
             text_writer.append(
                 pos=observer_appointee_field.name, text=observer.name, font=self.font
             )
-            # add address
+            # Add text for "Address"
             if observer.address is None:
                 raise Exception()
             text_writer.append(
@@ -315,7 +401,7 @@ class FormASigner(FormSignerBase):
                 font=self.font,
             )
             if self.form_locations.form_name == "215-a":
-                # add precinct
+                # Add text for "Precinct(s)"
                 if (
                     observer.precinct_records is None
                     or len(observer.precinct_records) == 0
@@ -334,7 +420,7 @@ class FormASigner(FormSignerBase):
                     font=self.font,
                 )
             if self.form_locations.form_name in ["214-a", "216-a"]:
-                # add date
+                # Add text for "Date(s)"
                 if observer.date_observation is None:
                     raise Exception(
                         f"ERROR: Form {self.form_locations.form_name} requires 'date of election' but isn't present for observer record for '{observer.name}'"
@@ -361,7 +447,7 @@ class FormASigner(FormSignerBase):
                         f"ERROR: Unexpected datatype for 'date_observation' for '{observer.name}'. Expected 'str' or 'tuple[str,str]'. Got: {type(observer.date_observation)}"
                     )
 
-            # optionally check box
+            # Add X for "Substitution/Amended Checkbox" if required
             if (
                 observer_appointee_field.amendment_check_box is not None
                 and observer.amended is not None
@@ -380,6 +466,14 @@ class FormASigner(FormSignerBase):
         signature_option: SIGN_OPTIONS,
         output_file: str,
     ):
+        """
+        Run this method to actually produce the Signed Form A PDF
+
+        :param date_today: The date to include in the "Today's Date" Field
+        :param signature_option: Which Signature Block to use
+        :param output_file: where to save the PDF
+        :return:
+        """
         self._validate_options(signature_option)
 
         self.add_date_text(date_today)
@@ -413,22 +507,35 @@ class FormBSigner(FormSignerBase):
     form_locations: ObserverFormBLocations
 
     def add_authorization_text(self):
+        """
+        Fill out text for the part of the form reading
+            "hereby appoint the following person(s)..."
+
+        Includes:
+            "Name(s) of Observer(s)"
+            "Name of County"
+            "Name of Precinct" (if required by form)
+            "Date of Election"
+            "Name of Contest" (if required by form)
+
+        :return:
+        """
         text_writer = pymupdf.TextWriter(
             self.pdf_document[0].rect, color=self.text_color
         )
-        # add name
+        # Add text for "Name(s) of Observer(s)"
         text_writer.append(
             pos=self.form_locations.observer_authorization.name,
             text=self.observers[0].name,
             font=self.font,
         )
-        # add country
+        # Add text for "Name of County"
         text_writer.append(
             pos=self.form_locations.observer_authorization.county,
             text=self.appointment.county,
             font=self.font,
         )
-        # add precinct if required by form
+        # Add text for "Name of Precinct" if required by form
         if self.form_locations.observer_authorization.precinct is not None:
             # add precinct
             if (
@@ -451,13 +558,13 @@ class FormBSigner(FormSignerBase):
                 text=f"{self.observers[0].precinct_records[0].city} {self.observers[0].precinct_records[0].precincts[0]}",
                 font=self.font,
             )
-        # add date of election
+        # Add text for "Date of Election"
         text_writer.append(
             pos=self.form_locations.observer_authorization.date_election,
             text=self.appointment.date_election,
             font=self.font,
         )
-        # add name of contest if required by form
+        # Add text for "Name of Contest" if required by form
         if self.form_locations.observer_authorization.name_of_contest is not None:
             if self.appointment.name_of_contest is None:
                 raise Exception(
@@ -476,6 +583,14 @@ class FormBSigner(FormSignerBase):
         signature_option: SIGN_OPTIONS,
         output_file: str,
     ):
+        """
+        Run this method to actually produce the Signed Form B PDF
+
+        :param date_today: The date to include in the "Today's Date" Field
+        :param signature_option: Which Signature Block to use
+        :param output_file: where to save the PDF
+        :return:
+        """
         self._validate_options(signature_option)
         if len(self.observers) != 1:
             raise Exception(
