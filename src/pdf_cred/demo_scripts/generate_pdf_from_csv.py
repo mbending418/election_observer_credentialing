@@ -1,3 +1,12 @@
+"""
+generate_pdf_from_csv.py
+
+demonstrates using the form signers in form_signers.py and
+data generators in data_preprocessing.py to create PDFs from CSV files
+
+csv_form_runner_form_a() will create some example Form A PDFs
+csv_form_runner_form_b() will create some example From B PDFs
+"""
 import os
 import json
 import click
@@ -25,6 +34,11 @@ form215A: ObserverFormALocations = ObserverFormALocations(**form215A_dict)
 
 
 def csv_form_runner_form_a():
+    """
+    Load a CSV and then use the notice_form_record_generator data generator
+    to generate a bunch of Form A PDFs automatically
+    :return:
+    """
     observer_df = pd.read_csv(os.path.join(DATA_PATH, "poll_watchers_test_form_a.csv"))
     observer_form_generator = observer_form_record_generator(
         df=observer_df,
@@ -64,7 +78,11 @@ def csv_form_runner_form_a():
 
 
 def csv_form_runner_form_b():
-
+    """
+    Load a CSV and then use the observer_form_generator data generator
+    to generate a bunch of Form B PDFs automatically
+    :return:
+    """
     observer_df = pd.read_csv(os.path.join(DATA_PATH, "poll_watchers_test_form_b.csv"))
     data_generator = observer_form_record_generator(
         df=observer_df,
@@ -108,5 +126,9 @@ def csv_form_runner_form_b():
 
 @click.command()
 def run_csv_sign():
+    """
+    click command line utility to run both the Form A and Form B runner
+    :return:
+    """
     csv_form_runner_form_a()
     csv_form_runner_form_b()
