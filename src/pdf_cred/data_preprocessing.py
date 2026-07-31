@@ -24,6 +24,7 @@ def observer_data_generator(
     precinct_city_key: None | str = None,
     precinct_name_key: None | str = None,
     date_observation_key: None | str = None,
+    date_observation_end_key: None | str = None,
     amended_key: None | str = None,
     name_of_contest_key: None | str = None,
     central_committee_signature_keys: None | tuple[str, str] = None,
@@ -52,6 +53,8 @@ def observer_data_generator(
     :param precinct_city_key: (optional) the column name for the city the precinct is in
     :param precinct_name_key: (optional) the column name for the name of the precinct
     :param date_observation_key: (optional) the column name for the date of the observation
+    :param date_observation_end_key: (optional) the column name for the end date of the observation
+        only include if date_observation_key is present
     :param amended_key: (optional) the column name for whether the fill the "Substitution/Amendment"
     :param name_of_contest_key: (optional) the column name for the name of the contest
     :param central_committee_signature_keys: the column names for location of the signature files
@@ -80,14 +83,17 @@ def observer_data_generator(
             )
         else:
             precinct_record = None
-
+        if date_observation_key is not None and date_observation_end_key is not None:
+            date_observation = (row[date_observation_key], row[date_observation_end_key])
+        elif date_observation_key is not None:
+            date_observation = (row[date_observation_key])
+        else:
+            date_observation = None
         observer = ObserverRecord(
             name=row[observer_name_key],
             address=row[observer_address_key],
             precinct_records=None if precinct_record is None else [precinct_record],
-            date_observation=(
-                None if date_observation_key is None else row[date_observation_key]
-            ),
+            date_observation=date_observation,
             amended=None if amended_key is None else row[amended_key],
         )
         appointment = AppointmentRecord(
