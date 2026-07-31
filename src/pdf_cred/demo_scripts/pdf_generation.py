@@ -37,8 +37,8 @@ observer2 = ObserverRecord(
 observer3 = ObserverRecord(
     name="Max Maximum",
     address="4321 Drive Road PlaceCity , OH 44118",
-    date_observation=("10/28/2026","11/01/2026"),
-    amended=True
+    date_observation=("10/28/2026", "11/01/2026"),
+    amended=True,
 )
 
 appointment = AppointmentRecord(county="Cuyahoga", date_election="11/03/2026")
@@ -86,7 +86,7 @@ def sign_form_runner():
         form_locations=form214B,
         observers=[observer3],
         appointment=appointment,
-        signatures=committee_signatures
+        signatures=committee_signatures,
     )
     form_signer.sign_form(
         date_today="07/23/2026",

@@ -84,9 +84,12 @@ def observer_data_generator(
         else:
             precinct_record = None
         if date_observation_key is not None and date_observation_end_key is not None:
-            date_observation = (row[date_observation_key], row[date_observation_end_key])
+            date_observation = (
+                row[date_observation_key],
+                row[date_observation_end_key],
+            )
         elif date_observation_key is not None:
-            date_observation = (row[date_observation_key])
+            date_observation = row[date_observation_key]
         else:
             date_observation = None
         observer = ObserverRecord(
