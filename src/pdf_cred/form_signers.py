@@ -50,6 +50,7 @@ class FormSignerBase(BaseModel):
     signatures (SignatureRecord): record of signatures for the signature box
 
     """
+
     form_locations: ObserverFormBase
     observers: list[ObserverRecord]
     appointment: AppointmentRecord

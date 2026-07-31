@@ -6,6 +6,7 @@ and programmatically defined dummy data to create PDFs
 
 sign_form_runner() will create all the different PDFs
 """
+
 import os
 import json
 import click
