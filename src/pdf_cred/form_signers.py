@@ -348,7 +348,7 @@ class FormASigner(FormSignerBase):
                 elif isinstance(observer.date_observation, tuple):
                     text_writer.append(
                         pos=observer_appointee_field.precinct_or_date_line_1,
-                        text=observer.date_observation[0],
+                        text=f"{observer.date_observation[0]} ->",
                         font=self.font,
                     )
                     text_writer.append(
