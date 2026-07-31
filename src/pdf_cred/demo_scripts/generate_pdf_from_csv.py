@@ -14,7 +14,10 @@ from pdf_cred.datatypes.record_defintions import (
     CentralCommitteeSignaturesRecord,
 )
 from pdf_cred.form_signers import FormBSigner, FormASigner
-from pdf_cred.data_preprocessing import observer_form_record_generator, notice_record_generator
+from pdf_cred.data_preprocessing import (
+    observer_form_record_generator,
+    notice_record_generator,
+)
 from pdf_cred.utils.path import CONFIG_PATH, OUTPUT_PATH, DATA_PATH
 
 with open(os.path.join(CONFIG_PATH, "215-b.json"), "r") as json_file:
@@ -39,7 +42,7 @@ def csv_form_runner_form_a():
         central_committee_signature_keys=("Chair Signature", "Secretary Signature"),
         county_or_state_key="County",
         party_name_key="Party",
-        amended_key="Amended"
+        amended_key="Amended",
     )
 
     for notice_record in notice_record_generator(observer_form_generator):

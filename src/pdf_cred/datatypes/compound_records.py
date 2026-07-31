@@ -30,6 +30,7 @@ class FormRecord(BaseModel):
                                     information about the appointing authority
     observers (list[ObserverRecord]): list of records of the different observers for the form
     """
+
     signature_option: SIGN_OPTIONS
     appointment: AppointmentRecord
     signatures: SignatureRecord

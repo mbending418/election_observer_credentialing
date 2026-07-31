@@ -4,6 +4,7 @@ data_preprocessing.py
 functions and generators for parsing CSV files into data structures
 and for otherwise presenting data in a useful format to the signing code
 """
+
 import pandas as pd
 from typing import Generator
 from pdf_cred.datatypes.compound_records import FormRecord
@@ -181,11 +182,14 @@ def observer_form_record_generator(
             signature_option=signature_option,
             appointment=appointment,
             signatures=signatures,
-            observers=[observer]
+            observers=[observer],
         )
         yield record
 
-def notice_record_generator(individual_observer_data: Generator[FormRecord, None, None]) -> Generator[FormRecord, None, None]:
+
+def notice_record_generator(
+    individual_observer_data: Generator[FormRecord, None, None],
+) -> Generator[FormRecord, None, None]:
     """
     takes in some generator of form data for individual observers
     and collects them by Notice Form to put them all on the proper forms
@@ -241,11 +245,16 @@ def notice_record_generator(individual_observer_data: Generator[FormRecord, None
                 found_precinct_record: None | ObserverPrecinctRecord = None
                 if found_observer_record.precinct_records is not None:
                     for precinct_record in found_observer_record.precinct_records:
-                        if precinct_record.city == form_record.observers[0].precinct_records[0].city:
+                        if (
+                            precinct_record.city
+                            == form_record.observers[0].precinct_records[0].city
+                        ):
                             found_precinct_record = precinct_record
                             break
                 if found_precinct_record is None:
-                    found_observer_record.precinct_records += form_record.observers[0].precinct_records
+                    found_observer_record.precinct_records += form_record.observers[
+                        0
+                    ].precinct_records
                 else:
                     found_precinct_record.precincts.append(
                         form_record.observers[0].precinct_records[0].precincts[0]
