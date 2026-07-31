@@ -7,7 +7,7 @@ from pdf_cred.datatypes.field_locations import (
     ObserverFormBLocations,
     ObserverFormALocations,
 )
-from pdf_cred.datatypes.compound_records import ObserverNoticeRecord
+from pdf_cred.datatypes.compound_records import FullFormRecord
 from pdf_cred.datatypes.record_defintions import (
     ObserverRecord,
     ObserverPrecinctRecord,
@@ -42,55 +42,56 @@ def csv_form_runner_form_a():
         amended_key="Amended",
     )
 
-    notice_records: list[ObserverNoticeRecord] = []
-    for signature_option, observer, appointment, signatures in data_generator:
-        found_notice_record: None | ObserverNoticeRecord = None
+    notice_records: list[FullFormRecord] = []
+    #for signature_option, observer, appointment, signatures in data_generator:
+    for form_record in data_generator:
+        found_notice_record: None | FullFormRecord = None
         for notice_record in notice_records:
             if (
-                notice_record.appointment == appointment
-                and notice_record.signatures == signatures
+                notice_record.appointment == form_record.appointment
+                and notice_record.signatures == form_record.signatures
             ):
                 found_notice_record = notice_record
                 break
         if found_notice_record is None:
             notice_records.append(
-                ObserverNoticeRecord(
-                    signature_option=signature_option,
-                    appointment=appointment,
-                    signatures=signatures,
-                    observers=[observer],
+                FullFormRecord(
+                    signature_option=form_record.signature_option,
+                    appointment=form_record.appointment,
+                    signatures=form_record.signatures,
+                    observers=[form_record.observers[0]],
                 )
             )
         else:
             found_observer_record: None | ObserverRecord = None
             for observer_record in found_notice_record.observers:
                 if (
-                    observer_record.name == observer.name
-                    and observer_record.amended == observer.amended
+                    observer_record.name == form_record.observers[0].name
+                    and observer_record.amended == form_record.observers[0].amended
                 ):
                     found_observer_record = observer_record
                     break
             if (
                 found_observer_record is None
                 or found_observer_record.precinct_records is None
-                or observer.precinct_records is None
+                or form_record.observers[0].precinct_records is None
             ):
                 # if we haven't found this observer on this notice
                 # OR if the observer has no precinct records then
                 # just add them since only precincts can be combined
-                found_notice_record.observers.append(observer)
+                found_notice_record.observers.append(form_record.observers[0])
             else:
                 found_precinct_record: None | ObserverPrecinctRecord = None
                 if found_observer_record.precinct_records is not None:
                     for precinct_record in found_observer_record.precinct_records:
-                        if precinct_record.city == observer.precinct_records[0].city:
+                        if precinct_record.city == form_record.observers[0].precinct_records[0].city:
                             found_precinct_record = precinct_record
                             break
                 if found_precinct_record is None:
-                    found_observer_record.precinct_records += observer.precinct_records
+                    found_observer_record.precinct_records += form_record.observers[0].precinct_records
                 else:
                     found_precinct_record.precincts.append(
-                        observer.precinct_records[0].precincts[0]
+                        form_record.observers[0].precinct_records[0].precincts[0]
                     )
 
     for notice_record in notice_records:
@@ -139,20 +140,20 @@ def csv_form_runner_form_b():
         ],
     )
 
-    for signature_option, observer, appointment, signatures in data_generator:
-        name = observer.name.replace(" ", "_")
+    for form_record in data_generator:
+        name = form_record.observers[0].name.replace(" ", "_")
         # form 215B
         # sign for central committee
         form_signer = FormBSigner(
             form_locations=form215B,
-            observers=[observer],
-            appointment=appointment,
-            signatures=signatures,
+            observers=[form_record.observers[0]],
+            appointment=form_record.appointment,
+            signatures=form_record.signatures,
         )
 
         form_signer.sign_form(
             date_today="07/23/2026",
-            signature_option=signature_option,
+            signature_option=form_record.signature_option,
             output_file=os.path.join(
                 OUTPUT_PATH, f"test_central_committee_form_215B_{name}.pdf"
             ),

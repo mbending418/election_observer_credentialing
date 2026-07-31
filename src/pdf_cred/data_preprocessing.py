@@ -6,7 +6,7 @@ and for otherwise presenting data in a useful format to the signing code
 """
 import pandas as pd
 from typing import Generator
-from pdf_cred.datatypes.typing import SIGN_OPTIONS
+from pdf_cred.datatypes.compound_records import FullFormRecord
 from pdf_cred.datatypes.record_defintions import (
     ObserverRecord,
     ObserverPrecinctRecord,
@@ -41,9 +41,7 @@ def observer_data_generator(
     stance_key: None | str = None,
     issue_key: None | str = None,
     committee_key: None | str = None,
-) -> Generator[
-    tuple[SIGN_OPTIONS, ObserverRecord, AppointmentRecord, SignatureRecord], None, None
-]:
+) -> Generator[FullFormRecord, None, None]:
     """
     Parses a DataFrame representing observer data (usually loaded from CSV) and
     returns a generator that yields each row as an SignatureOption, ObserverRecord, AppointmentRecord and SignatureRecord
@@ -179,5 +177,10 @@ def observer_data_generator(
             raise ValueError(
                 f"ERROR: unknown signature option detected: {signature_option}"
             )
-
-        yield signature_option, observer, appointment, signatures
+        record = FullFormRecord(
+            signature_option=signature_option,
+            appointment=appointment,
+            signatures=signatures,
+            observers=[observer]
+        )
+        yield record

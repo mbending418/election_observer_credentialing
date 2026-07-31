@@ -16,11 +16,11 @@ from pdf_cred.datatypes.record_defintions import (
 )
 
 
-class ObserverNoticeRecord(BaseModel):
+class FullFormRecord(BaseModel):
     """
-    ObserverNoticeRecord
+    FullFormRecord
     This is an object storing all the information for a
-    single "Notice of Appointment" Form (one of the Form A series)
+    single Notice (Form A) or Certificate (Form B) Form
 
     signature_options (SIGN_OPTIONS): which type of signature block to use
     appointment (APPOINTMENT_RECORDS): The record of the Appointment
