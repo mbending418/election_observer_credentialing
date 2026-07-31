@@ -184,3 +184,72 @@ def observer_data_generator(
             observers=[observer]
         )
         yield record
+
+def notice_record_generator(individual_observer_data: Generator[FullFormRecord, None, None]) -> Generator[FullFormRecord, None, None]:
+    """
+    takes in some generator of form data for individual observers
+    and collects them by Notice Form to put them all on the proper forms
+    Used to Generate Form B Series of Forms where you have multiple observers per form
+
+    :param individual_observer_data: a generator which yields the individual form record for each observer
+    :return:
+    """
+    notice_records: list[FullFormRecord] = []
+    for form_record in individual_observer_data:
+        found_notice_record: None | FullFormRecord = None
+        for notice_record in notice_records:
+            if (
+                notice_record.appointment == form_record.appointment
+                and notice_record.signatures == form_record.signatures
+            ):
+                found_notice_record = notice_record
+                break
+        if found_notice_record is None:
+            # if no other notice records match the info for this observer
+            # make a new notice record
+            notice_records.append(
+                FullFormRecord(
+                    signature_option=form_record.signature_option,
+                    appointment=form_record.appointment,
+                    signatures=form_record.signatures,
+                    observers=[form_record.observers[0]],
+                )
+            )
+        else:
+            # if this observer's record matches the info for a previous notice record
+            # add this observers information to that notice record
+            found_observer_record: None | ObserverRecord = None
+            for observer_record in found_notice_record.observers:
+                if (
+                    observer_record.name == form_record.observers[0].name
+                    and observer_record.amended == form_record.observers[0].amended
+                ):
+                    found_observer_record = observer_record
+                    break
+            if (
+                found_observer_record is None
+                or found_observer_record.precinct_records is None
+                or form_record.observers[0].precinct_records is None
+            ):
+                # if we haven't found this observer on this notice
+                # OR if the observer has no precinct records then
+                # just add them since only precincts can be combined
+                found_notice_record.observers.append(form_record.observers[0])
+            else:
+                # if we already have this observer on this notice
+                # add their cities/precincts to the precinct_record
+                found_precinct_record: None | ObserverPrecinctRecord = None
+                if found_observer_record.precinct_records is not None:
+                    for precinct_record in found_observer_record.precinct_records:
+                        if precinct_record.city == form_record.observers[0].precinct_records[0].city:
+                            found_precinct_record = precinct_record
+                            break
+                if found_precinct_record is None:
+                    found_observer_record.precinct_records += form_record.observers[0].precinct_records
+                else:
+                    found_precinct_record.precincts.append(
+                        form_record.observers[0].precinct_records[0].precincts[0]
+                    )
+
+    for notice_record in notice_records:
+        yield notice_record
