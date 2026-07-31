@@ -7,12 +7,7 @@ from pdf_cred.datatypes.field_locations import (
     ObserverFormBLocations,
     ObserverFormALocations,
 )
-from pdf_cred.datatypes.compound_records import FormRecord
-from pdf_cred.datatypes.record_defintions import (
-    ObserverRecord,
-    ObserverPrecinctRecord,
-    CentralCommitteeSignaturesRecord,
-)
+from pdf_cred.datatypes.record_defintions import CentralCommitteeSignaturesRecord
 from pdf_cred.form_signers import FormBSigner, FormASigner
 from pdf_cred.data_preprocessing import (
     observer_form_record_generator,
