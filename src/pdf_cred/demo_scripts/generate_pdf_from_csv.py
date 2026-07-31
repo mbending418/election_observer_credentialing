@@ -7,14 +7,14 @@ from pdf_cred.datatypes.field_locations import (
     ObserverFormBLocations,
     ObserverFormALocations,
 )
-from pdf_cred.datatypes.compound_records import FullFormRecord
+from pdf_cred.datatypes.compound_records import FormRecord
 from pdf_cred.datatypes.record_defintions import (
     ObserverRecord,
     ObserverPrecinctRecord,
     CentralCommitteeSignaturesRecord,
 )
 from pdf_cred.form_signers import FormBSigner, FormASigner
-from pdf_cred.data_preprocessing import observer_data_generator, notice_record_generator
+from pdf_cred.data_preprocessing import observer_form_record_generator, notice_record_generator
 from pdf_cred.utils.path import CONFIG_PATH, OUTPUT_PATH, DATA_PATH
 
 with open(os.path.join(CONFIG_PATH, "215-b.json"), "r") as json_file:
@@ -28,7 +28,7 @@ form215A: ObserverFormALocations = ObserverFormALocations(**form215A_dict)
 
 def csv_form_runner_form_a():
     observer_df = pd.read_csv(os.path.join(DATA_PATH, "poll_watchers_test_form_a.csv"))
-    data_generator = observer_data_generator(
+    observer_form_generator = observer_form_record_generator(
         df=observer_df,
         signature_option_key="Signature Block",
         observer_name_key="Observer Name",
@@ -39,10 +39,10 @@ def csv_form_runner_form_a():
         central_committee_signature_keys=("Chair Signature", "Secretary Signature"),
         county_or_state_key="County",
         party_name_key="Party",
-        amended_key="Amended",
+        amended_key="Amended"
     )
 
-    for notice_record in notice_record_generator(data_generator):
+    for notice_record in notice_record_generator(observer_form_generator):
         if not isinstance(notice_record.signatures, CentralCommitteeSignaturesRecord):
             raise TypeError(
                 f"ERROR: 'CentralCommitteeSignatureRecord' is required not '{type(notice_record.signatures)}'"
@@ -68,7 +68,7 @@ def csv_form_runner_form_a():
 def csv_form_runner_form_b():
 
     observer_df = pd.read_csv(os.path.join(DATA_PATH, "poll_watchers_test_form_b.csv"))
-    data_generator = observer_data_generator(
+    data_generator = observer_form_record_generator(
         df=observer_df,
         signature_option_key="Signature Block",
         observer_name_key="Observer Name",
