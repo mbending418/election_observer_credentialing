@@ -39,7 +39,6 @@ from pdf_cred.utils.path import FORMS_PATH
 from pdf_cred.datatypes.typing import SIGN_OPTIONS
 
 
-# TODO: replace observers, appointment, and signatures with a form_record
 # TODO: add logic to try and figure out if we are trying to put too much text in a form section
 class FormSignerBase(BaseModel):
     """
@@ -276,7 +275,7 @@ class FormASigner(FormSignerBase):
         The Generator yields a pymupdf.Page object and a ObserverAppointeeField object
         the Page object is what Page of the form we are on
         the ObserverAppointeeField object represents which locations on the Form to put info
-        :return:
+        :return: Tuple[Page,ObserverAppointeeField] representing the Page and the location on the Page
         """
         for page_number in range(
             1, 1000
@@ -293,7 +292,7 @@ class FormASigner(FormSignerBase):
 
         If an observer has more than 5 precincts the generator will automatically break those up
         in groups of 5 so that the precincts don't run off the edge of the line
-        :return:
+        :return: ObserverRecord representing a record of information for One Observer
         """
         for observer_record in self.form_record.observers:
             if observer_record.precinct_records is None:
