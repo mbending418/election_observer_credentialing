@@ -27,8 +27,6 @@ from pdf_cred.datatypes.field_locations import (
 )
 from pdf_cred.datatypes.record_defintions import (
     ObserverRecord,
-    AppointmentRecord,
-    SignatureRecord,
     CentralCommitteeSignaturesRecord,
     CandidateSignatureRecord,
     BallotCommitteeSignatureRecord,
