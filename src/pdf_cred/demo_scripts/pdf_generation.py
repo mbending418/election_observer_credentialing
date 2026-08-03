@@ -150,7 +150,7 @@ def sign_form_runner():
         signature_option="central_committee",
         appointment=appointment,
         signatures=committee_signatures,
-        observers=[observer2 for i in range(20)],
+        observers=[observer2] * 20,
     )
     form_a_signer = FormASigner(form_locations=form215A, form_record=form_215a_record)
     form_a_signer.sign_form(
@@ -164,7 +164,7 @@ def sign_form_runner():
         signature_option="central_committee",
         appointment=appointment,
         signatures=committee_signatures,
-        observers=[observer3 for i in range(20)],
+        observers=[observer3] * 20,
     )
     form_a_signer = FormASigner(form_locations=form214A, form_record=form_214a_record)
     form_a_signer.sign_form(
