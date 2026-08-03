@@ -6,6 +6,13 @@ data generators in data_preprocessing.py to create PDFs from CSV files
 
 csv_form_runner_form_a() will create some example Form A PDFs
 csv_form_runner_form_b() will create some example From B PDFs
+
+There are two main ways to load the CSV
+One is to load a CSV file specifying what the columns of the CSV correspond to
+The other is to manually create that object yourself
+csv_form_runner_form_a() demonstrates the first method
+csv_form_runner_form_b() demonstrates the second method
+The first method is preferred since it makes the relationship configurable and not hard coded
 """
 
 import os
@@ -13,6 +20,7 @@ import json
 import click
 import pandas as pd
 
+from pdf_cred.datatypes.config_specs import ObserverCSVSpec
 from pdf_cred.datatypes.field_locations import (
     ObserverFormBLocations,
     ObserverFormALocations,
@@ -23,7 +31,7 @@ from pdf_cred.data_preprocessing import (
     observer_form_record_generator,
     notice_record_generator,
 )
-from pdf_cred.utils.path import FORM_CONFIG_PATH, OUTPUT_PATH, DATA_PATH
+from pdf_cred.utils.path import FORM_CONFIG_PATH, OUTPUT_PATH, DATA_PATH, CSV_CONFIG_PATH
 
 with open(os.path.join(FORM_CONFIG_PATH, "215-b.json"), "r") as json_file:
     form215B_dict = json.load(json_file)
@@ -41,18 +49,11 @@ def csv_form_runner_form_a():
     :return:
     """
     observer_df = pd.read_csv(os.path.join(DATA_PATH, "poll_watchers_test_form_a.csv"))
+    with open(os.path.join(CSV_CONFIG_PATH, "SpecFormADemo.json"), 'r') as jf:
+        csv_spec = ObserverCSVSpec(**json.load(jf))
     observer_form_generator = observer_form_record_generator(
         df=observer_df,
-        signature_option_key="Signature Block",
-        observer_name_key="Observer Name",
-        observer_address_key="Observer Address",
-        county_name_key="County",
-        precinct_city_key="Precinct City",
-        precinct_name_key="Precinct Name",
-        central_committee_signature_keys=("Chair Signature", "Secretary Signature"),
-        county_or_state_key="County",
-        party_name_key="Party",
-        amended_key="Amended",
+        csv_spec=csv_spec
     )
 
     for notice_record in notice_record_generator(observer_form_generator):
@@ -79,8 +80,7 @@ def csv_form_runner_form_b():
     :return:
     """
     observer_df = pd.read_csv(os.path.join(DATA_PATH, "poll_watchers_test_form_b.csv"))
-    data_generator = observer_form_record_generator(
-        df=observer_df,
+    csv_spec = ObserverCSVSpec(
         signature_option_key="Signature Block",
         observer_name_key="Observer Name",
         observer_address_key="Observer Address",
@@ -96,7 +96,11 @@ def csv_form_runner_form_b():
             "Candidate 3",
             "Candidate 4",
             "Candidate 5",
-        ],
+        ]
+    )
+    data_generator = observer_form_record_generator(
+        df=observer_df,
+        csv_spec=csv_spec
     )
 
     for form_record in data_generator:
