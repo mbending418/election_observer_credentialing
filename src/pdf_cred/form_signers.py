@@ -222,7 +222,6 @@ class FormSignerBase(BaseModel):
         )
         text_writer.write_text(self.pdf_document[0])
 
-    # TODO: Add logic for what happens when we need like a large number of signatures
     def add_candidate_signatures(self):
         """
         Fill out Signatures to the Signature Block in the "Candidates" Block
