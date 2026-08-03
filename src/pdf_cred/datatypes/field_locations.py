@@ -194,7 +194,7 @@ class ObserverFormALocations(ObserverFormBase):
         The BallotCommitteeSignaturesField which indicates where the signatures in that block go
 
     specify_appointment (SpecifyAppointment): Locations of the text for the Specify Appointment Field
-    observer_appointees (list[ObserverAppointeeField): Locations of the text info for the individual Observers
+    observer_appointees (list[ObserverAppointeeField]): Locations of the text info for the individual Observers
     """
 
     specify_appointment: SpecifyAppointmentField
