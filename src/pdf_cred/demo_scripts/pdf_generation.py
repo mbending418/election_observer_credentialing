@@ -95,7 +95,7 @@ def sign_form_runner():
         a Form 215B PDF authorized by a Central Committee
         a Form 215B PDF authorized by a Candidate Committee
         a Form 215A PDF authorized by a Central Committee
-        a Form 214A PDF authroized by a Central Committee
+        a Form 214A PDF authorized by a Central Committee
     :return:
     """
     # form 214B
