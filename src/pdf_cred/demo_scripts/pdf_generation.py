@@ -91,11 +91,17 @@ form214A: ObserverFormALocations = ObserverFormALocations(**form214A_dict)
 def sign_form_runner():
     """
     Use dummy data to generate:
+
         a Form 214B PDF authorized by a Central Committee
+
         a Form 215B PDF authorized by a Central Committee
+
         a Form 215B PDF authorized by a Candidate Committee
+
         a Form 215A PDF authorized by a Central Committee
+
         a Form 214A PDF authorized by a Central Committee
+
     :return:
     """
     # form 214B

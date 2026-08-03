@@ -11,9 +11,12 @@ from pydantic import BaseModel, Field
 
 class ObserverPrecinctRecord(BaseModel):
     """
-    ObserverPrecinctRecord
+    ObserverPrecinctRecord:
+
     record containing:
+
         city (str): the city the precinct(s) are in
+
         precincts (list[str]): list of precincts in that city the observer will be observing at
     """
 
@@ -23,14 +26,20 @@ class ObserverPrecinctRecord(BaseModel):
 
 class ObserverRecord(BaseModel):
     """
-    ObserverRecord
+    ObserverRecord:
+
     record containing:
+
         name (str) : name of observer
+
         address (None | str): optional address of observer
+
         precinct records (None | list[ObserverPrecinctRecord]): optional precinct records detailing which cities/precincts the observer will be observing at
+
         date_observation (None | str | tuple[str, str]): optionally which day/days the observer will be observing on
-            just a string indicates one day
-            a tuple of strings indicates start and stop dates
+        just a string indicates one day
+        a tuple of strings indicates start and stop dates
+
         amended (None | bool): optionally whether to check the Substitution/Amendment checkbox
     """
 
@@ -43,10 +52,14 @@ class ObserverRecord(BaseModel):
 
 class AppointmentRecord(BaseModel):
     """
-    AppointmentRecord
+    AppointmentRecord:
+
     record containing:
+
         county (str): name of county to appoint the observer(s) to
+
         date_of_election (str): date of the election (MM/DD/YYYY)
+
         name_of_contest (None | str): optional name of contest
     """
 
@@ -57,7 +70,7 @@ class AppointmentRecord(BaseModel):
 
 class SignatureRecord(BaseModel):
     """
-    SignatureRecord
+    SignatureRecord:
     Baseclass containing Signatures for the Signature Block
     """
 
@@ -66,10 +79,14 @@ class SignatureRecord(BaseModel):
 
 class CentralCommitteeSignaturesRecord(SignatureRecord):
     """
-    CentralCommitteeSignaturesRecord
+    CentralCommitteeSignaturesRecord:
+
     record containing:
+
         signatures (list[str]): signatures for the President and Secretary of the party
+
         county_or_state_name (str): name of appointing county or state
+
         party name (str): name of appointing party (e.g. Democratic)
     """
 
@@ -79,8 +96,10 @@ class CentralCommitteeSignaturesRecord(SignatureRecord):
 
 class CandidateSignatureRecord(SignatureRecord):
     """
-    CandidateSignatureRecord
+    CandidateSignatureRecord:
+
     record containing:
+
         signatures (list[str]): signatures of the candidates (at least 5)
     """
 
@@ -89,11 +108,16 @@ class CandidateSignatureRecord(SignatureRecord):
 
 class BallotCommitteeSignatureRecord(SignatureRecord):
     """
-    BallotCommitteeSignatureRecord
+    BallotCommitteeSignatureRecord:
+
     record containing:
+
         signatures (list[str]): signatures of the ballot committee
+
         stance (Literal["Supporting","Opposing"]): whether they support oppose the measure
+
         issue (str): name of ballot issue
+
         committee (str): name of committee (if applicable)
     """
 

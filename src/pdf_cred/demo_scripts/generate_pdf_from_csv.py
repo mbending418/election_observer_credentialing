@@ -8,10 +8,15 @@ csv_form_runner_form_a() will create some example Form A PDFs
 csv_form_runner_form_b() will create some example From B PDFs
 
 There are two main ways to load the CSV
+
 One is to load a CSV file specifying what the columns of the CSV correspond to
+
 The other is to manually create that object yourself
+
 csv_form_runner_form_a() demonstrates the first method
+
 csv_form_runner_form_b() demonstrates the second method
+
 The first method is preferred since it makes the relationship configurable and not hard coded
 """
 

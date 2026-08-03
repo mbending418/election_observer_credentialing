@@ -4,7 +4,9 @@ form_signers.py
 File containing the signer objects that run the PDF Signing Code
 
 The two main signer objects are:
+
 FormASigner: the signer for the A series of Forms
+
 FormBSigner: the signer for the B series of Forms
 
 src/pdf_cred/demo_scripts/pdf_generation.py shows some quick demos on how these objects are used
