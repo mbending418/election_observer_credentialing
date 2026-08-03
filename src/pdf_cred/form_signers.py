@@ -288,6 +288,7 @@ class FormASigner(FormSignerBase):
         form_locations: (ObserverFormALocations) data model storing locations of different form locations
         form_record: (FormRecord) data model storing the information to include on the form
     """
+
     form_locations: ObserverFormALocations
 
     def form_slot_generator(
@@ -575,6 +576,7 @@ class FormBSigner(FormSignerBase):
         form_locations: (ObserverFormBLocations) data model storing locations of different form locations
         form_record: (FormRecord) data model storing the information to include on the form
     """
+
     form_locations: ObserverFormBLocations
 
     def add_authorization_text(self):
