@@ -47,9 +47,7 @@ class FormSignerBase(BaseModel):
     Base Signer for signing Election Observer PDFs
 
     form_locations (ObserverFormBase): data model storing locations of different form locations
-    observers (list[ObserverRecord]): list of observers to put on this form
-    appointment (AppointmentRecord): record of info about the appointment
-    signatures (SignatureRecord): record of signatures for the signature box
+    form_record (FormRecord): data model storing the information to include on the form
 
     """
 
