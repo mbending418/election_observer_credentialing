@@ -26,14 +26,11 @@ class FormRecord(BaseModel):
     Can also be used to store all the info for a particular observer
     so that information can be collected and put into the appropriate FormRecord
 
-    signature_options (SIGN_OPTIONS): which type of signature block to use
-
-    appointment (APPOINTMENT_RECORDS): The record of the Appointment
-
-    signatures (SIGNATURE_RECORDS): The record of which Signatures to use and if applicable
-    information about the appointing authority
-
-    observers (list[ObserverRecord]): list of records of the different observers for the form
+    Attributes:
+        signature_option: (SIGN_OPTIONS) which type of signature block to use
+        appointment: (AppointmentRecord) The record of the Appointment
+        signatures: (SignatureRecord) The record of which Signatures to use and if applicable information about the appointing authority
+        observers: (List[ObserverRecord]) list of records of the different observers for the form
     """
 
     signature_option: SIGN_OPTIONS

@@ -11,13 +11,10 @@ from pydantic import BaseModel, Field
 
 class ObserverPrecinctRecord(BaseModel):
     """
-    ObserverPrecinctRecord:
-
-    record containing:
-
-        city (str): the city the precinct(s) are in
-
-        precincts (list[str]): list of precincts in that city the observer will be observing at
+    ObserverPrecinctRecord
+    Attributes:
+        city: (str) the city the precinct(s) are in
+        precincts: (list[str]) list of precincts in that city the observer will be observing at
     """
 
     city: str
@@ -26,21 +23,13 @@ class ObserverPrecinctRecord(BaseModel):
 
 class ObserverRecord(BaseModel):
     """
-    ObserverRecord:
-
-    record containing:
-
-        name (str) : name of observer
-
-        address (None | str): optional address of observer
-
-        precinct records (None | list[ObserverPrecinctRecord]): optional precinct records detailing which cities/precincts the observer will be observing at
-
-        date_observation (None | str | tuple[str, str]): optionally which day/days the observer will be observing on
-        just a string indicates one day
-        a tuple of strings indicates start and stop dates
-
-        amended (None | bool): optionally whether to check the Substitution/Amendment checkbox
+    ObserverRecord
+    Attributes:
+        name: (str) name of observer
+        address: (None | str) optional address of observer
+        precinct records: (None | list[ObserverPrecinctRecord]) optional precinct records detailing which cities/precincts the observer will be observing at
+        date_observation: (None | str | tuple[str, str]) optionally which day/days the observer will be observing on just a string indicates one day a tuple of strings indicates start and stop dates
+        amended: (None | bool) optionally whether to check the Substitution/Amendment checkbox
     """
 
     name: str
@@ -52,15 +41,11 @@ class ObserverRecord(BaseModel):
 
 class AppointmentRecord(BaseModel):
     """
-    AppointmentRecord:
-
-    record containing:
-
-        county (str): name of county to appoint the observer(s) to
-
-        date_of_election (str): date of the election (MM/DD/YYYY)
-
-        name_of_contest (None | str): optional name of contest
+    AppointmentRecord
+    Attributes:
+        county: (str) name of county to appoint the observer(s) to
+        date_election: (str) date of the election (MM/DD/YYYY)
+        name_of_contest: (None | str) optional name of contest
     """
 
     county: str
@@ -70,8 +55,10 @@ class AppointmentRecord(BaseModel):
 
 class SignatureRecord(BaseModel):
     """
-    SignatureRecord:
+    SignatureRecord
     Baseclass containing Signatures for the Signature Block
+    Attributes:
+        signatures: (list[str]): signatures for the Signature Block
     """
 
     signatures: list[str]
@@ -79,15 +66,11 @@ class SignatureRecord(BaseModel):
 
 class CentralCommitteeSignaturesRecord(SignatureRecord):
     """
-    CentralCommitteeSignaturesRecord:
-
-    record containing:
-
-        signatures (list[str]): signatures for the President and Secretary of the party
-
-        county_or_state_name (str): name of appointing county or state
-
-        party name (str): name of appointing party (e.g. Democratic)
+    CentralCommitteeSignaturesRecord
+    Attributes:
+        signatures: (list[str]) signatures for the President and Secretary of the party
+        county_or_state_name: (str) name of appointing county or state
+        party_name: (str) name of appointing party (e.g. Democratic)
     """
 
     county_or_state_name: str
@@ -96,11 +79,9 @@ class CentralCommitteeSignaturesRecord(SignatureRecord):
 
 class CandidateSignatureRecord(SignatureRecord):
     """
-    CandidateSignatureRecord:
-
-    record containing:
-
-        signatures (list[str]): signatures of the candidates (at least 5)
+    CandidateSignatureRecord
+    Attributes:
+        signatures: (list[str]) signatures of the candidates (at least 5)
     """
 
     pass
@@ -108,17 +89,12 @@ class CandidateSignatureRecord(SignatureRecord):
 
 class BallotCommitteeSignatureRecord(SignatureRecord):
     """
-    BallotCommitteeSignatureRecord:
-
-    record containing:
-
-        signatures (list[str]): signatures of the ballot committee
-
-        stance (Literal["Supporting","Opposing"]): whether they support oppose the measure
-
-        issue (str): name of ballot issue
-
-        committee (str): name of committee (if applicable)
+    BallotCommitteeSignatureRecord
+    Attributes:
+        signatures: (list[str]) signatures of the ballot committee
+        stance: (Literal["Supporting","Opposing"]) whether they support oppose the measure
+        issue: (str) name of ballot issue
+        committee: (str) name of committee (if applicable)
     """
 
     stance: Literal["Supporting", "Opposing"]

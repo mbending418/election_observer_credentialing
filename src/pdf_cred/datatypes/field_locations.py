@@ -49,15 +49,12 @@ class CentralCommitteeSignaturesField(BaseModel):
     CentralCommitteeSignaturesField:
     Dataclass for locations of the Signature Block for Central Committee Chairperson/Secretary
 
-    check_box (tuple[int, int]): Location of the checkbox indicating to use this block
-
-    county_or_state_name (tuple[int, int]): Location of the blank for "Name of County or State"
-
-    party_name (tuple[int, int]): Location of the blank for "Name of Political Party"
-
-    chairperson_signature (tuple[int, int, int, int]): Location of the blank for "Chairperson"
-
-    secretary_signature (tuple[int, int, int, int]): Location of the blank for "Secretary"
+    Attributes:
+        check_box: (tuple[int, int]) Location of the checkbox indicating to use this block
+        county_or_state_name: (tuple[int, int]) Location of the blank for "Name of County or State"
+        party_name: (tuple[int, int]) Location of the blank for "Name of Political Party"
+        chairperson_signature: (tuple[int, int, int, int]) Location of the blank for "Chairperson"
+        secretary_signature: (tuple[int, int, int, int]) Location of the blank for "Secretary"
     """
 
     check_box: tuple[int, int]
@@ -72,9 +69,9 @@ class CandidateSignaturesField(BaseModel):
     CandidateSignatureField:
     Dataclass for locations of the Signature Block for Candidates
 
-    check_box (tuple[int, int]): Location of the checkbox indicating to use this block
-
-    candidate_signatures (list[tuple[int, int, int, int]]): Location of the blanks for the Candidates' signatures
+    Attributes:
+        check_box: (tuple[int, int]) Location of the checkbox indicating to use this block
+        candidate_signatures: (list[tuple[int, int, int, int]]) Location of the blanks for the Candidates' signatures
     """
 
     check_box: tuple[int, int]
@@ -86,15 +83,12 @@ class BallotCommitteeSignaturesField(BaseModel):
     BallotCommitteeSignaturesField:
     Dataclass for locations of the Signature Block for Ballot Committee
 
-    check_box (tuple[int, int]): Location of the checkbox indicating to use this block
-
-    committee_stance (tuple[int, int]): Location of the blank for "Supporting" or "Opposing"
-
-    committee_issue (tuple[int, int]): Location of the blank for "Name of Ballot Issue"
-
-    committee_name (tuple[int, int]): Location of the blank for "Name of Committee if Applicable"
-
-    committee_signatures (list[tuple[int, int, int, int]]): Location of the blanks for the Committee Member signatures
+    Attributes:
+        check_box: (tuple[int, int]) Location of the checkbox indicating to use this block
+        committee_stance: (tuple[int, int]) Location of the blank for "Supporting" or "Opposing"
+        committee_issue: (tuple[int, int]) Location of the blank for "Name of Ballot Issue"
+        committee_name: (tuple[int, int]) Location of the blank for "Name of Committee if Applicable"
+        committee_signatures: (list[tuple[int, int, int, int]]) Location of the blanks for the Committee Member signatures
     """
 
     check_box: tuple[int, int]
@@ -111,11 +105,10 @@ class SpecifyAppointmentField(BaseModel):
     (Form A)
     Dataclass for locations of the "Specify Appointment" Field
 
-    county (tuple[int, int]): Location of the blank "Name of County"
-
-    date_election (tuple[int, int]): Location of the blank "Date of Election"
-
-    name_of_contest (None | tuple[int, int]): Location of the blank "Name of Contest"
+    Attributes:
+        county: (tuple[int, int]) Location of the blank "Name of County"
+        date_election: (tuple[int, int]) Location of the blank "Date of Election"
+        name_of_contest: (None | tuple[int, int]) Location of the blank "Name of Contest"
     """
 
     county: tuple[int, int]
@@ -129,15 +122,12 @@ class ObserverAppointeeField(BaseModel):
     (Form A)
     Dataclass for locations of the block with the information for an individual observer
 
-    name (tuple[int, int]): Location of the blank "Name" (of observer)
-
-    address_line (tuple[int, int]): Location of the blank "Address" (of observer)
-
-    precinct_or_date_line_1 (None | tuple[int, int]): Location of the first blank for "Precinct(s)" or "Date(s)"
-
-    precinct_or_date_line_2 (None | tuple[int, int]): Location of the second blank for "Precinct(s)" or "Date(s)"
-
-    amendment_check_box (None | tuple[int, int]): Location of the checkbox indicating "Substitution/Amendment"
+    Attributes:
+        name: (tuple[int, int]) Location of the blank "Name" (of observer)
+        address_line: (tuple[int, int]) Location of the blank "Address" (of observer)
+        precinct_or_date_line_1: (None | tuple[int, int]) Location of the first blank for "Precinct(s)" or "Date(s)"
+        precinct_or_date_line_2: (None | tuple[int, int]) Location of the second blank for "Precinct(s)" or "Date(s)"
+        amendment_check_box: (None | tuple[int, int]) Location of the checkbox indicating "Substitution/Amendment"
     """
 
     name: tuple[int, int]
@@ -155,15 +145,12 @@ class ObserverAuthorizationField(BaseModel):
     (Form B)
     Dataclass for locations of the Fields authorizing the observer
 
-    name (tuple[int, int]): Location of the blank "Name(s) of Observer(s)"
-
-    county (tuple[int, int]): Location of the blank "Name of County"
-
-    precinct (None | tuple[int, int]): Location of the blank "Name of Precinct"
-
-    date_election (tuple[int, int]): Location of the blank "Date of Election"
-
-    name_of_contest (None | tuple[int, int]): Location of the blank "Name of Contest"
+    Attributes:
+        name: (tuple[int, int]) Location of the blank "Name(s) of Observer(s)"
+        county: (tuple[int, int]) Location of the blank "Name of County"
+        precinct: (None | tuple[int, int]) Location of the blank "Name of Precinct"
+        date_election: (tuple[int, int]) Location of the blank "Date of Election"
+        name_of_contest: (None | tuple[int, int]) Location of the blank "Name of Contest"
     """
 
     name: tuple[int, int]
@@ -179,18 +166,12 @@ class ObserverFormBase(BaseModel):
     ObserverFormBase:
     Baseclass containing Fields common to all Forms
 
-    form_name (str): name of form 'e.g. 215-b'. This should match the name of the PDF file.
-
-    date_today (tuple[int, int]): Location of the blank "Today's Date"
-
-    central_committee_signature_field (None | CentralCommitteeSignaturesField):
-    The CentralCommitteeSignaturesField which indicates where the signatures in that block go
-
-    candidate_signature_field (None | CandidateSignaturesField):
-    The CandidateSignaturesField which indicates where the signatures in that block go
-
-    ballot_committee_signature_field (None | BallotCommitteeSignaturesField):
-    The BallotCommitteeSignaturesField which indicates where the signatures in that block go
+    Attributes:
+        form_name: (str) name of form 'e.g. 215-b'. This should match the name of the PDF file.
+        date_today: (tuple[int, int]) Location of the blank "Today's Date"
+        central_committee_signature_field: (None | CentralCommitteeSignaturesField) The CentralCommitteeSignaturesField which indicates where the signatures in that block go
+        candidate_signature_field: (None | CandidateSignaturesField) The CandidateSignaturesField which indicates where the signatures in that block go
+        ballot_committee_signature_field: (None | BallotCommitteeSignaturesField) The BallotCommitteeSignaturesField which indicates where the signatures in that block go
     """
 
     form_name: str
@@ -211,23 +192,14 @@ class ObserverFormALocations(ObserverFormBase):
     ObserverFormALocations:
     Data Class for Locations on Type A Forms
 
-    form_name (str): name of form 'e.g. 215-b'. This should match the name of the PDF file.
-
-    date_today (tuple[int, int]): Location of the blank "Today's Date"
-
-
-    central_committee_signature_field (None | CentralCommitteeSignaturesField):
-    The CentralCommitteeSignaturesField which indicates where the signatures in that block go
-
-    candidate_signature_field (None | CandidateSignaturesField):
-    The CandidateSignaturesField which indicates where the signatures in that block go
-
-    ballot_committee_signature_field (None | BallotCommitteeSignaturesField):
-    The BallotCommitteeSignaturesField which indicates where the signatures in that block go
-
-    specify_appointment (SpecifyAppointment): Locations of the text for the Specify Appointment Field
-
-    observer_appointees (list[ObserverAppointeeField]): Locations of the text info for the individual Observers
+    Attributes:
+        form_name: (str) name of form 'e.g. 215-b'. This should match the name of the PDF file.
+        date_today: (tuple[int, int]) Location of the blank "Today's Date"
+        central_committee_signature_field: (None | CentralCommitteeSignaturesField) The CentralCommitteeSignaturesField which indicates where the signatures in that block go
+        candidate_signature_field: (None | CandidateSignaturesField) The CandidateSignaturesField which indicates where the signatures in that block go
+        ballot_committee_signature_field: (None | BallotCommitteeSignaturesField) The BallotCommitteeSignaturesField which indicates where the signatures in that block go
+        specify_appointment: (SpecifyAppointment) Locations of the text for the Specify Appointment Field
+        observer_appointees: (list[ObserverAppointeeField]): Locations of the text info for the individual Observers
     """
 
     specify_appointment: SpecifyAppointmentField
@@ -240,20 +212,13 @@ class ObserverFormBLocations(ObserverFormBase):
     ObserverFormBLocations:
     Data Class for Locations on Type B Forms
 
-    form_name (str): name of form 'e.g. 215-b'. This should match the name of the PDF file.
-
-    date_today (tuple[int, int]): Location of the blank "Today's Date"
-
-    central_committee_signature_field (None | CentralCommitteeSignaturesField):
-    The CentralCommitteeSignaturesField which indicates where the signatures in that block go
-
-    candidate_signature_field (None | CandidateSignaturesField):
-    The CandidateSignaturesField which indicates where the signatures in that block go
-
-    ballot_committee_signature_field (None | BallotCommitteeSignaturesField):
-    The BallotCommitteeSignaturesField which indicates where the signatures in that block go
-
-    observer_authorization (ObserverAuthorizationField): Locations of the text info for the Authorization Field
+    Attributes:
+        form_name: (str) name of form 'e.g. 215-b'. This should match the name of the PDF file.
+        date_today: (tuple[int, int]) Location of the blank "Today's Date"
+        central_committee_signature_field: (None | CentralCommitteeSignaturesField) The CentralCommitteeSignaturesField which indicates where the signatures in that block go
+        candidate_signature_field: (None | CandidateSignaturesField) The CandidateSignaturesField which indicates where the signatures in that block go
+        ballot_committee_signature_field: (None | BallotCommitteeSignaturesField): The BallotCommitteeSignaturesField which indicates where the signatures in that block go
+        observer_authorization: (ObserverAuthorizationField): Locations of the text info for the Authorization Field
     """
 
     observer_authorization: ObserverAuthorizationField

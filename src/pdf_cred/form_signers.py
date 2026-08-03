@@ -45,9 +45,9 @@ class FormSignerBase(BaseModel):
     FormSignerBase
     Base Signer for signing Election Observer PDFs
 
-    form_locations (ObserverFormBase): data model storing locations of different form locations
-    form_record (FormRecord): data model storing the information to include on the form
-
+    Attributes:
+        form_locations: (ObserverFormBase) data model storing locations of different form locations
+        form_record: (FormRecord) data model storing the information to include on the form
     """
 
     form_locations: ObserverFormBase
@@ -108,8 +108,10 @@ class FormSignerBase(BaseModel):
         Fill the "Today's Date" Field on the form
         :param date: today's date
 
-        Includes:
+        Fills in the Following Fields::
+
             "Today's Date"
+
         :return:
         """
         text_writer = pymupdf.TextWriter(
@@ -125,10 +127,14 @@ class FormSignerBase(BaseModel):
         """
         Fill out text for the Signature Block in the "Central Committee" Block
 
-        Includes:
+        Fills in the Following Fields::
+
             "Name of County or State"
+
             "Name of Political Party"
+
             "Check Box"
+
         :return:
         """
         if self.form_locations.central_committee_signature_field is None:
@@ -172,9 +178,12 @@ class FormSignerBase(BaseModel):
         """
         Fill out Signatures to the Signature Block in the "Central Committee" Block
 
-        Includes:
+        Fills in the Following Fields::
+
             "Chairperson"
+
             "Secretary"
+
         :return:
         """
         if len(self.form_record.signatures.signatures) != 2:
@@ -204,8 +213,10 @@ class FormSignerBase(BaseModel):
         """
         Fill out text for the Signature Block in the "Candidates" Block
 
-        Includes:
+        Fills in the Following Fields::
+
             "Check Box"
+
         :return:
         """
         if self.form_locations.candidate_signature_field is None:
@@ -228,10 +239,14 @@ class FormSignerBase(BaseModel):
         """
         Fill out Signatures to the Signature Block in the "Candidates" Block
 
-        Includes:
+        Fills in the Following Fields::
+
             "Candidate 1"
+
             "Candidate 2"
+
             etc.
+
         :return:
         """
         if self.form_locations.candidate_signature_field is None:
@@ -262,6 +277,17 @@ class FormSignerBase(BaseModel):
 
 
 class FormASigner(FormSignerBase):
+    """
+    FormASigner
+    Signer for signing Election Observer Form A PDFs
+
+    Usage:
+        Initialize this object then use: ".sign_form(date_today: str, output_file: str)" to generate the PDF
+
+    Attributes:
+        form_locations: (ObserverFormALocations) data model storing locations of different form locations
+        form_record: (FormRecord) data model storing the information to include on the form
+    """
     form_locations: ObserverFormALocations
 
     def form_slot_generator(
@@ -315,12 +341,15 @@ class FormASigner(FormSignerBase):
 
     def add_appointment_text(self):
         """
-        Fill out text for the part of the form reading
-            "hereby appoint the following person(s)..."
+        Fill out text for the part of the form reading:
+        "hereby appoint the following person(s)..."
 
-        Includes:
+        Fills in the Following Fields::
+
             "Name of County"
+
             "Date of Election"
+
             "Name of Contest" (if required by form)
 
         :return:
@@ -357,10 +386,14 @@ class FormASigner(FormSignerBase):
         """
         Fill out the information about the observer for a form with a single observer
 
-        Includes:
+        Fills in the Following Fields::
+
             "Name"
+
             "Address"
+
             "Substitution/Amended Checkbox"
+
         :return:
         """
         text_writer = pymupdf.TextWriter(
@@ -397,12 +430,18 @@ class FormASigner(FormSignerBase):
 
     def add_observers_text_multipage(self):
         """
-         Fill out the information about the observer for a form with a multiple observer
-        Includes:
+        Fill out the information about the observer for a form with a multiple observer
+
+        Fills in the Following Fields::
+
             "Name"
+
             "Address"
+
             "Precinct(s)" (if required by form)
+
             "Date(s)" (if required by form)
+
             "Substitution/Amended Checkbox"
 
         :return:
@@ -525,18 +564,33 @@ class FormASigner(FormSignerBase):
 
 
 class FormBSigner(FormSignerBase):
+    """
+    FormBSigner
+    Signer for signing Election Observer Form B PDFs
+
+    Usage:
+        Initialize this object then use: ".sign_form(date_today: str, output_file: str)" to generate the PDF
+
+    Attributes:
+        form_locations: (ObserverFormBLocations) data model storing locations of different form locations
+        form_record: (FormRecord) data model storing the information to include on the form
+    """
     form_locations: ObserverFormBLocations
 
     def add_authorization_text(self):
         """
-        Fill out text for the part of the form reading
-            "hereby appoint the following person(s)..."
+        Fill out text for the part of the form reading: "hereby appoint the following person(s)..."
 
-        Includes:
+        Fills in the Following Fields::
+
             "Name(s) of Observer(s)"
+
             "Name of County"
+
             "Name of Precinct" (if required by form)
+
             "Date of Election"
+
             "Name of Contest" (if required by form)
 
         :return:

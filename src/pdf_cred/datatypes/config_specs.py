@@ -23,54 +23,25 @@ class ObserverCSVSpec(BaseModel):
 
     There is a special field "date_of_election" representing the date of the election
 
-    Special_Fields:
-
+    Attributes:
         date_of_election: the date of the election (default: 11/03/2026)
-
-    Keys:
-
         signature_option_key: the column name signifying which signature block to use
-
         observer_name_key: the column name for the name of the observer
-
         observer_address_key: the column name for the address of the observer
-
         county_name_key: the column name for the county the observer will be appointed to
-
         precinct_city_key: (optional) the column name for the city the precinct is in
-
         precinct_name_key: (optional) the column name for the name of the precinct
-
         date_observation_key: (optional) the column name for the date of the observation
-
-        date_observation_end_key: (optional) the column name for the end date of the observation
-        only include if date_observation_key is present
-
+        date_observation_end_key: (optional) the column name for the end date of the observation only include if date_observation_key is present
         amended_key: (optional) the column name for whether the fill the "Substitution/Amendment"
-
         name_of_contest_key: (optional) the column name for the name of the contest
-
-        central_committee_signature_keys: the column names for location of the signature files
-        first entry should be the party chair, second entry should be the secretary
-
-        county_or_state_key: (required only if signature_option='central_committee')
-        the column name for county or state of the appointing party
-
-        party_name_key: (required only if signature_option='central_committee')
-        the column name for the party name (presumably Democratic)
-
-        candidate_signature_keys: the column names for location of the signature files
-        for the candidates
-
-        ballot_committee_signature_keys: the column names for location of the signature files
-        for the members of the ballot committee
-
-        stance_key: (required only if signature_option='ballot_committee')
-        the column name for the stace of the ballot committee ("Supporting" or "Opposing")
-
-        issue_key: (required only if signature_option='ballot_committee')
-        the column name for the name of the Ballot Issue
-
+        central_committee_signature_keys: the column names for location of the signature files first entry should be the party chair, second entry should be the secretary
+        county_or_state_key: (required only if signature_option='central_committee') the column name for county or state of the appointing party
+        party_name_key: (required only if signature_option='central_committee') the column name for the party name (presumably Democratic)
+        candidate_signature_keys: the column names for location of the signature files for the candidates
+        ballot_committee_signature_keys: the column names for location of the signature files for the members of the ballot committee
+        stance_key: (required only if signature_option='ballot_committee') the column name for the stace of the ballot committee ("Supporting" or "Opposing")
+        issue_key: (required only if signature_option='ballot_committee') the column name for the name of the Ballot Issue
         committee_key: (optional) the column name for the Name of the Ballot Committee
     """
 
