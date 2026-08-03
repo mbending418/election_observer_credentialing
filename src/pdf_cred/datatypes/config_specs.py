@@ -1,3 +1,8 @@
+"""
+config_specs.py
+
+File for Data Models which load Config Specification Files
+"""
 from pydantic import BaseModel, Field
 
 DATE_OF_ELECTION_DEFAULT = "11/03/2026"
@@ -7,6 +12,7 @@ class ObserverCSVSpec(BaseModel):
     """
     ObserverCSVSpec
     A Pydantic model for a Spec indicating how to parse an Observer CSV file
+    This object is loadable from JSON from config files found in /resources/csv_configs
 
     Each field of this object specifies the "key" or "column name" for
     some column of the CSV File that needs to be parsed into a FormRecord
