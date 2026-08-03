@@ -63,15 +63,9 @@ def csv_form_runner_form_a():
         name = notice_record.signatures.county_or_state_name
 
         # form 215A
-        form_signer = FormASigner(
-            form_locations=form215A,
-            observers=notice_record.observers,
-            appointment=notice_record.appointment,
-            signatures=notice_record.signatures,
-        )
+        form_signer = FormASigner(form_locations=form215A, form_record=notice_record)
         form_signer.sign_form(
             date_today="07/23/2026",
-            signature_option=notice_record.signature_option,
             output_file=os.path.join(
                 OUTPUT_PATH, f"test_central_committee_form_215A_{name}.pdf"
             ),
@@ -109,16 +103,9 @@ def csv_form_runner_form_b():
         name = form_record.observers[0].name.replace(" ", "_")
         # form 215B
         # sign for central committee
-        form_signer = FormBSigner(
-            form_locations=form215B,
-            observers=[form_record.observers[0]],
-            appointment=form_record.appointment,
-            signatures=form_record.signatures,
-        )
-
+        form_signer = FormBSigner(form_locations=form215B, form_record=form_record)
         form_signer.sign_form(
             date_today="07/23/2026",
-            signature_option=form_record.signature_option,
             output_file=os.path.join(
                 OUTPUT_PATH, f"test_central_committee_form_215B_{name}.pdf"
             ),

@@ -21,6 +21,7 @@ from pdf_cred.datatypes.field_locations import (
     ObserverFormBLocations,
     ObserverFormALocations,
 )
+from pdf_cred.datatypes.compound_records import FormRecord
 from pdf_cred.form_signers import FormBSigner, FormASigner
 from pdf_cred.utils.path import CONFIG_PATH, SIGNATURES_PATH, OUTPUT_PATH
 
@@ -99,73 +100,75 @@ def sign_form_runner():
     """
     # form 214B
     # sign for central committee
-    form_signer = FormBSigner(
-        form_locations=form214B,
-        observers=[observer3],
+    form214b_record = FormRecord(
+        signature_option="central_committee",
         appointment=appointment,
         signatures=committee_signatures,
+        observers=[observer3],
     )
+
+    form_signer = FormBSigner(form_locations=form214B, form_record=form214b_record)
     form_signer.sign_form(
         date_today="07/23/2026",
-        signature_option="central_committee",
         output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_214B.pdf"),
     )
 
     # form 215B
     # sign for central committee
-    form_signer = FormBSigner(
-        form_locations=form215B,
-        observers=[observer],
+    form_215b_record = FormRecord(
+        signature_option="central_committee",
         appointment=appointment,
         signatures=committee_signatures,
+        observers=[observer],
     )
+
+    form_signer = FormBSigner(form_locations=form215B, form_record=form_215b_record)
 
     form_signer.sign_form(
         date_today="07/23/2026",
-        signature_option="central_committee",
         output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_215B.pdf"),
     )
 
     # form 215B
     # sign for candidates
-    form_signer = FormBSigner(
-        form_locations=form215B,
-        observers=[observer],
+    form_215b_record2 = FormRecord(
+        signature_option="candidates",
         appointment=appointment,
         signatures=candidate_signatures,
+        observers=[observer],
     )
+    form_signer = FormBSigner(form_locations=form215B, form_record=form_215b_record2)
 
     form_signer.sign_form(
         date_today="07/23/2026",
-        signature_option="candidates",
         output_file=os.path.join(OUTPUT_PATH, "test_candidate_form_215B.pdf"),
     )
 
     # form 215A
     # sign for central committee
-    form_a_signer = FormASigner(
-        form_locations=form215A,
-        observers=[observer2 for i in range(20)],
+    form_215a_record = FormRecord(
+        signature_option="central_committee",
         appointment=appointment,
         signatures=committee_signatures,
+        observers=[observer2 for i in range(20)],
     )
+    form_a_signer = FormASigner(form_locations=form215A, form_record=form_215a_record)
     form_a_signer.sign_form(
         date_today="07/23/2026",
-        signature_option="central_committee",
         output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_215A.pdf"),
     )
 
     # form 214A
     # sign for central committee
-    form_a_signer = FormASigner(
-        form_locations=form214A,
-        observers=[observer3 for i in range(20)],
+    form_214a_record = FormRecord(
+        signature_option="central_committee",
         appointment=appointment,
         signatures=committee_signatures,
+        observers=[observer3 for i in range(20)],
     )
+    form_a_signer = FormASigner(form_locations=form214A, form_record=form_214a_record)
     form_a_signer.sign_form(
         date_today="07/23/2026",
-        signature_option="central_committee",
         output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_214A.pdf"),
     )
 
