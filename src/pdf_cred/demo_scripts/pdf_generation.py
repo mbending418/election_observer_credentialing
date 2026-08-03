@@ -23,7 +23,7 @@ from pdf_cred.datatypes.field_locations import (
 )
 from pdf_cred.datatypes.compound_records import FormRecord
 from pdf_cred.form_signers import FormBSigner, FormASigner
-from pdf_cred.utils.path import CONFIG_PATH, SIGNATURES_PATH, OUTPUT_PATH
+from pdf_cred.utils.path import FORM_CONFIG_PATH, SIGNATURES_PATH, OUTPUT_PATH
 
 precinct_record = ObserverPrecinctRecord(city="CH", precincts=["3D"])
 precinct_record2 = ObserverPrecinctRecord(
@@ -71,19 +71,19 @@ candidate_signatures = CandidateSignatureRecord(
         os.path.join(SIGNATURES_PATH, "TestSignature.jpg"),
     ]
 )
-with open(os.path.join(CONFIG_PATH, "215-b.json"), "r") as json_file:
+with open(os.path.join(FORM_CONFIG_PATH, "215-b.json"), "r") as json_file:
     form215B_dict = json.load(json_file)
     form215B: ObserverFormBLocations = ObserverFormBLocations(**form215B_dict)
 
-with open(os.path.join(CONFIG_PATH, "214-b.json"), "r") as json_file:
+with open(os.path.join(FORM_CONFIG_PATH, "214-b.json"), "r") as json_file:
     form214B_dict = json.load(json_file)
 form214B: ObserverFormBLocations = ObserverFormBLocations(**form214B_dict)
 
-with open(os.path.join(CONFIG_PATH, "215-a.json"), "r") as json_file:
+with open(os.path.join(FORM_CONFIG_PATH, "215-a.json"), "r") as json_file:
     form215A_dict = json.load(json_file)
 form215A: ObserverFormALocations = ObserverFormALocations(**form215A_dict)
 
-with open(os.path.join(CONFIG_PATH, "214-a.json"), "r") as json_file:
+with open(os.path.join(FORM_CONFIG_PATH, "214-a.json"), "r") as json_file:
     form214A_dict = json.load(json_file)
 form214A: ObserverFormALocations = ObserverFormALocations(**form214A_dict)
 

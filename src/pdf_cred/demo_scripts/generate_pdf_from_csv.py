@@ -23,13 +23,13 @@ from pdf_cred.data_preprocessing import (
     observer_form_record_generator,
     notice_record_generator,
 )
-from pdf_cred.utils.path import CONFIG_PATH, OUTPUT_PATH, DATA_PATH
+from pdf_cred.utils.path import FORM_CONFIG_PATH, OUTPUT_PATH, DATA_PATH
 
-with open(os.path.join(CONFIG_PATH, "215-b.json"), "r") as json_file:
+with open(os.path.join(FORM_CONFIG_PATH, "215-b.json"), "r") as json_file:
     form215B_dict = json.load(json_file)
     form215B: ObserverFormBLocations = ObserverFormBLocations(**form215B_dict)
 
-with open(os.path.join(CONFIG_PATH, "215-a.json"), "r") as json_file:
+with open(os.path.join(FORM_CONFIG_PATH, "215-a.json"), "r") as json_file:
     form215A_dict = json.load(json_file)
 form215A: ObserverFormALocations = ObserverFormALocations(**form215A_dict)
 
