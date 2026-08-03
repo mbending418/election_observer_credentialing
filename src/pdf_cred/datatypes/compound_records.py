@@ -2,7 +2,7 @@
 compound_records.py
 
 File for Pydantic Data Models that contain one or more Records
-Typically these records crom from pdf_cred/datatypes/record_definitions
+Typically these records are from "pdf_cred/datatypes/record_definitions"
 
 These are essentially just a collection of records
 """
