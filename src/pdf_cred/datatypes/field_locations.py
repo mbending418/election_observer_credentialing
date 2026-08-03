@@ -8,9 +8,9 @@ We are in particular using the 210 series of forms can be found on the Ohio SOS 
     https://www.ohiosos.gov/elections/elections-administration/forms-and-petitions
 
 How to use:
-Each form should have its own configs present in: /resources/configs
+Each form should have its own configs present in: /resources/form_configs
 To load a config just load the JSON file and use the ** operator to initialize the Data Model:
-    with open("/resources/configs/215-b.json") as jf:
+    with open("/resources/form_configs/215-b.json") as jf:
         json_data = json.load(jf)
         Form215B = ObserverFormBLocations(**json_data)
 

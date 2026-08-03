@@ -3,7 +3,7 @@ import os
 RESOURCES_PATH = os.path.join("resources")
 
 FORMS_PATH = os.path.join(RESOURCES_PATH, "sos_forms")
-CONFIG_PATH = os.path.join(RESOURCES_PATH, "configs")
+CONFIG_PATH = os.path.join(RESOURCES_PATH, "form_configs")
 SIGNATURES_PATH = os.path.join(RESOURCES_PATH, "signatures")
 DATA_PATH = os.path.join(RESOURCES_PATH, "data")
 
