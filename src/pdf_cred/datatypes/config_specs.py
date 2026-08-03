@@ -2,6 +2,7 @@ from pydantic import BaseModel, Field
 
 DATE_OF_ELECTION_DEFAULT = "11/03/2026"
 
+
 class ObserverCSVSpec(BaseModel):
     """
     ObserverCSVSpec
@@ -44,6 +45,7 @@ class ObserverCSVSpec(BaseModel):
             the column name for the name of the Ballot Issue
         committee_key: (optional) the column name for the Name of the Ballot Committee
     """
+
     date_of_election: str = Field(default=DATE_OF_ELECTION_DEFAULT)
 
     signature_option_key: str
@@ -61,7 +63,6 @@ class ObserverCSVSpec(BaseModel):
     party_name_key: None | str = Field(default=None)
     candidate_signature_keys: None | list[str] = Field(default=None)
     ballot_committee_signature_keys: None | list[str] = Field(default=None)
-    stance_key: None | str =Field(default=None)
+    stance_key: None | str = Field(default=None)
     issue_key: None | str = Field(default=None)
     committee_key: None | str = Field(default=None)
-

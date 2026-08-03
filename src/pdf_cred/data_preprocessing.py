@@ -40,15 +40,22 @@ def observer_form_record_generator(
     for _, row in df.iterrows():
 
         # add precinct as precinct record if keys are present
-        if csv_spec.precinct_city_key is not None and csv_spec.precinct_name_key is not None:
+        if (
+            csv_spec.precinct_city_key is not None
+            and csv_spec.precinct_name_key is not None
+        ):
             precinct_record = ObserverPrecinctRecord(
-                city=row[csv_spec.precinct_city_key], precincts=[row[csv_spec.precinct_name_key]]
+                city=row[csv_spec.precinct_city_key],
+                precincts=[row[csv_spec.precinct_name_key]],
             )
         else:
             precinct_record = None
 
         # date_observation should be None | str representing the date | Tuple[str,str] representing (start date,end date)
-        if csv_spec.date_observation_key is not None and csv_spec.date_observation_end_key is not None:
+        if (
+            csv_spec.date_observation_key is not None
+            and csv_spec.date_observation_end_key is not None
+        ):
             date_observation = (
                 row[csv_spec.date_observation_key],
                 row[csv_spec.date_observation_end_key],
@@ -72,7 +79,9 @@ def observer_form_record_generator(
             county=row[csv_spec.county_name_key],
             date_election=csv_spec.date_of_election,
             name_of_contest=(
-                None if csv_spec.name_of_contest_key is None else row[csv_spec.name_of_contest_key]
+                None
+                if csv_spec.name_of_contest_key is None
+                else row[csv_spec.name_of_contest_key]
             ),
         )
 
@@ -106,7 +115,8 @@ def observer_form_record_generator(
                 )
             signatures = CandidateSignatureRecord(
                 signatures=[
-                    row[signature_key] for signature_key in csv_spec.candidate_signature_keys
+                    row[signature_key]
+                    for signature_key in csv_spec.candidate_signature_keys
                 ]
             )
         elif signature_option == "ballot_committee":
@@ -129,7 +139,11 @@ def observer_form_record_generator(
                 ],
                 stance=row[csv_spec.stance_key],
                 issue=row[csv_spec.issue_key],
-                committee=None if csv_spec.committee_key is None else row[csv_spec.committee_key],
+                committee=(
+                    None
+                    if csv_spec.committee_key is None
+                    else row[csv_spec.committee_key]
+                ),
             )
         else:
             raise ValueError(

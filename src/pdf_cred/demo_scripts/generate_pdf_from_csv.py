@@ -31,7 +31,12 @@ from pdf_cred.data_preprocessing import (
     observer_form_record_generator,
     notice_record_generator,
 )
-from pdf_cred.utils.path import FORM_CONFIG_PATH, OUTPUT_PATH, DATA_PATH, CSV_CONFIG_PATH
+from pdf_cred.utils.path import (
+    FORM_CONFIG_PATH,
+    OUTPUT_PATH,
+    DATA_PATH,
+    CSV_CONFIG_PATH,
+)
 
 with open(os.path.join(FORM_CONFIG_PATH, "215-b.json"), "r") as json_file:
     form215B_dict = json.load(json_file)
@@ -49,11 +54,10 @@ def csv_form_runner_form_a():
     :return:
     """
     observer_df = pd.read_csv(os.path.join(DATA_PATH, "poll_watchers_test_form_a.csv"))
-    with open(os.path.join(CSV_CONFIG_PATH, "SpecFormADemo.json"), 'r') as jf:
+    with open(os.path.join(CSV_CONFIG_PATH, "SpecFormADemo.json"), "r") as jf:
         csv_spec = ObserverCSVSpec(**json.load(jf))
     observer_form_generator = observer_form_record_generator(
-        df=observer_df,
-        csv_spec=csv_spec
+        df=observer_df, csv_spec=csv_spec
     )
 
     for notice_record in notice_record_generator(observer_form_generator):
@@ -96,12 +100,9 @@ def csv_form_runner_form_b():
             "Candidate 3",
             "Candidate 4",
             "Candidate 5",
-        ]
+        ],
     )
-    data_generator = observer_form_record_generator(
-        df=observer_df,
-        csv_spec=csv_spec
-    )
+    data_generator = observer_form_record_generator(df=observer_df, csv_spec=csv_spec)
 
     for form_record in data_generator:
         name = form_record.observers[0].name.replace(" ", "_")
