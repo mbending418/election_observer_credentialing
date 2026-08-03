@@ -34,7 +34,8 @@ def observer_form_record_generator(
 
     :param df: the DataFrame representing the observer data
     :param csv_spec: the specification for how to parse the Observer CSV
-    :return:
+    :return: FormRecord representing the Form information for One Observer
+             (A Form of input to notice_record_generator())
     """
 
     for _, row in df.iterrows():
@@ -167,7 +168,7 @@ def notice_record_generator(
     Used to Generate Form B Series of Forms where you have multiple observers per form
 
     :param individual_observer_data: a generator which yields the individual form record for each observer
-    :return:
+    :return: FormRecord representing the Form information for One Form (B Form)
     """
     notice_records: list[FormRecord] = []
     for form_record in individual_observer_data:
