@@ -269,6 +269,15 @@ class FormASigner(FormSignerBase):
     def form_slot_generator(
         self,
     ) -> Generator[tuple[pymupdf.Page, ObserverAppointeeField], None, None]:
+        """
+        the form_slot_generator automatically figures out the next page and spot on the page
+        to put the next observer appointee information
+
+        The Generator yields a pymupdf.Page object and a ObserverAppointeeField object
+        the Page object is what Page of the form we are on
+        the ObserverAppointeeField object represents which locations on the Form to put info
+        :return:
+        """
         for page_number in range(
             1, 1000
         ):  # TODO: come up with better solution than a hard cap (or at least document)
@@ -277,6 +286,15 @@ class FormASigner(FormSignerBase):
                 yield self.pdf_document[page_number], observer_appointee_field
 
     def observer_generator(self) -> Generator[ObserverRecord, None, None]:
+        """
+        the observer_generator automatically figures out the next observer record to put on the page
+
+        The Generator will yield an ObserverRecord with the info for the observer
+
+        If an observer has more than 5 precincts the generator will automatically break those up
+        in groups of 5 so that the precincts don't run off the edge of the line
+        :return:
+        """
         for observer_record in self.form_record.observers:
             if observer_record.precinct_records is None:
                 yield observer_record
