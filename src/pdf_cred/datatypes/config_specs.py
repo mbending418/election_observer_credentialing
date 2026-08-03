@@ -3,6 +3,7 @@ config_specs.py
 
 File for Data Models which load Config Specification Files
 """
+
 from pydantic import BaseModel, Field
 
 DATE_OF_ELECTION_DEFAULT = "11/03/2026"
