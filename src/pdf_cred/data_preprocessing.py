@@ -39,7 +39,7 @@ def observer_form_record_generator(
     """
 
     for _, row in df.iterrows():
-
+        row = row.replace({float("NaN"): None}) #make sure any NaNs are None
         # add precinct as precinct record if keys are present
         if (
             csv_spec.precinct_city_key is not None
