@@ -65,3 +65,25 @@ class ObserverCSVSpec(BaseModel):
     stance_key: None | str = Field(default=None)
     issue_key: None | str = Field(default=None)
     committee_key: None | str = Field(default=None)
+
+    def get_used_keys(self) -> list[str]:
+        """
+        return a list of which column header keys are used
+        :return: list of column header keys
+        """
+        non_keys = ["date_of_election"]
+        values : list[str] = []
+        for key in ObserverCSVSpec.model_fields.keys():
+            if key in non_keys:
+                continue
+            value = getattr(self, key)
+            if isinstance(value, str):
+                values.append(value)
+            elif isinstance(value, tuple) or isinstance(value, list):
+                for entry in value:
+                    values.append(entry)
+            elif value is None:
+                continue
+            else:
+                raise TypeError(f"ERROR: Malformed CSV Spec. Fields can be of type 'str' or 'tuple[str, str]' or 'list[str]'. Got: {key}={type(value)}")
+        return values
