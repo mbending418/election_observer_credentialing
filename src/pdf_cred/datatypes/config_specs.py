@@ -72,7 +72,7 @@ class ObserverCSVSpec(BaseModel):
         :return: list of column header keys
         """
         non_keys = ["date_of_election"]
-        values : list[str] = []
+        values: list[str] = []
         for key in ObserverCSVSpec.model_fields.keys():
             if key in non_keys:
                 continue
@@ -85,5 +85,7 @@ class ObserverCSVSpec(BaseModel):
             elif value is None:
                 continue
             else:
-                raise TypeError(f"ERROR: Malformed CSV Spec. Fields can be of type 'str' or 'tuple[str, str]' or 'list[str]'. Got: {key}={type(value)}")
+                raise TypeError(
+                    f"ERROR: Malformed CSV Spec. Fields can be of type 'str' or 'tuple[str, str]' or 'list[str]'. Got: {key}={type(value)}"
+                )
         return values
