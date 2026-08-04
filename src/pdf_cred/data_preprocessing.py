@@ -65,8 +65,12 @@ def observer_form_record_generator(
             date_observation = row[csv_spec.date_observation_key]
         else:
             date_observation = None
+        # Shouldn't happen in practice, but could in testing
+        # if the value in both columns in blank
+        if date_observation == (None, None):
+            date_observation = None
 
-        # Create the Record for the Observer
+         # Create the Record for the Observer
         observer = ObserverRecord(
             name=row[csv_spec.observer_name_key],
             address=row[csv_spec.observer_address_key],
