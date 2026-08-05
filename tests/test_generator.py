@@ -21,4 +21,5 @@ def test_form_record_generator(parameter_records: list[FormRecord],
     for record in parameter_records:
         assert record in form_records, f"record_generator failed to generated FormRecord: {record}"
 
+    assert len(form_records) == len(parameter_records), f"form_records not the same size as parameter_records. Duplicate Records suspected"
 
