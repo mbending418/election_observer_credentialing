@@ -16,6 +16,7 @@ from pdf_cred.datatypes.record_definitions import (
     AppointmentRecord,
     CentralCommitteeSignaturesRecord,
     CandidateSignatureRecord,
+    SingleCandidateSignatureRecord
 )
 from pdf_cred.datatypes.field_locations import (
     ObserverFormBLocations,
@@ -53,6 +54,8 @@ observer3 = ObserverRecord(
 
 appointment = AppointmentRecord(county="Cuyahoga", date_election="11/03/2026")
 
+appointment2 = AppointmentRecord(county="Cuyahoga", date_election="11/03/2026", name_of_contest="Governor")
+
 committee_signatures = CentralCommitteeSignaturesRecord(
     county_or_state_name="Cuyahoga",
     party_name="Democratic",
@@ -71,6 +74,14 @@ candidate_signatures = CandidateSignatureRecord(
         os.path.join(SIGNATURES_PATH, "TestSignature.jpg"),
     ]
 )
+
+single_candidate_signature = SingleCandidateSignatureRecord(
+    signatures=[
+        os.path.join(SIGNATURES_PATH, "TestSignature.jpg")
+    ],
+    candidate_name="Test Signature"
+)
+
 with open(os.path.join(FORM_CONFIG_PATH, "215-b.json"), "r") as json_file:
     form215B_dict = json.load(json_file)
     form215B: ObserverFormBLocations = ObserverFormBLocations(**form215B_dict)
@@ -103,6 +114,15 @@ with open(os.path.join(FORM_CONFIG_PATH, "217-b.json"), "r") as json_file:
     form217B_dict = json.load(json_file)
 form217B: ObserverFormBLocations = ObserverFormBLocations(**form217B_dict)
 
+with open(os.path.join(FORM_CONFIG_PATH, "218-a.json"), "r") as json_file:
+    form218A_dict = json.load(json_file)
+form218A: ObserverFormALocations = ObserverFormALocations(**form218A_dict)
+
+with open(os.path.join(FORM_CONFIG_PATH, "218-b.json"), "r") as json_file:
+    form218B_dict = json.load(json_file)
+form218B: ObserverFormBLocations = ObserverFormBLocations(**form218B_dict)
+
+
 def sign_form_runner():
     """
     Use dummy data to generate:
@@ -132,6 +152,10 @@ def sign_form_runner():
         a Form 217B PDF authorized by a Central Committee
 
         a Form 217B PDF authorized by a Candidate Committee
+
+        a Form 218 A PDF authorized by a Single Candidate
+
+        a Form 218 B PDF authorized by a Single Candidate
     :return:
     """
     # form 214B
@@ -322,6 +346,34 @@ def sign_form_runner():
     form_signer.sign_form(
         date_today="07/23/2026",
         output_file=os.path.join(OUTPUT_PATH, "test_candidates_form_217B.pdf"),
+    )
+
+    # form 218A
+    # sign for candidates
+    form_218a_record = FormRecord(
+        signature_option="single_candidate",
+        appointment=appointment2,
+        signatures=single_candidate_signature,
+        observers=[observer3]
+    )
+    form_a_signer = FormASigner(form_locations=form218A, form_record=form_218a_record)
+    form_a_signer.sign_form(
+        date_today="07/23/2026",
+        output_file=os.path.join(OUTPUT_PATH, "test_candidate_form_218A.pdf"),
+    )
+
+    # form 218B
+    # sign for candidates
+    form_218b_record = FormRecord(
+        signature_option="single_candidate",
+        appointment=appointment2,
+        signatures=single_candidate_signature,
+        observers=[observer3]
+    )
+    form_b_signer = FormBSigner(form_locations=form218B, form_record=form_218b_record)
+    form_b_signer.sign_form(
+        date_today="07/23/2026",
+        output_file=os.path.join(OUTPUT_PATH, "test_candidate_form_218B.pdf"),
     )
 
 @click.command()

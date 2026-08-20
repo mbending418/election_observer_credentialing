@@ -1,0 +1,53 @@
+{
+    "form_name": "218-a",
+    "date_today": [
+        230,
+        130
+    ],
+    "single_candidate_signature_field": {
+        "check_box": [
+            152,
+            168
+        ],
+        "candidate_name": [
+            300,
+            168
+        ],
+        "candidate_signature": [
+            200,
+            235,
+            324,
+            255
+        ]
+    },
+    "specify_appointment": {
+        "county": [
+            415,
+            542
+        ],
+        "date_election": [
+            250,
+            647
+        ],
+        "name_of_contest": [
+            350,
+            582
+        ]
+    },
+    "observer_appointees": [
+        {
+            "name": [
+                200,
+                680
+            ],
+            "address_line": [
+                155,
+                725
+            ],
+            "amendment_check_box": [
+                155,
+                749
+            ]
+        }
+    ]
+}

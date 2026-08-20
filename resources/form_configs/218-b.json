@@ -1,0 +1,41 @@
+{
+    "form_name": "218-b",
+    "date_today": [
+        250,
+        125
+    ],
+    "single_candidate_signature_field": {
+        "check_box": [
+            157,
+            165
+        ],
+        "candidate_name": [
+            305,
+            165
+        ],
+        "candidate_signature": [
+            200,
+            205,
+            324,
+            225
+        ]
+    },
+    "observer_authorization": {
+        "name": [
+            200,
+            575
+        ],
+        "county": [
+            100,
+            617
+        ],
+        "date_election": [
+            115,
+            725
+        ],
+        "name_of_contest": [
+            50,
+            655
+        ]
+    }
+}
