@@ -17,8 +17,9 @@ by loading the data from CSV then signing the PDFS
 """
 
 import os
+import sys
 import pymupdf
-from typing import Generator
+from typing import Generator, IO
 from functools import cached_property
 from pydantic import BaseModel
 from pdf_cred.datatypes.field_locations import (
@@ -72,35 +73,35 @@ class FormSignerBase(BaseModel):
                 self.form_record.signatures, CentralCommitteeSignaturesRecord
             ):
                 raise TypeError(
-                    f"ERROR: Cannot use option 'central_committee'. signatures field needs to be of type CentralCommitteeSignaturesRecord not: {type(self.form_record.signatures)}"
+                    f"Cannot use option 'central_committee'. signatures field needs to be of type CentralCommitteeSignaturesRecord not: {type(self.form_record.signatures)}"
                 )
             if self.form_locations.central_committee_signature_field is None:
-                raise TypeError(
-                    f"ERROR: Cannot use option 'central_committee'. Form Definition is missing CentralCommitteeSignaturesField: {self.form_locations.form_name}"
+                raise ValueError(
+                    f"Cannot use option 'central_committee'. Form Definition is missing CentralCommitteeSignaturesField: {self.form_locations.form_name}"
                 )
         elif signature_option == "candidates":
             if not isinstance(self.form_record.signatures, CandidateSignatureRecord):
                 raise TypeError(
-                    f"ERROR: Cannot use option 'candidates'. signatures field needs to be of type CandidateSignaturesRecord not: {type(self.form_record.signatures)}"
+                    f"Cannot use option 'candidates'. signatures field needs to be of type CandidateSignaturesRecord not: {type(self.form_record.signatures)}"
                 )
             if self.form_locations.candidate_signature_field is None:
-                raise TypeError(
-                    f"ERROR: Cannot use option 'candidates'. Form Definition is missing CandidateSignaturesField: {self.form_locations.form_name}"
+                raise ValueError(
+                    f"Cannot use option 'candidates'. Form Definition is missing CandidateSignaturesField: {self.form_locations.form_name}"
                 )
         elif signature_option == "ballot_committee":
             if not isinstance(
                 self.form_record.signatures, BallotCommitteeSignatureRecord
             ):
                 raise TypeError(
-                    f"ERROR: Cannot use option 'ballot_committee'. signatures field needs to be of type BallotCommitteeSignaturesRecord not: {type(self.form_record.signatures)}"
+                    f"Cannot use option 'ballot_committee'. signatures field needs to be of type BallotCommitteeSignaturesRecord not: {type(self.form_record.signatures)}"
                 )
             if self.form_locations.ballot_committee_signature_field is None:
-                raise TypeError(
-                    f"ERROR: Cannot use option 'ballot_committee'. Form Definition is missing BallotCommitteeSignaturesField: {self.form_locations.form_name}"
+                raise ValueError(
+                    f"Cannot use option 'ballot_committee'. Form Definition is missing BallotCommitteeSignaturesField: {self.form_locations.form_name}"
                 )
         else:
-            raise ValueError(
-                f"ERROR: unknown signature option detected: {signature_option}"
+            raise TypeError(
+                f"unknown signature option detected: {signature_option}"
             )
 
     def add_date_text(self, date: str):
@@ -138,14 +139,14 @@ class FormSignerBase(BaseModel):
         :return:
         """
         if self.form_locations.central_committee_signature_field is None:
-            raise TypeError(
-                f"ERROR: Cannot use option 'central_committee'. Form Definition is missing CentralCommitteeSignaturesField: {self.form_locations.form_name}"
+            raise ValueError(
+                f"Cannot use option 'central_committee'. Form Definition is missing CentralCommitteeSignaturesField: {self.form_locations.form_name}"
             )
         if not isinstance(
             self.form_record.signatures, CentralCommitteeSignaturesRecord
         ):
             raise TypeError(
-                f"ERROR: Cannot use option 'central_committee'. signatures field needs to be of type CentralCommitteeSignaturesRecord not: {type(self.form_record.signatures)}"
+                f"Cannot use option 'central_committee'. signatures field needs to be of type CentralCommitteeSignaturesRecord not: {type(self.form_record.signatures)}"
             )
         central_committee_signature_field = (
             self.form_locations.central_committee_signature_field
@@ -187,12 +188,12 @@ class FormSignerBase(BaseModel):
         :return:
         """
         if len(self.form_record.signatures.signatures) != 2:
-            raise Exception(
-                f"ERROR: Expected 2 signatures for Central Committee Block, found {len(self.form_record.signatures.signatures)}"
+            raise ValueError(
+                f"Expected 2 signatures for Central Committee Block, found {len(self.form_record.signatures.signatures)}"
             )
         if self.form_locations.central_committee_signature_field is None:
-            raise TypeError(
-                f"ERROR: Cannot use option 'central_committee'. Form Definition is missing CentralCommitteeSignaturesField: {self.form_locations.form_name}"
+            raise ValueError(
+                f"Cannot use option 'central_committee'. Form Definition is missing CentralCommitteeSignaturesField: {self.form_locations.form_name}"
             )
         central_committee_signature_field = (
             self.form_locations.central_committee_signature_field
@@ -220,8 +221,8 @@ class FormSignerBase(BaseModel):
         :return:
         """
         if self.form_locations.candidate_signature_field is None:
-            raise TypeError(
-                f"ERROR: Cannot use option 'candidates'. Form Definition is missing CandidateSignaturesField: {self.form_locations.form_name}"
+            raise ValueError(
+                f"Cannot use option 'candidates'. Form Definition is missing CandidateSignaturesField: {self.form_locations.form_name}"
             )
         candidate_signature_field = self.form_locations.candidate_signature_field
         text_writer = pymupdf.TextWriter(
@@ -250,20 +251,20 @@ class FormSignerBase(BaseModel):
         :return:
         """
         if self.form_locations.candidate_signature_field is None:
-            raise TypeError(
-                f"ERROR: Cannot use option 'candidates'. Form Definition is missing CandidateSignaturesField: {self.form_locations.form_name}"
+            raise ValueError(
+                f"Cannot use option 'candidates'. Form Definition is missing CandidateSignaturesField: {self.form_locations.form_name}"
             )
         candidate_signature_field = self.form_locations.candidate_signature_field
         page = self.pdf_document[0]
         if len(self.form_record.signatures.signatures) < 5:
-            raise Exception(
-                f"ERROR: A minimum of 5 signatures is required for Candidate Signatures Block, found {len(self.form_record.signatures.signatures)}"
+            raise ValueError(
+                f"A minimum of 5 signatures is required for Candidate Signatures Block, found {len(self.form_record.signatures.signatures)}"
             )
         if len(self.form_record.signatures.signatures) > len(
             candidate_signature_field.candidate_signatures
         ):
-            raise Exception(
-                f"ERROR: More Signatures found ({len(self.form_record.signatures.signatures)}) than there are slots in the Candidate Signatures Block: ({len(self.form_locations.candidate_signature_field.candidate_signatures)})"
+            raise  ValueError(
+                f"More Signatures found ({len(self.form_record.signatures.signatures)}) than there are slots in the Candidate Signatures Block: ({len(self.form_locations.candidate_signature_field.candidate_signatures)})"
             )
 
         # add signatures for each candidate slot
@@ -373,8 +374,8 @@ class FormASigner(FormSignerBase):
         # Add text for "Name of Contest" if required by form
         if self.form_locations.specify_appointment.name_of_contest is not None:
             if self.form_record.appointment.name_of_contest is None:
-                raise Exception(
-                    f"ERROR: Form {self.form_locations.form_name} requires 'name of contest' but isn't present for appointment record for {self.form_record.appointment}"
+                raise ValueError(
+                    f"Form {self.form_locations.form_name} requires 'name of contest' but isn't present for appointment record for {self.form_record.appointment}"
                 )
             text_writer.append(
                 pos=self.form_locations.specify_appointment.name_of_contest,
@@ -408,8 +409,8 @@ class FormASigner(FormSignerBase):
         )
         # Add text for "Address"
         if self.form_record.observers[0].address is None:
-            raise Exception(
-                f"ERROR: Form {self.form_locations.form_name} requires 'address' but isn't present for observer record for {self.form_record.observers[0].name}"
+            raise ValueError(
+                f"Form {self.form_locations.form_name} requires 'address' but isn't present for observer record for {self.form_record.observers[0].name}"
             )
         text_writer.append(
             pos=self.form_locations.observer_appointees[0].address_line,
@@ -457,7 +458,9 @@ class FormASigner(FormSignerBase):
             )
             # Add text for "Address"
             if observer.address is None:
-                raise Exception()
+                raise ValueError(
+                    f"Form {self.form_locations.form_name} requires 'address' but isn't present for observer record for '{observer.name}'"
+                )
             text_writer.append(
                 pos=observer_appointee_field.address_line,
                 text=observer.address,
@@ -469,8 +472,8 @@ class FormASigner(FormSignerBase):
                     observer.precinct_records is None
                     or len(observer.precinct_records) == 0
                 ):
-                    raise Exception(
-                        f"ERROR: Form {self.form_locations.form_name} requires 'precinct' but isn't present for observer record for '{observer.name}'"
+                    raise ValueError(
+                        f"Form {self.form_locations.form_name} requires 'precinct' but isn't present for observer record for '{observer.name}'"
                     )
                 text_writer.append(
                     pos=observer_appointee_field.precinct_or_date_line_1,
@@ -485,8 +488,8 @@ class FormASigner(FormSignerBase):
             if self.form_locations.form_name in ["214-a", "216-a"]:
                 # Add text for "Date(s)"
                 if observer.date_observation is None:
-                    raise Exception(
-                        f"ERROR: Form {self.form_locations.form_name} requires 'date of election' but isn't present for observer record for '{observer.name}'"
+                    raise ValueError(
+                        f"Form {self.form_locations.form_name} requires 'date of election' but isn't present for observer record for '{observer.name}'"
                     )
                 elif isinstance(observer.date_observation, str):
                     text_writer.append(
@@ -506,8 +509,8 @@ class FormASigner(FormSignerBase):
                         font=self.font,
                     )
                 else:
-                    raise TypeError(
-                        f"ERROR: Unexpected datatype for 'date_observation' for '{observer.name}'. Expected 'str' or 'tuple[str,str]'. Got: {type(observer.date_observation)}"
+                    raise Exception(
+                        f"Unexpected datatype for 'date_observation' for '{observer.name}'. Expected 'str' or 'tuple[str,str]'. Got: {type(observer.date_observation)}"
                     )
 
             # Add X for "Substitution/Amended Checkbox" if required
@@ -524,44 +527,60 @@ class FormASigner(FormSignerBase):
             text_writer.write_text(page)
 
     def sign_form(
-        self,
-        date_today: str,
-        output_file: str,
+            self,
+            date_today: str,
+            output_file: str,
+            log_error: None | IO = sys.stdout,
+            log_summary: None | IO = open(os.devnull, "w")
     ):
         """
-        Run this method to actually produce the Signed Form A PDF
+        Run this method to actually produce the Signed Form B PDF
 
         :param date_today: The date to include in the "Today's Date" Field
         :param output_file: where to save the PDF
+        :param log_error: A FileLike Object for logging error messages
+        :param log_summary:  A FileLike Object for logging a summary of this function
         :return:
         """
-        self._validate_options(self.form_record.signature_option)
+        try:
+            self._validate_options(self.form_record.signature_option)
 
-        self.add_date_text(date_today)
-        self.add_appointment_text()
-        if self.form_locations.form_name in ["214-a", "215-a", "216-a"]:
-            self.add_observers_text_multipage()
-        elif self.form_locations.form_name in ["217-a", "218-a", "219-a"]:
-            self.add_observers_text_single_page()
-        else:
-            raise Exception(
-                f"ERROR: Form name not recognized: {self.form_locations.form_name}"
-            )
-        if self.form_record.signature_option == "central_committee":
-            self.add_central_committee_signature_text()
-            self.add_central_committee_signatures()
-        elif self.form_record.signature_option == "candidates":
-            self.add_candidate_text()
-            self.add_candidate_signatures()
-        elif self.form_record.signature_option == "ballot_committee":
-            raise NotImplementedError(
-                "ERROR: 'ballot_committee' option not implemented"
-            )
-        else:
-            raise ValueError(
-                f"ERROR: unknown signature option detected: {self.form_record.signature_option}"
-            )
-        self.pdf_document.save(output_file)
+            self.add_date_text(date_today)
+            self.add_appointment_text()
+            if self.form_locations.form_name in ["214-a", "215-a", "216-a"]:
+                self.add_observers_text_multipage()
+            elif self.form_locations.form_name in ["217-a", "218-a", "219-a"]:
+                self.add_observers_text_single_page()
+            else:
+                raise Exception(
+                    f"Form name not recognized: {self.form_locations.form_name}"
+                )
+            if self.form_record.signature_option == "central_committee":
+                self.add_central_committee_signature_text()
+                self.add_central_committee_signatures()
+            elif self.form_record.signature_option == "candidates":
+                self.add_candidate_text()
+                self.add_candidate_signatures()
+            elif self.form_record.signature_option == "ballot_committee":
+                raise NotImplementedError(
+                    "'ballot_committee' option not implemented"
+                )
+            else:
+                raise TypeError(
+                    f"unknown signature option detected: {self.form_record.signature_option}"
+                )
+            self.pdf_document.save(output_file)
+            print("=================================", file=log_summary)
+            print(f"Created '{self.form_locations.form_name}' PDF at '{output_file}'", file=log_summary)
+            print(f"County of Appointment: {self.form_record.appointment.county}", file=log_summary)
+            print(f"Observers Appointed:", file=log_summary)
+            for observer in self.form_record.observers:
+                print(f"- {observer.name}", file=log_summary)
+            print("=================================", file=log_summary)
+        except TypeError as e:
+            print(f"OPTION ERROR | {e}", file=log_error)
+        except ValueError as e:
+            print(f"DATA ERROR | {e}", file=log_error)
 
 
 class FormBSigner(FormSignerBase):
@@ -620,15 +639,15 @@ class FormBSigner(FormSignerBase):
                 or len(self.form_record.observers[0].precinct_records) == 0
                 or len(self.form_record.observers[0].precinct_records[0].precincts) == 0
             ):
-                raise Exception(
-                    f"ERROR: Form {self.form_locations.form_name} requires precinct but isn't present for observer: {self.form_record.observers[0].name}"
+                raise ValueError(
+                    f"Form {self.form_locations.form_name} requires 'precinct' but isn't present for observer: {self.form_record.observers[0].name}"
                 )
             if (
                 len(self.form_record.observers[0].precinct_records) > 1
                 or len(self.form_record.observers[0].precinct_records[0].precincts) > 1
             ):
-                raise Exception(
-                    f"ERROR: Form {self.form_locations.form_name} requires ONE precinct but multiple were found for: {self.form_record.observers[0].name}"
+                raise ValueError(
+                    f"Form {self.form_locations.form_name} requires ONE 'precinct' but multiple were found for: {self.form_record.observers[0].name}"
                 )
             text_writer.append(
                 pos=self.form_locations.observer_authorization.precinct,
@@ -644,8 +663,8 @@ class FormBSigner(FormSignerBase):
         # Add text for "Name of Contest" if required by form
         if self.form_locations.observer_authorization.name_of_contest is not None:
             if self.form_record.appointment.name_of_contest is None:
-                raise Exception(
-                    f"ERROR: Form {self.form_locations.form_name} requires 'name of contest' but isn't present for appointment record for {self.form_record.appointment}"
+                raise ValueError(
+                    f"Form {self.form_locations.form_name} requires 'name of contest' but isn't present for appointment record for {self.form_record.appointment}"
                 )
             text_writer.append(
                 pos=self.form_locations.observer_authorization.name_of_contest,
@@ -658,34 +677,46 @@ class FormBSigner(FormSignerBase):
         self,
         date_today: str,
         output_file: str,
+        log_error: None | IO = sys.stdout,
+        log_summary: None | IO = open(os.devnull, "w")
     ):
         """
         Run this method to actually produce the Signed Form B PDF
 
         :param date_today: The date to include in the "Today's Date" Field
         :param output_file: where to save the PDF
+        :param log_error: A FileLike Object for logging error messages
+        :param log_summary:  A FileLike Object for logging a summary of this function
         :return:
         """
-        self._validate_options(self.form_record.signature_option)
-        if len(self.form_record.observers) != 1:
-            raise Exception(
-                f"ERROR: Form B Requires one observer. Got: {len(self.form_record.observers)}"
-            )
+        try:
+            self._validate_options(self.form_record.signature_option)
+            if len(self.form_record.observers) != 1:
+                raise ValueError(
+                    f"Form B Requires one observer. Got: {len(self.form_record.observers)}"
+                )
 
-        self.add_date_text(date_today)
-        self.add_authorization_text()
-        if self.form_record.signature_option == "central_committee":
-            self.add_central_committee_signature_text()
-            self.add_central_committee_signatures()
-        elif self.form_record.signature_option == "candidates":
-            self.add_candidate_text()
-            self.add_candidate_signatures()
-        elif self.form_record.signature_option == "ballot_committee":
-            raise NotImplementedError(
-                "ERROR: 'ballot_committee' option not implemented"
-            )
-        else:
-            raise ValueError(
-                f"ERROR: unknown signature option detected: {self.form_record.signature_option}"
-            )
-        self.pdf_document.save(output_file)
+            self.add_date_text(date_today)
+            self.add_authorization_text()
+            if self.form_record.signature_option == "central_committee":
+                self.add_central_committee_signature_text()
+                self.add_central_committee_signatures()
+            elif self.form_record.signature_option == "candidates":
+                self.add_candidate_text()
+                self.add_candidate_signatures()
+            elif self.form_record.signature_option == "ballot_committee":
+                raise NotImplementedError(
+                    "'ballot_committee' option not implemented"
+                )
+            else:
+                raise TypeError(
+                    f"unknown signature option detected: {self.form_record.signature_option}"
+                )
+            self.pdf_document.save(output_file)
+            print("=================================", file=log_summary)
+            print(f"Created '{self.form_locations.form_name}' PDF for '{self.form_record.observers[0].name}' at '{output_file}'", file=log_summary)
+            print("=================================", file=log_summary)
+        except TypeError as e:
+            print(f"OPTION ERROR | {e}", file=log_error)
+        except ValueError as e:
+            print(f"DATA ERROR | {e}", file=log_error)
