@@ -10,7 +10,7 @@ sign_form_runner() will create all the different PDFs
 import os
 import json
 import click
-from pdf_cred.datatypes.record_defintions import (
+from pdf_cred.datatypes.record_definitions import (
     ObserverRecord,
     ObserverPrecinctRecord,
     AppointmentRecord,

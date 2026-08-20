@@ -10,7 +10,7 @@ These are essentially just a collection of records
 
 from pydantic import BaseModel
 from pdf_cred.datatypes.typing import SIGN_OPTIONS
-from pdf_cred.datatypes.record_defintions import (
+from pdf_cred.datatypes.record_definitions import (
     AppointmentRecord,
     SignatureRecord,
     ObserverRecord,

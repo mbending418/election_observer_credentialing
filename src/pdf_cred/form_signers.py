@@ -28,7 +28,7 @@ from pdf_cred.datatypes.field_locations import (
     ObserverFormBLocations,
     ObserverAppointeeField,
 )
-from pdf_cred.datatypes.record_defintions import (
+from pdf_cred.datatypes.record_definitions import (
     ObserverRecord,
     CentralCommitteeSignaturesRecord,
     CandidateSignatureRecord,

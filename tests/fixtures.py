@@ -1,7 +1,7 @@
 import pytest
 import pandas as pd
 
-from pdf_cred.datatypes.record_defintions import ObserverRecord, ObserverPrecinctRecord, AppointmentRecord, \
+from pdf_cred.datatypes.record_definitions import ObserverRecord, ObserverPrecinctRecord, AppointmentRecord, \
     CentralCommitteeSignaturesRecord, CandidateSignatureRecord, BallotCommitteeSignatureRecord
 from pdf_cred.datatypes.compound_records import FormRecord
 from pdf_cred.datatypes.config_specs import ObserverCSVSpec

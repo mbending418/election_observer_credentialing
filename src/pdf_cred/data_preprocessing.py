@@ -12,7 +12,7 @@ from typing import Generator, IO
 from pydantic import ValidationError
 from pdf_cred.datatypes.compound_records import FormRecord
 from pdf_cred.datatypes.config_specs import ObserverCSVSpec
-from pdf_cred.datatypes.record_defintions import (
+from pdf_cred.datatypes.record_definitions import (
     ObserverRecord,
     ObserverPrecinctRecord,
     AppointmentRecord,
