@@ -100,3 +100,14 @@ class BallotCommitteeSignatureRecord(SignatureRecord):
     stance: Literal["Supporting", "Opposing"]
     issue: str
     committee: None | str = Field(default=None)
+
+
+class SingleCandidateSignatureRecord(SignatureRecord):
+    """
+    SingleCandidateSignatureRecord
+    Attributes:
+        signatures: (list[str]) signature of the candidate (exactly 1)
+        candidate_name: (str) name of candidate
+    """
+
+    candidate_name: str

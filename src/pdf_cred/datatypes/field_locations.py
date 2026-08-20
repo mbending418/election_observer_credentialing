@@ -98,6 +98,22 @@ class BallotCommitteeSignaturesField(BaseModel):
     committee_signatures: list[tuple[int, int, int, int]]
 
 
+class SingleCandidateSignatureField(BaseModel):
+    """
+    SingleCandidateSignatureField:
+    Dataclass for locations of the Signature Block for a Single Candidate
+
+    Attributes:
+        check_box: (tuple[int, int]) Location of the checkbox indicating this block
+        candidate_name: (tuple[int, int]) Location of the blank for the Candidate Name
+        candidate_signature: (tuple[int, int, int, int])) Location of the blank for the Candidate Signature
+    """
+
+    check_box: tuple[int, int]
+    candidate_name: tuple[int, int]
+    candidate_signature: tuple[int, int, int, int]
+
+
 # appointment fields for A Forms
 class SpecifyAppointmentField(BaseModel):
     """
@@ -182,6 +198,9 @@ class ObserverFormBase(BaseModel):
     )
     candidate_signature_field: None | CandidateSignaturesField = Field(default=None)
     ballot_committee_signature_field: None | BallotCommitteeSignaturesField = Field(
+        default=None
+    )
+    single_candidate_signature_field: None | SingleCandidateSignatureField = Field(
         default=None
     )
 

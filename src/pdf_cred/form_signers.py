@@ -33,7 +33,7 @@ from pdf_cred.datatypes.record_definitions import (
     CentralCommitteeSignaturesRecord,
     CandidateSignatureRecord,
     BallotCommitteeSignatureRecord,
-    ObserverPrecinctRecord,
+    ObserverPrecinctRecord, SingleCandidateSignatureRecord,
 )
 from pdf_cred.datatypes.compound_records import FormRecord
 from pdf_cred.utils.path import FORMS_PATH
@@ -98,6 +98,17 @@ class FormSignerBase(BaseModel):
             if self.form_locations.ballot_committee_signature_field is None:
                 raise ValueError(
                     f"Cannot use option 'ballot_committee'. Form Definition is missing BallotCommitteeSignaturesField: {self.form_locations.form_name}"
+                )
+        elif signature_option == "single_candidate":
+            if not isinstance(
+                self.form_record.signatures, SingleCandidateSignatureRecord
+            ):
+                raise TypeError(
+                    f"Cannot use option 'single_candidate'. signatures field needs to be of type SingleCandidateSignatureRecord not: {type(self.form_record.signatures)}"
+                )
+            if self.form_locations.single_candidate_signature_field is None:
+                raise ValueError(
+                    f"Cannot use option 'single_candidate'. Form Definition is missing SingleCandidateSignaturesField: {self.form_locations.form_name}"
                 )
         else:
             raise TypeError(
@@ -275,6 +286,73 @@ class FormSignerBase(BaseModel):
                 candidate_signature_field.candidate_signatures[index],
                 filename=candidate_signature,
             )
+
+    def add_single_candidate_text(self):
+        """
+        Fill out text for the Signature Block in the "Single Candidate" Block
+
+        Fills in the Following Fields::
+
+            "Check Box"
+            "Candidate Name"
+
+        :return:
+        """
+        if not isinstance(
+            self.form_record.signatures, SingleCandidateSignatureRecord
+        ):
+            raise TypeError(
+                f"Cannot use option 'single_candidate'. signatures field needs to be of type SingleCandidateSignatureRecord not: {type(self.form_record.signatures)}"
+            )
+        if self.form_locations.single_candidate_signature_field is None:
+            raise ValueError(
+                f"Cannot use option 'single_candidate'. Form Definition is missing SingleCandidateSignatureField: {self.form_locations.form_name}"
+            )
+        candidate_signature_field = self.form_locations.single_candidate_signature_field
+        text_writer = pymupdf.TextWriter(
+            self.pdf_document[0].rect, color=self.text_color
+        )
+        # add X for "Check Box" of this section
+        text_writer.append(
+            pos=candidate_signature_field.check_box,
+            text="X",
+            font=self.font,
+        )
+
+        # add text for "Name of Candidate"
+        text_writer.append(
+            pos=candidate_signature_field.candidate_name,
+            text=self.form_record.signatures.candidate_name,
+            font=self.font,
+        )
+        text_writer.write_text(self.pdf_document[0])
+
+    def add_single_candidate_signatures(self):
+        """
+        Fill out Signatures to the Signature Block in the "Single Candidate" Block
+
+        Fills in the Following Fields::
+
+            "Candidate"
+
+        :return:
+        """
+        if self.form_locations.single_candidate_signature_field is None:
+            raise ValueError(
+                f"Cannot use option 'single_candidate'. Form Definition is missing SingleCandidateSignaturesField: {self.form_locations.form_name}"
+            )
+        candidate_signature_field = self.form_locations.single_candidate_signature_field
+        page = self.pdf_document[0]
+        if len(self.form_record.signatures.signatures) != 1:
+            raise ValueError(
+                f"Exactly 1 signature is required for Single Candidate Signatures Block, found: {len(self.form_record.signatures.signatures)}"
+            )
+
+        # add signatures for each candidate slot
+        page.insert_image(
+            candidate_signature_field.candidate_signature,
+            filename=self.form_record.signatures.signatures[0],
+        )
 
 
 class FormASigner(FormSignerBase):
@@ -565,6 +643,9 @@ class FormASigner(FormSignerBase):
                 raise NotImplementedError(
                     "'ballot_committee' option not implemented"
                 )
+            elif self.form_record.signature_option == "single_candidate":
+                self.add_single_candidate_text()
+                self.add_single_candidate_signatures()
             else:
                 raise TypeError(
                     f"unknown signature option detected: {self.form_record.signature_option}"
@@ -708,6 +789,9 @@ class FormBSigner(FormSignerBase):
                 raise NotImplementedError(
                     "'ballot_committee' option not implemented"
                 )
+            elif self.form_record.signature_option == "single_candidate":
+                self.add_single_candidate_text()
+                self.add_single_candidate_signatures()
             else:
                 raise TypeError(
                     f"unknown signature option detected: {self.form_record.signature_option}"
