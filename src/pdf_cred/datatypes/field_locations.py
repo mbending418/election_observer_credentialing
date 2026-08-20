@@ -106,7 +106,7 @@ class SingleCandidateSignatureField(BaseModel):
     Attributes:
         check_box: (tuple[int, int]) Location of the checkbox indicating this block
         candidate_name: (tuple[int, int]) Location of the blank for the Candidate Name
-        candidate_signature: (tuple[int, int, int, int])) Location of the blank for the Candidate Signature
+        candidate_signature: (tuple[int, int, int, int]) Location of the blank for the Candidate Signature
     """
 
     check_box: tuple[int, int]
