@@ -1,0 +1,309 @@
+{
+    "form_name": "216-a",
+    "date_today": [
+        230,
+        180
+    ],
+    "central_committee_signature_field": {
+        "check_box": [
+            152,
+            201
+        ],
+        "county_or_state_name": [
+            445,
+            201
+        ],
+        "party_name": [
+            173,
+            225
+        ],
+        "chairperson_signature": [
+            200,
+            270,
+            324,
+            290
+        ],
+        "secretary_signature": [
+            370,
+            270,
+            494,
+            290
+        ]
+    },
+    "candidate_signature_field": {
+        "check_box": [
+            154,
+            335
+        ],
+        "candidate_signatures": [
+            [
+                200,
+                359,
+                324,
+                379
+            ],
+            [
+                370,
+                359,
+                494,
+                379
+            ],
+            [
+                200,
+                383,
+                324,
+                403
+            ],
+            [
+                370,
+                383,
+                494,
+                403
+            ],
+            [
+                200,
+                407,
+                324,
+                427
+            ],
+            [
+                370,
+                407,
+                494,
+                427
+            ]
+        ]
+    },
+    "specify_appointment": {
+        "county": [
+            415,
+            640
+        ],
+        "date_election": [
+            250,
+            726
+        ]
+    },
+    "observer_appointees": [
+        {
+            "name": [
+                200,
+                60
+            ],
+            "address_line": [
+                155,
+                100
+            ],
+            "precinct_or_date_line_1": [
+                517,
+                58
+            ],
+            "precinct_or_date_line_2": [
+                480,
+                77
+            ],
+            "amendment_check_box": [
+                480,
+                100
+            ]
+        },
+        {
+            "name": [
+                200,
+                132
+            ],
+            "address_line": [
+                155,
+                172
+            ],
+            "precinct_or_date_line_1": [
+                517,
+                130
+            ],
+            "precinct_or_date_line_2": [
+                480,
+                149
+            ],
+            "amendment_check_box": [
+                480,
+                172
+            ]
+        },
+        {
+            "name": [
+                200,
+                204
+            ],
+            "address_line": [
+                155,
+                244
+            ],
+            "precinct_or_date_line_1": [
+                517,
+                202
+            ],
+            "precinct_or_date_line_2": [
+                480,
+                221
+            ],
+            "amendment_check_box": [
+                480,
+                244
+            ]
+        },
+        {
+            "name": [
+                200,
+                276
+            ],
+            "address_line": [
+                155,
+                316
+            ],
+            "precinct_or_date_line_1": [
+                517,
+                274
+            ],
+            "precinct_or_date_line_2": [
+                480,
+                293
+            ],
+            "amendment_check_box": [
+                480,
+                316
+            ]
+        },
+        {
+            "name": [
+                200,
+                348
+            ],
+            "address_line": [
+                155,
+                388
+            ],
+            "precinct_or_date_line_1": [
+                517,
+                346
+            ],
+            "precinct_or_date_line_2": [
+                480,
+                365
+            ],
+            "amendment_check_box": [
+                480,
+                388
+            ]
+        },
+        {
+            "name": [
+                200,
+                420
+            ],
+            "address_line": [
+                155,
+                460
+            ],
+            "precinct_or_date_line_1": [
+                517,
+                418
+            ],
+            "precinct_or_date_line_2": [
+                480,
+                437
+            ],
+            "amendment_check_box": [
+                480,
+                460
+            ]
+        },
+        {
+            "name": [
+                200,
+                492
+            ],
+            "address_line": [
+                155,
+                532
+            ],
+            "precinct_or_date_line_1": [
+                517,
+                490
+            ],
+            "precinct_or_date_line_2": [
+                480,
+                509
+            ],
+            "amendment_check_box": [
+                480,
+                532
+            ]
+        },
+        {
+            "name": [
+                200,
+                564
+            ],
+            "address_line": [
+                155,
+                604
+            ],
+            "precinct_or_date_line_1": [
+                517,
+                562
+            ],
+            "precinct_or_date_line_2": [
+                480,
+                581
+            ],
+            "amendment_check_box": [
+                480,
+                604
+            ]
+        },
+        {
+            "name": [
+                200,
+                636
+            ],
+            "address_line": [
+                155,
+                676
+            ],
+            "precinct_or_date_line_1": [
+                517,
+                634
+            ],
+            "precinct_or_date_line_2": [
+                480,
+                653
+            ],
+            "amendment_check_box": [
+                480,
+                676
+            ]
+        },
+        {
+            "name": [
+                200,
+                708
+            ],
+            "address_line": [
+                155,
+                748
+            ],
+            "precinct_or_date_line_1": [
+                517,
+                706
+            ],
+            "precinct_or_date_line_2": [
+                480,
+                725
+            ],
+            "amendment_check_box": [
+                480,
+                748
+            ]
+        }
+    ]
+}
