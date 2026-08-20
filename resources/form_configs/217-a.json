@@ -1,0 +1,103 @@
+{
+    "form_name": "217-a",
+    "date_today": [
+        230,
+        130
+    ],
+    "central_committee_signature_field": {
+        "check_box": [
+            152,
+            156
+        ],
+        "county_or_state_name": [
+            445,
+            156
+        ],
+        "party_name": [
+            173,
+            180
+        ],
+        "chairperson_signature": [
+            200,
+            225,
+            324,
+            245
+        ],
+        "secretary_signature": [
+            370,
+            225,
+            494,
+            245
+        ]
+    },
+    "candidate_signature_field": {
+        "check_box": [
+            154,
+            292
+        ],
+        "candidate_signatures": [
+            [
+                200,
+                311,
+                324,
+                331
+            ],
+            [
+                370,
+                311,
+                494,
+                331
+            ],
+            [
+                200,
+                335,
+                324,
+                355
+            ],
+            [
+                370,
+                335,
+                494,
+                355
+            ],
+            [
+                200,
+                359,
+                324,
+                379
+            ],
+            [
+                370,
+                359,
+                494,
+                379
+            ]
+        ]
+    },
+    "specify_appointment": {
+        "county": [
+            415,
+            595
+        ],
+        "date_election": [
+            250,
+            653
+        ]
+    },
+    "observer_appointees": [
+        {
+            "name": [
+                200,
+                680
+            ],
+            "address_line": [
+                155,
+                725
+            ],
+            "amendment_check_box": [
+                155,
+                749
+            ]
+        }
+    ]
+}
