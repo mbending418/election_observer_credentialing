@@ -5,8 +5,11 @@ functions and generators for parsing CSV files into data structures
 and for otherwise presenting data in a useful format to the signing code
 """
 
+import os
+import sys
 import pandas as pd
-from typing import Generator
+from typing import Generator, IO
+from pydantic import ValidationError
 from pdf_cred.datatypes.compound_records import FormRecord
 from pdf_cred.datatypes.config_specs import ObserverCSVSpec
 from pdf_cred.datatypes.record_defintions import (
@@ -25,6 +28,8 @@ DATE_OF_ELECTION_DEFAULT = "11/03/2026"
 def observer_form_record_generator(
     df: pd.DataFrame,
     csv_spec: ObserverCSVSpec,
+    log_error: None | IO = sys.stdout,
+    log_summary: None | IO = open(os.devnull, "w"),
 ) -> Generator[FormRecord, None, None]:
     """
     Parses a DataFrame representing observer data (usually loaded from CSV) and
@@ -34,137 +39,154 @@ def observer_form_record_generator(
 
     :param df: the DataFrame representing the observer data
     :param csv_spec: the specification for how to parse the Observer CSV
+    :param log_error: A FileLike Object for logging error messages
+    :param log_summary:  A FileLike Object for logging a summary of this function
     :return: FormRecord representing the Form information for One Observer
              (A Form of input to notice_record_generator())
     """
 
-    for _, row in df.iterrows():
-        row = row.replace({float("NaN"): None})  # type: ignore
-        # add precinct as precinct record if keys are present
-        if (
-            csv_spec.precinct_city_key is not None
-            and csv_spec.precinct_name_key is not None
-            and row[csv_spec.precinct_city_key] is not None
-            and row[csv_spec.precinct_name_key] is not None
-        ):
-            precinct_record = ObserverPrecinctRecord(
-                city=row[csv_spec.precinct_city_key],
-                precincts=[row[csv_spec.precinct_name_key]],
-            )
-        else:
-            precinct_record = None
+    for index, row in df.iterrows():
+        try:
+            row = row.replace({float("NaN"): None})  # type: ignore
+            # add precinct as precinct record if keys are present
+            if (
+                csv_spec.precinct_city_key is not None
+                and csv_spec.precinct_name_key is not None
+                and row[csv_spec.precinct_city_key] is not None
+                and row[csv_spec.precinct_name_key] is not None
+            ):
+                precinct_record = ObserverPrecinctRecord(
+                    city=row[csv_spec.precinct_city_key],
+                    precincts=[row[csv_spec.precinct_name_key]],
+                )
+            else:
+                precinct_record = None
 
-        # date_observation should be None | str representing the date | Tuple[str,str] representing (start date,end date)
-        if (
-            csv_spec.date_observation_key is not None
-            and csv_spec.date_observation_end_key is not None
-            and row[csv_spec.date_observation_key] is not None
-            and row[csv_spec.date_observation_end_key] is not None
-        ):
-            date_observation = (
-                row[csv_spec.date_observation_key],
-                row[csv_spec.date_observation_end_key],
-            )
-        elif csv_spec.date_observation_key is not None:
-            date_observation = row[csv_spec.date_observation_key]
-        else:
-            date_observation = None
+            # date_observation should be None | str representing the date | Tuple[str,str] representing (start date,end date)
+            if (
+                csv_spec.date_observation_key is not None
+                and csv_spec.date_observation_end_key is not None
+                and row[csv_spec.date_observation_key] is not None
+                and row[csv_spec.date_observation_end_key] is not None
+            ):
+                date_observation = (
+                    row[csv_spec.date_observation_key],
+                    row[csv_spec.date_observation_end_key],
+                )
+            elif csv_spec.date_observation_key is not None:
+                date_observation = row[csv_spec.date_observation_key]
+            else:
+                date_observation = None
 
-        # Create the Record for the Observer
-        observer = ObserverRecord(
-            name=row[csv_spec.observer_name_key],
-            address=row[csv_spec.observer_address_key],
-            precinct_records=None if precinct_record is None else [precinct_record],
-            date_observation=date_observation,
-            amended=None if csv_spec.amended_key is None else row[csv_spec.amended_key],
-        )
-
-        # Create the Record for the Appointment
-        appointment = AppointmentRecord(
-            county=row[csv_spec.county_name_key],
-            date_election=csv_spec.date_of_election,
-            name_of_contest=(
-                None
-                if csv_spec.name_of_contest_key is None
-                else row[csv_spec.name_of_contest_key]
-            ),
-        )
-
-        # Create the Record for the Signature Block
-        signature_option = row[csv_spec.signature_option_key]
-        if signature_option == "central_committee":
-            if csv_spec.county_or_state_key is None:
-                raise ValueError(
-                    "ERROR: signature option 'central_committee' requires column 'county_or_state'"
-                )
-            if csv_spec.party_name_key is None:
-                raise ValueError(
-                    "ERROR: signature option 'central_committee' requires column 'party_name'"
-                )
-            if csv_spec.central_committee_signature_keys is None:
-                raise ValueError(
-                    "ERROR: signature option 'central_committee' requires column 'central_committee_signature_keys'"
-                )
-            signatures: SignatureRecord = CentralCommitteeSignaturesRecord(
-                signatures=[
-                    row[signature_key]
-                    for signature_key in csv_spec.central_committee_signature_keys
-                ],
-                county_or_state_name=row[csv_spec.county_or_state_key],
-                party_name=row[csv_spec.party_name_key],
-            )
-        elif signature_option == "candidates":
-            if csv_spec.candidate_signature_keys is None:
-                raise ValueError(
-                    "ERROR: signature option 'candidates' requires column 'candidate_signature_keys'"
-                )
-            signatures = CandidateSignatureRecord(
-                signatures=[
-                    row[signature_key]
-                    for signature_key in csv_spec.candidate_signature_keys
-                ]
-            )
-        elif signature_option == "ballot_committee":
-            if csv_spec.stance_key is None:
-                raise ValueError(
-                    "ERROR: signature option 'ballot_committee' requires column 'stance'"
-                )
-            if csv_spec.issue_key is None:
-                raise ValueError(
-                    "ERROR: signature option 'ballot_committee' requires column 'issue'"
-                )
-            if csv_spec.ballot_committee_signature_keys is None:
-                raise ValueError(
-                    "ERROR: signature option 'ballot_committee' requires column 'ballot_committee_signature_keys'"
-                )
-            signatures = BallotCommitteeSignatureRecord(
-                signatures=[
-                    row[signature_key]
-                    for signature_key in csv_spec.ballot_committee_signature_keys
-                ],
-                stance=row[csv_spec.stance_key],
-                issue=row[csv_spec.issue_key],
-                committee=(
-                    None
-                    if csv_spec.committee_key is None
-                    else row[csv_spec.committee_key]
+            # Create the Record for the Observer
+            observer = ObserverRecord(
+                name=row[csv_spec.observer_name_key],
+                address=row[csv_spec.observer_address_key],
+                precinct_records=None if precinct_record is None else [precinct_record],
+                date_observation=date_observation,
+                amended=(
+                    None if csv_spec.amended_key is None else row[csv_spec.amended_key]
                 ),
             )
-        else:
-            raise ValueError(
-                f"ERROR: unknown signature option detected: {signature_option}"
+
+            # Create the Record for the Appointment
+            appointment = AppointmentRecord(
+                county=row[csv_spec.county_name_key],
+                date_election=csv_spec.date_of_election,
+                name_of_contest=(
+                    None
+                    if csv_spec.name_of_contest_key is None
+                    else row[csv_spec.name_of_contest_key]
+                ),
             )
-        record = FormRecord(
-            signature_option=signature_option,
-            appointment=appointment,
-            signatures=signatures,
-            observers=[observer],
-        )
-        yield record
+
+            # Create the Record for the Signature Block
+            signature_option = row[csv_spec.signature_option_key]
+            if signature_option == "central_committee":
+                if csv_spec.county_or_state_key is None:
+                    raise ValueError(
+                        "signature option 'central_committee' requires column 'county_or_state'"
+                    )
+                if csv_spec.party_name_key is None:
+                    raise ValueError(
+                        "signature option 'central_committee' requires column 'party_name'"
+                    )
+                if csv_spec.central_committee_signature_keys is None:
+                    raise ValueError(
+                        "signature option 'central_committee' requires column 'central_committee_signature_keys'"
+                    )
+                signatures: SignatureRecord = CentralCommitteeSignaturesRecord(
+                    signatures=[
+                        row[signature_key]
+                        for signature_key in csv_spec.central_committee_signature_keys
+                    ],
+                    county_or_state_name=row[csv_spec.county_or_state_key],
+                    party_name=row[csv_spec.party_name_key],
+                )
+            elif signature_option == "candidates":
+                if csv_spec.candidate_signature_keys is None:
+                    raise ValueError(
+                        "signature option 'candidates' requires column 'candidate_signature_keys'"
+                    )
+                signatures = CandidateSignatureRecord(
+                    signatures=[
+                        row[signature_key]
+                        for signature_key in csv_spec.candidate_signature_keys
+                    ]
+                )
+            elif signature_option == "ballot_committee":
+                if csv_spec.stance_key is None:
+                    raise ValueError(
+                        "signature option 'ballot_committee' requires column 'stance'"
+                    )
+                if csv_spec.issue_key is None:
+                    raise ValueError(
+                        "signature option 'ballot_committee' requires column 'issue'"
+                    )
+                if csv_spec.ballot_committee_signature_keys is None:
+                    raise ValueError(
+                        "signature option 'ballot_committee' requires column 'ballot_committee_signature_keys'"
+                    )
+                signatures = BallotCommitteeSignatureRecord(
+                    signatures=[
+                        row[signature_key]
+                        for signature_key in csv_spec.ballot_committee_signature_keys
+                    ],
+                    stance=row[csv_spec.stance_key],
+                    issue=row[csv_spec.issue_key],
+                    committee=(
+                        None
+                        if csv_spec.committee_key is None
+                        else row[csv_spec.committee_key]
+                    ),
+                )
+            else:
+                raise TypeError(
+                    f"unknown 'signature_option' detected: {signature_option}"
+                )
+            record = FormRecord(
+                signature_option=signature_option,
+                appointment=appointment,
+                signatures=signatures,
+                observers=[observer],
+            )
+            print(f"Record Added to FormRecord: {record}", file=log_summary)
+            yield record
+        except ValidationError as e:
+            print(f"PYDANTIC VALIDATION ERROR at row '{index} | {e}")
+        except TypeError as e:
+            print(f"OPTION ERROR at row '{index}' | {e}", file=log_error)
+        except ValueError as e:
+            print(
+                f"SPEC ERROR at row '{index}' | 'csv_spec' missing required columns | {e}",
+                file=log_error,
+            )
 
 
 def notice_record_generator(
     individual_observer_data: Generator[FormRecord, None, None],
+    log_error: None | IO = sys.stdout,
+    log_summary: None | IO = open(os.devnull, "w"),
 ) -> Generator[FormRecord, None, None]:
     """
     takes in some generator of form data for individual observers
@@ -172,69 +194,81 @@ def notice_record_generator(
     Used to Generate Form B Series of Forms where you have multiple observers per form
 
     :param individual_observer_data: a generator which yields the individual form record for each observer
+    :param log_error: A FileLike Object for logging error messages
+    :param log_summary:  A FileLike Object for logging a summary of this function
     :return: FormRecord representing the Form information for One Form (B Form)
     """
     notice_records: list[FormRecord] = []
-    for form_record in individual_observer_data:
-        found_notice_record: None | FormRecord = None
-        for notice_record in notice_records:
-            if (
-                notice_record.appointment == form_record.appointment
-                and notice_record.signatures == form_record.signatures
-            ):
-                found_notice_record = notice_record
-                break
-        if found_notice_record is None:
-            # if no other notice records match the info for this observer
-            # make a new notice record
-            notice_records.append(
-                FormRecord(
-                    signature_option=form_record.signature_option,
-                    appointment=form_record.appointment,
-                    signatures=form_record.signatures,
-                    observers=[form_record.observers[0]],
-                )
+    for index, form_record in enumerate(individual_observer_data):
+        if form_record.observers is None or len(form_record.observers) != 1:
+            print(
+                f"RECORD ERROR at row '{index}' | Required to have exactly one observer per FormRecord: {form_record}",
+                file=log_error
             )
-        else:
-            # if this observer's record matches the info for a previous notice record
-            # add this observers information to that notice record
-            found_observer_record: None | ObserverRecord = None
-            for observer_record in found_notice_record.observers:
+            continue
+        try:
+            found_notice_record: None | FormRecord = None
+            for notice_record in notice_records:
                 if (
-                    observer_record.name == form_record.observers[0].name
-                    and observer_record.amended == form_record.observers[0].amended
+                    notice_record.appointment == form_record.appointment
+                    and notice_record.signatures == form_record.signatures
                 ):
-                    found_observer_record = observer_record
+                    found_notice_record = notice_record
                     break
-            if (
-                found_observer_record is None
-                or found_observer_record.precinct_records is None
-                or form_record.observers[0].precinct_records is None
-            ):
-                # if we haven't found this observer on this notice
-                # OR if the observer has no precinct records then
-                # just add them since only precincts can be combined
-                found_notice_record.observers.append(form_record.observers[0])
-            else:
-                # if we already have this observer on this notice
-                # add their cities/precincts to the precinct_record
-                found_precinct_record: None | ObserverPrecinctRecord = None
-                if found_observer_record.precinct_records is not None:
-                    for precinct_record in found_observer_record.precinct_records:
-                        if (
-                            precinct_record.city
-                            == form_record.observers[0].precinct_records[0].city
-                        ):
-                            found_precinct_record = precinct_record
-                            break
-                if found_precinct_record is None:
-                    found_observer_record.precinct_records += form_record.observers[
-                        0
-                    ].precinct_records
-                else:
-                    found_precinct_record.precincts.append(
-                        form_record.observers[0].precinct_records[0].precincts[0]
+            if found_notice_record is None:
+                # if no other notice records match the info for this observer
+                # make a new notice record
+                notice_records.append(
+                    FormRecord(
+                        signature_option=form_record.signature_option,
+                        appointment=form_record.appointment,
+                        signatures=form_record.signatures,
+                        observers=[form_record.observers[0]],
                     )
+                )
+            else:
+                # if this observer's record matches the info for a previous notice record
+                # add this observers information to that notice record
+                found_observer_record: None | ObserverRecord = None
+                for observer_record in found_notice_record.observers:
+                    if (
+                        observer_record.name == form_record.observers[0].name
+                        and observer_record.amended == form_record.observers[0].amended
+                    ):
+                        found_observer_record = observer_record
+                        break
+                if (
+                    found_observer_record is None
+                    or found_observer_record.precinct_records is None
+                    or form_record.observers[0].precinct_records is None
+                ):
+                    # if we haven't found this observer on this notice
+                    # OR if the observer has no precinct records then
+                    # just add them since only precincts can be combined
+                    found_notice_record.observers.append(form_record.observers[0])
+                else:
+                    # if we already have this observer on this notice
+                    # add their cities/precincts to the precinct_record
+                    found_precinct_record: None | ObserverPrecinctRecord = None
+                    if found_observer_record.precinct_records is not None:
+                        for precinct_record in found_observer_record.precinct_records:
+                            if (
+                                precinct_record.city
+                                == form_record.observers[0].precinct_records[0].city
+                            ):
+                                found_precinct_record = precinct_record
+                                break
+                    if found_precinct_record is None:
+                        found_observer_record.precinct_records += form_record.observers[
+                            0
+                        ].precinct_records
+                    else:
+                        found_precinct_record.precincts.append(
+                            form_record.observers[0].precinct_records[0].precincts[0]
+                        )
+        except ValidationError as e:
+            print(f"PYDANTIC VALIDATION ERROR at row '{index} | {e}", file=log_error)
+        for notice_record in notice_records:
+            print(f"Notice Record Collected: {notice_record}", file=log_summary)
+            yield notice_record
 
-    for notice_record in notice_records:
-        yield notice_record
