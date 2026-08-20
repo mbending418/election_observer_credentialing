@@ -203,7 +203,7 @@ def notice_record_generator(
         if form_record.observers is None or len(form_record.observers) != 1:
             print(
                 f"RECORD ERROR at row '{index}' | Required to have exactly one observer per FormRecord: {form_record}",
-                file=log_error
+                file=log_error,
             )
             continue
         try:
@@ -271,4 +271,3 @@ def notice_record_generator(
         for notice_record in notice_records:
             print(f"Notice Record Collected: {notice_record}", file=log_summary)
             yield notice_record
-

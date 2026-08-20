@@ -16,7 +16,7 @@ from pdf_cred.datatypes.record_definitions import (
     AppointmentRecord,
     CentralCommitteeSignaturesRecord,
     CandidateSignatureRecord,
-    SingleCandidateSignatureRecord
+    SingleCandidateSignatureRecord,
 )
 from pdf_cred.datatypes.field_locations import (
     ObserverFormBLocations,
@@ -54,7 +54,9 @@ observer3 = ObserverRecord(
 
 appointment = AppointmentRecord(county="Cuyahoga", date_election="11/03/2026")
 
-appointment2 = AppointmentRecord(county="Cuyahoga", date_election="11/03/2026", name_of_contest="Governor")
+appointment2 = AppointmentRecord(
+    county="Cuyahoga", date_election="11/03/2026", name_of_contest="Governor"
+)
 
 committee_signatures = CentralCommitteeSignaturesRecord(
     county_or_state_name="Cuyahoga",
@@ -76,10 +78,8 @@ candidate_signatures = CandidateSignatureRecord(
 )
 
 single_candidate_signature = SingleCandidateSignatureRecord(
-    signatures=[
-        os.path.join(SIGNATURES_PATH, "TestSignature.jpg")
-    ],
-    candidate_name="Test Signature"
+    signatures=[os.path.join(SIGNATURES_PATH, "TestSignature.jpg")],
+    candidate_name="Test Signature",
 )
 
 with open(os.path.join(FORM_CONFIG_PATH, "215-b.json"), "r") as json_file:
@@ -243,7 +243,7 @@ def sign_form_runner():
     form_a_signer = FormASigner(form_locations=form216A, form_record=form_216a_record)
     form_a_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_216A.pdf")
+        output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_216A.pdf"),
     )
 
     # form 216B
@@ -257,7 +257,7 @@ def sign_form_runner():
     form_a_signer = FormASigner(form_locations=form216A, form_record=form_216a_record)
     form_a_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_candidate_form_216A.pdf")
+        output_file=os.path.join(OUTPUT_PATH, "test_candidate_form_216A.pdf"),
     )
 
     # form 216B
@@ -272,7 +272,7 @@ def sign_form_runner():
     form_signer = FormBSigner(form_locations=form216B, form_record=form216b_record)
     form_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_216B.pdf")
+        output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_216B.pdf"),
     )
 
     # form 216B
@@ -287,7 +287,7 @@ def sign_form_runner():
     form_signer = FormBSigner(form_locations=form216B, form_record=form216b_record)
     form_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_candidates_form_216B.pdf")
+        output_file=os.path.join(OUTPUT_PATH, "test_candidates_form_216B.pdf"),
     )
 
     # form 217A
@@ -310,7 +310,7 @@ def sign_form_runner():
         signature_option="candidates",
         appointment=appointment,
         signatures=candidate_signatures,
-        observers=[observer3]
+        observers=[observer3],
     )
     form_a_signer = FormASigner(form_locations=form217A, form_record=form_217a_record)
     form_a_signer.sign_form(
@@ -354,7 +354,7 @@ def sign_form_runner():
         signature_option="single_candidate",
         appointment=appointment2,
         signatures=single_candidate_signature,
-        observers=[observer3]
+        observers=[observer3],
     )
     form_a_signer = FormASigner(form_locations=form218A, form_record=form_218a_record)
     form_a_signer.sign_form(
@@ -368,13 +368,14 @@ def sign_form_runner():
         signature_option="single_candidate",
         appointment=appointment2,
         signatures=single_candidate_signature,
-        observers=[observer3]
+        observers=[observer3],
     )
     form_b_signer = FormBSigner(form_locations=form218B, form_record=form_218b_record)
     form_b_signer.sign_form(
         date_today="07/23/2026",
         output_file=os.path.join(OUTPUT_PATH, "test_candidate_form_218B.pdf"),
     )
+
 
 @click.command()
 def run_sign_pdf():

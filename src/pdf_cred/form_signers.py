@@ -33,7 +33,8 @@ from pdf_cred.datatypes.record_definitions import (
     CentralCommitteeSignaturesRecord,
     CandidateSignatureRecord,
     BallotCommitteeSignatureRecord,
-    ObserverPrecinctRecord, SingleCandidateSignatureRecord,
+    ObserverPrecinctRecord,
+    SingleCandidateSignatureRecord,
 )
 from pdf_cred.datatypes.compound_records import FormRecord
 from pdf_cred.utils.path import FORMS_PATH
@@ -111,9 +112,7 @@ class FormSignerBase(BaseModel):
                     f"Cannot use option 'single_candidate'. Form Definition is missing SingleCandidateSignaturesField: {self.form_locations.form_name}"
                 )
         else:
-            raise TypeError(
-                f"unknown signature option detected: {signature_option}"
-            )
+            raise TypeError(f"unknown signature option detected: {signature_option}")
 
     def add_date_text(self, date: str):
         """
@@ -274,7 +273,7 @@ class FormSignerBase(BaseModel):
         if len(self.form_record.signatures.signatures) > len(
             candidate_signature_field.candidate_signatures
         ):
-            raise  ValueError(
+            raise ValueError(
                 f"More Signatures found ({len(self.form_record.signatures.signatures)}) than there are slots in the Candidate Signatures Block: ({len(self.form_locations.candidate_signature_field.candidate_signatures)})"
             )
 
@@ -298,9 +297,7 @@ class FormSignerBase(BaseModel):
 
         :return:
         """
-        if not isinstance(
-            self.form_record.signatures, SingleCandidateSignatureRecord
-        ):
+        if not isinstance(self.form_record.signatures, SingleCandidateSignatureRecord):
             raise TypeError(
                 f"Cannot use option 'single_candidate'. signatures field needs to be of type SingleCandidateSignatureRecord not: {type(self.form_record.signatures)}"
             )
@@ -605,11 +602,11 @@ class FormASigner(FormSignerBase):
             text_writer.write_text(page)
 
     def sign_form(
-            self,
-            date_today: str,
-            output_file: str,
-            log_error: None | IO = sys.stdout,
-            log_summary: None | IO = open(os.devnull, "w")
+        self,
+        date_today: str,
+        output_file: str,
+        log_error: None | IO = sys.stdout,
+        log_summary: None | IO = open(os.devnull, "w"),
     ):
         """
         Run this method to actually produce the Signed Form B PDF
@@ -640,9 +637,7 @@ class FormASigner(FormSignerBase):
                 self.add_candidate_text()
                 self.add_candidate_signatures()
             elif self.form_record.signature_option == "ballot_committee":
-                raise NotImplementedError(
-                    "'ballot_committee' option not implemented"
-                )
+                raise NotImplementedError("'ballot_committee' option not implemented")
             elif self.form_record.signature_option == "single_candidate":
                 self.add_single_candidate_text()
                 self.add_single_candidate_signatures()
@@ -652,8 +647,14 @@ class FormASigner(FormSignerBase):
                 )
             self.pdf_document.save(output_file)
             print("=================================", file=log_summary)
-            print(f"Created '{self.form_locations.form_name}' PDF at '{output_file}'", file=log_summary)
-            print(f"County of Appointment: {self.form_record.appointment.county}", file=log_summary)
+            print(
+                f"Created '{self.form_locations.form_name}' PDF at '{output_file}'",
+                file=log_summary,
+            )
+            print(
+                f"County of Appointment: {self.form_record.appointment.county}",
+                file=log_summary,
+            )
             print(f"Observers Appointed:", file=log_summary)
             for observer in self.form_record.observers:
                 print(f"- {observer.name}", file=log_summary)
@@ -759,7 +760,7 @@ class FormBSigner(FormSignerBase):
         date_today: str,
         output_file: str,
         log_error: None | IO = sys.stdout,
-        log_summary: None | IO = open(os.devnull, "w")
+        log_summary: None | IO = open(os.devnull, "w"),
     ):
         """
         Run this method to actually produce the Signed Form B PDF
@@ -786,9 +787,7 @@ class FormBSigner(FormSignerBase):
                 self.add_candidate_text()
                 self.add_candidate_signatures()
             elif self.form_record.signature_option == "ballot_committee":
-                raise NotImplementedError(
-                    "'ballot_committee' option not implemented"
-                )
+                raise NotImplementedError("'ballot_committee' option not implemented")
             elif self.form_record.signature_option == "single_candidate":
                 self.add_single_candidate_text()
                 self.add_single_candidate_signatures()
@@ -798,7 +797,10 @@ class FormBSigner(FormSignerBase):
                 )
             self.pdf_document.save(output_file)
             print("=================================", file=log_summary)
-            print(f"Created '{self.form_locations.form_name}' PDF for '{self.form_record.observers[0].name}' at '{output_file}'", file=log_summary)
+            print(
+                f"Created '{self.form_locations.form_name}' PDF for '{self.form_record.observers[0].name}' at '{output_file}'",
+                file=log_summary,
+            )
             print("=================================", file=log_summary)
         except TypeError as e:
             print(f"OPTION ERROR | {e}", file=log_error)
