@@ -37,7 +37,7 @@ from pdf_cred.datatypes.record_definitions import (
     SingleCandidateSignatureRecord,
 )
 from pdf_cred.datatypes.compound_records import FormRecord
-from pdf_cred.utils.path import FORMS_PATH
+from pdf_cred.utils.path import path_utils
 from pdf_cred.datatypes.typing import SIGN_OPTIONS
 
 
@@ -65,7 +65,7 @@ class FormSignerBase(BaseModel):
 
     @cached_property
     def pdf_document(self) -> pymupdf.Document:
-        blank_form = os.path.join(FORMS_PATH, self.form_locations.form_name + ".pdf")
+        blank_form = path_utils.get_sos_form(self.form_locations.form_name + ".pdf")
         return pymupdf.open(blank_form)
 
     def _validate_options(self, signature_option: SIGN_OPTIONS):

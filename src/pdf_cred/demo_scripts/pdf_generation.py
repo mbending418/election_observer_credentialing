@@ -24,7 +24,7 @@ from pdf_cred.datatypes.field_locations import (
 )
 from pdf_cred.datatypes.compound_records import FormRecord
 from pdf_cred.form_signers import FormBSigner, FormASigner
-from pdf_cred.utils.path import FORM_CONFIG_PATH, SIGNATURES_PATH, OUTPUT_PATH
+from pdf_cred.utils.path import path_utils
 
 precinct_record = ObserverPrecinctRecord(city="CH", precincts=["3D"])
 precinct_record2 = ObserverPrecinctRecord(
@@ -62,71 +62,71 @@ committee_signatures = CentralCommitteeSignaturesRecord(
     county_or_state_name="Cuyahoga",
     party_name="Democratic",
     signatures=[
-        os.path.join(SIGNATURES_PATH, "TestSignature.jpg"),
-        os.path.join(SIGNATURES_PATH, "TestSignature.jpg"),
+        path_utils.get_signature_file("TestSignature.jpg"),
+        path_utils.get_signature_file("TestSignature.jpg"),
     ],
 )
 
 candidate_signatures = CandidateSignatureRecord(
     signatures=[
-        os.path.join(SIGNATURES_PATH, "TestSignature.jpg"),
-        os.path.join(SIGNATURES_PATH, "TestSignature.jpg"),
-        os.path.join(SIGNATURES_PATH, "TestSignature.jpg"),
-        os.path.join(SIGNATURES_PATH, "TestSignature.jpg"),
-        os.path.join(SIGNATURES_PATH, "TestSignature.jpg"),
+        path_utils.get_signature_file("TestSignature.jpg"),
+        path_utils.get_signature_file("TestSignature.jpg"),
+        path_utils.get_signature_file("TestSignature.jpg"),
+        path_utils.get_signature_file("TestSignature.jpg"),
+        path_utils.get_signature_file("TestSignature.jpg"),
     ]
 )
 
 single_candidate_signature = SingleCandidateSignatureRecord(
-    signatures=[os.path.join(SIGNATURES_PATH, "TestSignature.jpg")],
+    signatures=[path_utils.get_signature_file("TestSignature.jpg")],
     candidate_name="Test Signature",
 )
 
-with open(os.path.join(FORM_CONFIG_PATH, "215-b.json"), "r") as json_file:
+with open(path_utils.get_form_config("215-b.json"), "r") as json_file:
     form215B_dict = json.load(json_file)
     form215B: ObserverFormBLocations = ObserverFormBLocations(**form215B_dict)
 
-with open(os.path.join(FORM_CONFIG_PATH, "214-b.json"), "r") as json_file:
+with open(path_utils.get_form_config("214-b.json"), "r") as json_file:
     form214B_dict = json.load(json_file)
 form214B: ObserverFormBLocations = ObserverFormBLocations(**form214B_dict)
 
-with open(os.path.join(FORM_CONFIG_PATH, "215-a.json"), "r") as json_file:
+with open(path_utils.get_form_config("215-a.json"), "r") as json_file:
     form215A_dict = json.load(json_file)
 form215A: ObserverFormALocations = ObserverFormALocations(**form215A_dict)
 
-with open(os.path.join(FORM_CONFIG_PATH, "214-a.json"), "r") as json_file:
+with open(path_utils.get_form_config("214-a.json"), "r") as json_file:
     form214A_dict = json.load(json_file)
 form214A: ObserverFormALocations = ObserverFormALocations(**form214A_dict)
 
-with open(os.path.join(FORM_CONFIG_PATH, "216-a.json"), "r") as json_file:
+with open(path_utils.get_form_config("216-a.json"), "r") as json_file:
     form216A_dict = json.load(json_file)
 form216A: ObserverFormALocations = ObserverFormALocations(**form216A_dict)
 
-with open(os.path.join(FORM_CONFIG_PATH, "216-b.json"), "r") as json_file:
+with open(path_utils.get_form_config("216-b.json"), "r") as json_file:
     form216B_dict = json.load(json_file)
 form216B: ObserverFormBLocations = ObserverFormBLocations(**form216B_dict)
 
-with open(os.path.join(FORM_CONFIG_PATH, "217-a.json"), "r") as json_file:
+with open(path_utils.get_form_config("217-a.json"), "r") as json_file:
     form217A_dict = json.load(json_file)
 form217A: ObserverFormALocations = ObserverFormALocations(**form217A_dict)
 
-with open(os.path.join(FORM_CONFIG_PATH, "217-b.json"), "r") as json_file:
+with open(path_utils.get_form_config("217-b.json"), "r") as json_file:
     form217B_dict = json.load(json_file)
 form217B: ObserverFormBLocations = ObserverFormBLocations(**form217B_dict)
 
-with open(os.path.join(FORM_CONFIG_PATH, "218-a.json"), "r") as json_file:
+with open(path_utils.get_form_config("218-a.json"), "r") as json_file:
     form218A_dict = json.load(json_file)
 form218A: ObserverFormALocations = ObserverFormALocations(**form218A_dict)
 
-with open(os.path.join(FORM_CONFIG_PATH, "218-b.json"), "r") as json_file:
+with open(path_utils.get_form_config("218-b.json"), "r") as json_file:
     form218B_dict = json.load(json_file)
 form218B: ObserverFormBLocations = ObserverFormBLocations(**form218B_dict)
 
-with open(os.path.join(FORM_CONFIG_PATH, "219-a.json"), "r") as json_file:
+with open(path_utils.get_form_config("219-a.json"), "r") as json_file:
     form219A_dict = json.load(json_file)
 form219A: ObserverFormALocations = ObserverFormALocations(**form219A_dict)
 
-with open(os.path.join(FORM_CONFIG_PATH, "219-b.json"), "r") as json_file:
+with open(path_utils.get_form_config("219-b.json"), "r") as json_file:
     form219B_dict = json.load(json_file)
 form219B: ObserverFormBLocations = ObserverFormBLocations(**form219B_dict)
 
@@ -186,7 +186,9 @@ def sign_form_runner():
     form_signer = FormBSigner(form_locations=form214B, form_record=form214b_record)
     form_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_214B.pdf"),
+        output_file=os.path.join(
+            path_utils.get_output_folder(), "test_central_committee_form_214B.pdf"
+        ),
     )
 
     # form 215B
@@ -202,7 +204,9 @@ def sign_form_runner():
 
     form_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_215B.pdf"),
+        output_file=os.path.join(
+            path_utils.get_output_folder(), "test_central_committee_form_215B.pdf"
+        ),
     )
 
     # form 215B
@@ -217,7 +221,9 @@ def sign_form_runner():
 
     form_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_candidate_form_215B.pdf"),
+        output_file=os.path.join(
+            path_utils.get_output_folder(), "test_candidate_form_215B.pdf"
+        ),
     )
 
     # form 215A
@@ -231,7 +237,9 @@ def sign_form_runner():
     form_a_signer = FormASigner(form_locations=form215A, form_record=form_215a_record)
     form_a_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_215A.pdf"),
+        output_file=os.path.join(
+            path_utils.get_output_folder(), "test_central_committee_form_215A.pdf"
+        ),
     )
 
     # form 214A
@@ -245,7 +253,9 @@ def sign_form_runner():
     form_a_signer = FormASigner(form_locations=form214A, form_record=form_214a_record)
     form_a_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_214A.pdf"),
+        output_file=os.path.join(
+            path_utils.get_output_folder(), "test_central_committee_form_214A.pdf"
+        ),
     )
 
     # form 216A
@@ -259,7 +269,9 @@ def sign_form_runner():
     form_a_signer = FormASigner(form_locations=form216A, form_record=form_216a_record)
     form_a_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_216A.pdf"),
+        output_file=os.path.join(
+            path_utils.get_output_folder(), "test_central_committee_form_216A.pdf"
+        ),
     )
 
     # form 216B
@@ -273,7 +285,9 @@ def sign_form_runner():
     form_a_signer = FormASigner(form_locations=form216A, form_record=form_216a_record)
     form_a_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_candidate_form_216A.pdf"),
+        output_file=os.path.join(
+            path_utils.get_output_folder(), "test_candidate_form_216A.pdf"
+        ),
     )
 
     # form 216B
@@ -288,7 +302,9 @@ def sign_form_runner():
     form_signer = FormBSigner(form_locations=form216B, form_record=form216b_record)
     form_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_216B.pdf"),
+        output_file=os.path.join(
+            path_utils.get_output_folder(), "test_central_committee_form_216B.pdf"
+        ),
     )
 
     # form 216B
@@ -303,7 +319,9 @@ def sign_form_runner():
     form_signer = FormBSigner(form_locations=form216B, form_record=form216b_record)
     form_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_candidates_form_216B.pdf"),
+        output_file=os.path.join(
+            path_utils.get_output_folder(), "test_candidates_form_216B.pdf"
+        ),
     )
 
     # form 217A
@@ -317,7 +335,9 @@ def sign_form_runner():
     form_a_signer = FormASigner(form_locations=form217A, form_record=form_217a_record)
     form_a_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_217A.pdf"),
+        output_file=os.path.join(
+            path_utils.get_output_folder(), "test_central_committee_form_217A.pdf"
+        ),
     )
 
     # form 217A
@@ -331,7 +351,9 @@ def sign_form_runner():
     form_a_signer = FormASigner(form_locations=form217A, form_record=form_217a_record)
     form_a_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_candidate_form_217A.pdf"),
+        output_file=os.path.join(
+            path_utils.get_output_folder(), "test_candidate_form_217A.pdf"
+        ),
     )
 
     # form 217B
@@ -346,7 +368,9 @@ def sign_form_runner():
     form_signer = FormBSigner(form_locations=form217B, form_record=form217b_record)
     form_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_217B.pdf"),
+        output_file=os.path.join(
+            path_utils.get_output_folder(), "test_central_committee_form_217B.pdf"
+        ),
     )
 
     # form 217B
@@ -361,7 +385,9 @@ def sign_form_runner():
     form_signer = FormBSigner(form_locations=form217B, form_record=form217b_record)
     form_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_candidates_form_217B.pdf"),
+        output_file=os.path.join(
+            path_utils.get_output_folder(), "test_candidates_form_217B.pdf"
+        ),
     )
 
     # form 218A
@@ -375,7 +401,9 @@ def sign_form_runner():
     form_a_signer = FormASigner(form_locations=form218A, form_record=form_218a_record)
     form_a_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_candidate_form_218A.pdf"),
+        output_file=os.path.join(
+            path_utils.get_output_folder(), "test_candidate_form_218A.pdf"
+        ),
     )
 
     # form 218B
@@ -389,7 +417,9 @@ def sign_form_runner():
     form_b_signer = FormBSigner(form_locations=form218B, form_record=form_218b_record)
     form_b_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_candidate_form_218B.pdf"),
+        output_file=os.path.join(
+            path_utils.get_output_folder(), "test_candidate_form_218B.pdf"
+        ),
     )
 
     # form 219A
@@ -403,7 +433,9 @@ def sign_form_runner():
     form_a_signer = FormASigner(form_locations=form219A, form_record=form_219a_record)
     form_a_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_219A.pdf"),
+        output_file=os.path.join(
+            path_utils.get_output_folder(), "test_central_committee_form_219A.pdf"
+        ),
         log_summary=None,
     )
 
@@ -418,7 +450,9 @@ def sign_form_runner():
     form_a_signer = FormASigner(form_locations=form219A, form_record=form_219a_record)
     form_a_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_candidate_form_219A.pdf"),
+        output_file=os.path.join(
+            path_utils.get_output_folder(), "test_candidate_form_219A.pdf"
+        ),
         log_summary=None,
     )
 
@@ -434,7 +468,9 @@ def sign_form_runner():
     form_signer = FormBSigner(form_locations=form219B, form_record=form219b_record)
     form_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_219B.pdf"),
+        output_file=os.path.join(
+            path_utils.get_output_folder(), "test_central_committee_form_219B.pdf"
+        ),
         log_summary=None,
     )
 
@@ -450,7 +486,9 @@ def sign_form_runner():
     form_signer = FormBSigner(form_locations=form219B, form_record=form219b_record)
     form_signer.sign_form(
         date_today="07/23/2026",
-        output_file=os.path.join(OUTPUT_PATH, "test_candidates_form_219B.pdf"),
+        output_file=os.path.join(
+            path_utils.get_output_folder(), "test_candidates_form_219B.pdf"
+        ),
         log_summary=None,
     )
 

@@ -36,18 +36,13 @@ from pdf_cred.data_preprocessing import (
     observer_form_record_generator,
     notice_record_generator,
 )
-from pdf_cred.utils.path import (
-    FORM_CONFIG_PATH,
-    OUTPUT_PATH,
-    DATA_PATH,
-    CSV_CONFIG_PATH,
-)
+from pdf_cred.utils.path import path_utils
 
-with open(os.path.join(FORM_CONFIG_PATH, "215-b.json"), "r") as json_file:
+with open(path_utils.get_form_config("215-b.json"), "r") as json_file:
     form215B_dict = json.load(json_file)
     form215B: ObserverFormBLocations = ObserverFormBLocations(**form215B_dict)
 
-with open(os.path.join(FORM_CONFIG_PATH, "215-a.json"), "r") as json_file:
+with open(path_utils.get_form_config("215-a.json"), "r") as json_file:
     form215A_dict = json.load(json_file)
 form215A: ObserverFormALocations = ObserverFormALocations(**form215A_dict)
 
@@ -58,8 +53,8 @@ def csv_form_runner_form_a():
     to generate a bunch of Form A PDFs automatically
     :return:
     """
-    observer_df = pd.read_csv(os.path.join(DATA_PATH, "poll_watchers_test_form_a.csv"))
-    with open(os.path.join(CSV_CONFIG_PATH, "SpecFormADemo.json"), "r") as jf:
+    observer_df = pd.read_csv(path_utils.get_data_file("poll_watchers_test_form_a.csv"))
+    with open(path_utils.get_csv_config("SpecFormADemo.json"), "r") as jf:
         csv_spec = ObserverCSVSpec(**json.load(jf))
     observer_form_generator = observer_form_record_generator(
         df=observer_df, csv_spec=csv_spec
@@ -77,7 +72,8 @@ def csv_form_runner_form_a():
         form_signer.sign_form(
             date_today="07/23/2026",
             output_file=os.path.join(
-                OUTPUT_PATH, f"test_central_committee_form_215A_{name}.pdf"
+                path_utils.get_output_folder(),
+                f"test_central_committee_form_215A_{name}.pdf",
             ),
         )
 
@@ -88,7 +84,7 @@ def csv_form_runner_form_b():
     to generate a bunch of Form B PDFs automatically
     :return:
     """
-    observer_df = pd.read_csv(os.path.join(DATA_PATH, "poll_watchers_test_form_b.csv"))
+    observer_df = pd.read_csv(path_utils.get_data_file("poll_watchers_test_form_b.csv"))
     csv_spec = ObserverCSVSpec(
         signature_option_key="Signature Block",
         observer_name_key="Observer Name",
@@ -117,7 +113,8 @@ def csv_form_runner_form_b():
         form_signer.sign_form(
             date_today="07/23/2026",
             output_file=os.path.join(
-                OUTPUT_PATH, f"test_central_committee_form_215B_{name}.pdf"
+                path_utils.get_output_folder(),
+                f"test_central_committee_form_215B_{name}.pdf",
             ),
         )
 
