@@ -122,6 +122,14 @@ with open(os.path.join(FORM_CONFIG_PATH, "218-b.json"), "r") as json_file:
     form218B_dict = json.load(json_file)
 form218B: ObserverFormBLocations = ObserverFormBLocations(**form218B_dict)
 
+with open(os.path.join(FORM_CONFIG_PATH, "219-a.json"), "r") as json_file:
+    form219A_dict = json.load(json_file)
+form219A: ObserverFormALocations = ObserverFormALocations(**form219A_dict)
+
+with open(os.path.join(FORM_CONFIG_PATH, "219-b.json"), "r") as json_file:
+    form219B_dict = json.load(json_file)
+form219B: ObserverFormBLocations = ObserverFormBLocations(**form219B_dict)
+
 
 def sign_form_runner():
     """
@@ -153,9 +161,17 @@ def sign_form_runner():
 
         a Form 217B PDF authorized by a Candidate Committee
 
-        a Form 218 A PDF authorized by a Single Candidate
+        a Form 218A PDF authorized by a Single Candidate
 
-        a Form 218 B PDF authorized by a Single Candidate
+        a Form 218B PDF authorized by a Single Candidate
+
+        a Form 219A PDF authorized by a Central Committee
+
+        a Form 219A PDF authorized by a Candidate Committee
+
+        a Form 219B PDF authorized by a Central Committee
+
+        a Form 219B PDF authorized by a Candidate Committee
     :return:
     """
     # form 214B
@@ -374,6 +390,68 @@ def sign_form_runner():
     form_b_signer.sign_form(
         date_today="07/23/2026",
         output_file=os.path.join(OUTPUT_PATH, "test_candidate_form_218B.pdf"),
+    )
+
+    # form 219A
+    # sign for central committee
+    form_219a_record = FormRecord(
+        signature_option="central_committee",
+        appointment=appointment,
+        signatures=committee_signatures,
+        observers=[observer3],
+    )
+    form_a_signer = FormASigner(form_locations=form219A, form_record=form_219a_record)
+    form_a_signer.sign_form(
+        date_today="07/23/2026",
+        output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_219A.pdf"),
+        log_summary=None,
+    )
+
+    # form 219A
+    # sign for candidates
+    form_219a_record = FormRecord(
+        signature_option="candidates",
+        appointment=appointment,
+        signatures=candidate_signatures,
+        observers=[observer3],
+    )
+    form_a_signer = FormASigner(form_locations=form219A, form_record=form_219a_record)
+    form_a_signer.sign_form(
+        date_today="07/23/2026",
+        output_file=os.path.join(OUTPUT_PATH, "test_candidate_form_219A.pdf"),
+        log_summary=None,
+    )
+
+    # form 219B
+    # sign for central committee
+    form219b_record = FormRecord(
+        signature_option="central_committee",
+        appointment=appointment,
+        signatures=committee_signatures,
+        observers=[observer3],
+    )
+
+    form_signer = FormBSigner(form_locations=form219B, form_record=form219b_record)
+    form_signer.sign_form(
+        date_today="07/23/2026",
+        output_file=os.path.join(OUTPUT_PATH, "test_central_committee_form_219B.pdf"),
+        log_summary=None,
+    )
+
+    # form 219B
+    # sign for candidates
+    form219b_record = FormRecord(
+        signature_option="candidates",
+        appointment=appointment,
+        signatures=candidate_signatures,
+        observers=[observer3],
+    )
+
+    form_signer = FormBSigner(form_locations=form219B, form_record=form219b_record)
+    form_signer.sign_form(
+        date_today="07/23/2026",
+        output_file=os.path.join(OUTPUT_PATH, "test_candidates_form_219B.pdf"),
+        log_summary=None,
     )
 
 
