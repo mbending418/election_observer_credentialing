@@ -39,6 +39,7 @@ from pdf_cred.datatypes.record_definitions import (
 from pdf_cred.datatypes.compound_records import FormRecord
 from pdf_cred.utils.path import path_utils
 from pdf_cred.datatypes.typing import SIGN_OPTIONS
+from pdf_cred.utils.logging import log_summary, log_error
 
 
 # TODO: add logic to try and figure out if we are trying to put too much text in a form section
@@ -601,20 +602,12 @@ class FormASigner(FormSignerBase):
                 )
             text_writer.write_text(page)
 
-    def sign_form(
-        self,
-        date_today: str,
-        output_file: str,
-        log_error: None | IO = sys.stdout,
-        log_summary: None | IO = open(os.devnull, "w"),
-    ):
+    def sign_form(self, date_today: str, output_file: str):
         """
         Run this method to actually produce the Signed Form B PDF
 
         :param date_today: The date to include in the "Today's Date" Field
         :param output_file: where to save the PDF
-        :param log_error: A FileLike Object for logging error messages
-        :param log_summary:  A FileLike Object for logging a summary of this function
         :return:
         """
         try:
@@ -646,23 +639,21 @@ class FormASigner(FormSignerBase):
                     f"unknown signature option detected: {self.form_record.signature_option}"
                 )
             self.pdf_document.save(output_file)
-            print("=================================", file=log_summary)
-            print(
-                f"Created '{self.form_locations.form_name}' PDF at '{output_file}'",
-                file=log_summary,
+            log_summary.log(msg="=================================")
+            log_summary.log(
+                msg=f"Created '{self.form_locations.form_name}' PDF at '{output_file}'"
             )
-            print(
-                f"County of Appointment: {self.form_record.appointment.county}",
-                file=log_summary,
+            log_summary.log(
+                msg=f"County of Appointment: {self.form_record.appointment.county}"
             )
-            print(f"Observers Appointed:", file=log_summary)
+            log_summary.log(msg=f"Observers Appointed:")
             for observer in self.form_record.observers:
-                print(f"- {observer.name}", file=log_summary)
-            print("=================================", file=log_summary)
+                log_summary.log(msg=f"- {observer.name}")
+            log_summary.log(msg="=================================")
         except TypeError as e:
-            print(f"OPTION ERROR | {e}", file=log_error)
+            log_error.log(msg=f"OPTION ERROR | {e}")
         except ValueError as e:
-            print(f"DATA ERROR | {e}", file=log_error)
+            log_error.log(msg=f"DATA ERROR | {e}")
 
 
 class FormBSigner(FormSignerBase):
@@ -755,20 +746,12 @@ class FormBSigner(FormSignerBase):
             )
         text_writer.write_text(self.pdf_document[0])
 
-    def sign_form(
-        self,
-        date_today: str,
-        output_file: str,
-        log_error: None | IO = sys.stdout,
-        log_summary: None | IO = open(os.devnull, "w"),
-    ):
+    def sign_form(self, date_today: str, output_file: str):
         """
         Run this method to actually produce the Signed Form B PDF
 
         :param date_today: The date to include in the "Today's Date" Field
         :param output_file: where to save the PDF
-        :param log_error: A FileLike Object for logging error messages
-        :param log_summary:  A FileLike Object for logging a summary of this function
         :return:
         """
         try:
@@ -796,13 +779,12 @@ class FormBSigner(FormSignerBase):
                     f"unknown signature option detected: {self.form_record.signature_option}"
                 )
             self.pdf_document.save(output_file)
-            print("=================================", file=log_summary)
-            print(
-                f"Created '{self.form_locations.form_name}' PDF for '{self.form_record.observers[0].name}' at '{output_file}'",
-                file=log_summary,
+            log_summary.log(msg="=================================")
+            log_summary.log(
+                msg=f"Created '{self.form_locations.form_name}' PDF for '{self.form_record.observers[0].name}' at '{output_file}'"
             )
-            print("=================================", file=log_summary)
+            log_summary.log(msg="=================================")
         except TypeError as e:
-            print(f"OPTION ERROR | {e}", file=log_error)
+            log_error.log(msg=f"OPTION ERROR | {e}")
         except ValueError as e:
-            print(f"DATA ERROR | {e}", file=log_error)
+            log_error.log(msg=f"DATA ERROR | {e}")

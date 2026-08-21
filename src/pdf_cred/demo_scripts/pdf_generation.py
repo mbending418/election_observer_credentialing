@@ -436,7 +436,6 @@ def sign_form_runner():
         output_file=os.path.join(
             path_utils.get_output_folder(), "test_central_committee_form_219A.pdf"
         ),
-        log_summary=None,
     )
 
     # form 219A
@@ -453,7 +452,6 @@ def sign_form_runner():
         output_file=os.path.join(
             path_utils.get_output_folder(), "test_candidate_form_219A.pdf"
         ),
-        log_summary=None,
     )
 
     # form 219B
@@ -471,7 +469,6 @@ def sign_form_runner():
         output_file=os.path.join(
             path_utils.get_output_folder(), "test_central_committee_form_219B.pdf"
         ),
-        log_summary=None,
     )
 
     # form 219B
@@ -489,7 +486,6 @@ def sign_form_runner():
         output_file=os.path.join(
             path_utils.get_output_folder(), "test_candidates_form_219B.pdf"
         ),
-        log_summary=None,
     )
 
 
