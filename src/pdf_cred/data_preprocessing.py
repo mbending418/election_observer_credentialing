@@ -175,9 +175,14 @@ def observer_form_record_generator(
             print(f"Record Added to FormRecord: {record}", file=log_summary)
             yield record
         except ValidationError as e:
-            print(f"PYDANTIC VALIDATION ERROR at row '{index} | {e} \n {traceback.format_exc()}")
+            print(
+                f"PYDANTIC VALIDATION ERROR at row '{index} | {e} \n {traceback.format_exc()}"
+            )
         except TypeError as e:
-            print(f"OPTION ERROR at row '{index}' | {e} \n {traceback.format_exc()}", file=log_error)
+            print(
+                f"OPTION ERROR at row '{index}' | {e} \n {traceback.format_exc()}",
+                file=log_error,
+            )
         except ValueError as e:
             print(
                 f"SPEC ERROR at row '{index}' | 'csv_spec' missing required columns | {e} \n {traceback.format_exc()}",
@@ -269,7 +274,10 @@ def notice_record_generator(
                             form_record.observers[0].precinct_records[0].precincts[0]
                         )
         except ValidationError as e:
-            print(f"PYDANTIC VALIDATION ERROR at row '{index} | {e} \n {traceback.format_exc()}", file=log_error)
+            print(
+                f"PYDANTIC VALIDATION ERROR at row '{index} | {e} \n {traceback.format_exc()}",
+                file=log_error,
+            )
         for notice_record in notice_records:
             print(f"Notice Record Collected: {notice_record}", file=log_summary)
             yield notice_record
