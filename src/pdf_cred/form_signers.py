@@ -18,6 +18,8 @@ by loading the data from CSV then signing the PDFS
 
 import os
 import sys
+import traceback
+
 import pymupdf
 from typing import Generator, IO
 from functools import cached_property
@@ -651,9 +653,9 @@ class FormASigner(FormSignerBase):
                 log_summary.log(msg=f"- {observer.name}")
             log_summary.log(msg="=================================")
         except TypeError as e:
-            log_error.log(msg=f"OPTION ERROR | {e}")
+            log_error.log(msg=f"OPTION ERROR | {e} \n {traceback.format_exc()}")
         except ValueError as e:
-            log_error.log(msg=f"DATA ERROR | {e}")
+            log_error.log(msg=f"DATA ERROR | |{e} \n {traceback.format_exc()}")
 
 
 class FormBSigner(FormSignerBase):
@@ -785,6 +787,6 @@ class FormBSigner(FormSignerBase):
             )
             log_summary.log(msg="=================================")
         except TypeError as e:
-            log_error.log(msg=f"OPTION ERROR | {e}")
+            log_error.log(msg=f"OPTION ERROR | {e} \n {traceback.format_exc()}")
         except ValueError as e:
-            log_error.log(msg=f"DATA ERROR | {e}")
+            log_error.log(msg=f"DATA ERROR | {e} \n {traceback.format_exc()}")
