@@ -395,8 +395,8 @@ class FormASigner(FormSignerBase):
 
         The Generator will yield an ObserverRecord with the info for the observer
 
-        If an observer has more than 5 precincts the generator will automatically break those up
-        in groups of 5 so that the precincts don't run off the edge of the line
+        If an observer has more than 3 precincts the generator will automatically break those up
+        in groups of 3 so that the precincts don't run off the edge of the line
         :return: ObserverRecord representing a record of information for One Observer
         """
         for observer_record in self.form_record.observers:
@@ -404,7 +404,7 @@ class FormASigner(FormSignerBase):
                 yield observer_record
             else:
                 for precinct_record in observer_record.precinct_records:
-                    k = 5  # how big each grouping is
+                    k = 3  # how big each grouping is
                     for precinct_groups in [
                         precinct_record.precincts[i : i + k]
                         for i in range(0, len(precinct_record.precincts), k)
@@ -555,12 +555,12 @@ class FormASigner(FormSignerBase):
                     )
                 text_writer.append(
                     pos=observer_appointee_field.precinct_or_date_line_1,
-                    text=observer.precinct_records[0].city,
+                    text=", ".join(observer.precinct_records[0].precincts),
                     font=self.font,
                 )
                 text_writer.append(
                     pos=observer_appointee_field.precinct_or_date_line_2,
-                    text=", ".join(observer.precinct_records[0].precincts),
+                    text=observer.precinct_records[0].city,
                     font=self.font,
                 )
             if self.form_locations.form_name in ["214-a", "216-a"]:
