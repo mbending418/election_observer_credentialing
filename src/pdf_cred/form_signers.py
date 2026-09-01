@@ -631,7 +631,7 @@ class FormASigner(FormSignerBase):
             elif self.form_locations.form_name in ["217-a", "218-a", "219-a"]:
                 self.add_observers_text_single_page()
             else:
-                raise Exception(
+                raise ValueError(
                     f"Form name not recognized: {self.form_locations.form_name}"
                 )
             if self.form_record.signature_option == "central_committee":
