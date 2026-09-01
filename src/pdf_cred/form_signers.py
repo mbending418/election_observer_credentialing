@@ -16,12 +16,10 @@ src/pdf_cred/demo_scripts/generate_pdf_from_csv.py also shows how to use these o
 by loading the data from CSV then signing the PDFS
 """
 
-import os
-import sys
 import traceback
 
 import pymupdf
-from typing import Generator, IO
+from typing import Generator
 from functools import cached_property
 from pydantic import BaseModel
 from pdf_cred.datatypes.field_locations import (
