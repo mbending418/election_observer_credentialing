@@ -605,7 +605,7 @@ class FormASigner(FormSignerBase):
         self, date_today: str, output_file: str, exit_on_warning: bool = True
     ):
         """
-        Run this method to actually produce the Signed Form B PDF
+        Run this method to actually produce the Signed Form A PDF
 
         :param date_today: The date to include in the "Today's Date" Field
         :param output_file: where to save the PDF
