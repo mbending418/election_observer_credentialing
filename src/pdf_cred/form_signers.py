@@ -351,6 +351,38 @@ class FormSignerBase(BaseModel):
             filename=self.form_record.signatures.signatures[0],
         )
 
+    def validate_signer(self, exit_on_warning: bool):
+        self._validate_options(self.form_record.signature_option)
+        try:
+            self.form_record.validate_line_length()
+        except LineLengthExceededError as e:
+            if exit_on_warning:
+                raise e
+            else:
+                log_error.log(
+                    msg=f"LINE LENGTH ERROR | {e} \n {traceback.format_exc()}"
+                )
+
+    def add_common_fields(self, date_today: str):
+        self.add_date_text(date_today)
+
+        # add signature field
+        if self.form_record.signature_option == "central_committee":
+            self.add_central_committee_signature_text()
+            self.add_central_committee_signatures()
+        elif self.form_record.signature_option == "candidates":
+            self.add_candidate_text()
+            self.add_candidate_signatures()
+        elif self.form_record.signature_option == "ballot_committee":
+            raise NotImplementedError("'ballot_committee' option not implemented")
+        elif self.form_record.signature_option == "single_candidate":
+            self.add_single_candidate_text()
+            self.add_single_candidate_signatures()
+        else:
+            raise TypeError(
+                f"unknown signature option detected: {self.form_record.signature_option}"
+            )
+
 
 class FormASigner(FormSignerBase):
     """
@@ -613,18 +645,9 @@ class FormASigner(FormSignerBase):
         :return:
         """
         try:
-            self._validate_options(self.form_record.signature_option)
-            try:
-                self.form_record.validate_line_length()
-            except LineLengthExceededError as e:
-                if exit_on_warning:
-                    raise e
-                else:
-                    log_error.log(
-                        msg=f"LINE LENGTH ERROR | {e} \n {traceback.format_exc()}"
-                    )
+            self.validate_signer(exit_on_warning=exit_on_warning)
+            self.add_common_fields(date_today=date_today)
 
-            self.add_date_text(date_today)
             self.add_appointment_text()
             if self.form_locations.form_name in ["214-a", "215-a", "216-a"]:
                 self.add_observers_text_multipage()
@@ -634,21 +657,7 @@ class FormASigner(FormSignerBase):
                 raise ValueError(
                     f"Form name not recognized: {self.form_locations.form_name}"
                 )
-            if self.form_record.signature_option == "central_committee":
-                self.add_central_committee_signature_text()
-                self.add_central_committee_signatures()
-            elif self.form_record.signature_option == "candidates":
-                self.add_candidate_text()
-                self.add_candidate_signatures()
-            elif self.form_record.signature_option == "ballot_committee":
-                raise NotImplementedError("'ballot_committee' option not implemented")
-            elif self.form_record.signature_option == "single_candidate":
-                self.add_single_candidate_text()
-                self.add_single_candidate_signatures()
-            else:
-                raise TypeError(
-                    f"unknown signature option detected: {self.form_record.signature_option}"
-                )
+
             self.pdf_document.save(output_file)
             log_summary.log(msg="=================================")
             log_summary.log(
@@ -771,38 +780,15 @@ class FormBSigner(FormSignerBase):
         :return:
         """
         try:
-            self._validate_options(self.form_record.signature_option)
             if len(self.form_record.observers) != 1:
                 raise ValueError(
                     f"Form B Requires one observer. Got: {len(self.form_record.observers)}"
                 )
-            try:
-                self.form_record.validate_line_length()
-            except LineLengthExceededError as e:
-                if exit_on_warning:
-                    raise e
-                else:
-                    log_error.log(
-                        msg=f"LINE LENGTH ERROR | {e} \n {traceback.format_exc()}"
-                    )
+            self.validate_signer(exit_on_warning=exit_on_warning)
+            self.add_common_fields(date_today=date_today)
 
-            self.add_date_text(date_today)
             self.add_authorization_text()
-            if self.form_record.signature_option == "central_committee":
-                self.add_central_committee_signature_text()
-                self.add_central_committee_signatures()
-            elif self.form_record.signature_option == "candidates":
-                self.add_candidate_text()
-                self.add_candidate_signatures()
-            elif self.form_record.signature_option == "ballot_committee":
-                raise NotImplementedError("'ballot_committee' option not implemented")
-            elif self.form_record.signature_option == "single_candidate":
-                self.add_single_candidate_text()
-                self.add_single_candidate_signatures()
-            else:
-                raise TypeError(
-                    f"unknown signature option detected: {self.form_record.signature_option}"
-                )
+
             self.pdf_document.save(output_file)
             log_summary.log(msg="=================================")
             log_summary.log(
