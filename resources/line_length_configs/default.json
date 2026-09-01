@@ -1,0 +1,13 @@
+{
+    "state_or_county": 17,
+    "political_party": 12,
+    "candidate_name": 28,
+    "county": 17,
+    "date_of_election": 10,
+    "name_of_contest": 24,
+    "name_of_observer": 27,
+    "address_of_observer": 55,
+    "date_of_appointment": 10,
+    "precinct_city": 26,
+    "precinct_name": 2
+}

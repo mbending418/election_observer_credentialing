@@ -36,13 +36,12 @@ from pdf_cred.datatypes.record_definitions import (
     ObserverPrecinctRecord,
     SingleCandidateSignatureRecord,
 )
-from pdf_cred.datatypes.compound_records import FormRecord
+from pdf_cred.datatypes.compound_records import FormRecord, LineLengthExceededError
 from pdf_cred.utils.path import path_utils
 from pdf_cred.datatypes.typing import SIGN_OPTIONS
 from pdf_cred.utils.logging import log_summary, log_error
 
 
-# TODO: add logic to try and figure out if we are trying to put too much text in a form section
 class FormSignerBase(BaseModel):
     """
     FormSignerBase
@@ -602,16 +601,28 @@ class FormASigner(FormSignerBase):
                 )
             text_writer.write_text(page)
 
-    def sign_form(self, date_today: str, output_file: str):
+    def sign_form(
+        self, date_today: str, output_file: str, exit_on_warning: bool = True
+    ):
         """
         Run this method to actually produce the Signed Form B PDF
 
         :param date_today: The date to include in the "Today's Date" Field
         :param output_file: where to save the PDF
+        :param exit_on_warning: set to True to have the program exit if it runs into a line length warning
         :return:
         """
         try:
             self._validate_options(self.form_record.signature_option)
+            try:
+                self.form_record.validate_line_length()
+            except LineLengthExceededError as e:
+                if exit_on_warning:
+                    raise e
+                else:
+                    log_error.log(
+                        msg=f"LINE LENGTH ERROR | {e} \n {traceback.format_exc()}"
+                    )
 
             self.add_date_text(date_today)
             self.add_appointment_text()
@@ -650,6 +661,8 @@ class FormASigner(FormSignerBase):
             for observer in self.form_record.observers:
                 log_summary.log(msg=f"- {observer.name}")
             log_summary.log(msg="=================================")
+        except LineLengthExceededError as e:
+            log_error.log(msg=f"LINE LENGTH ERROR | {e} \n {traceback.format_exc()}")
         except TypeError as e:
             log_error.log(msg=f"OPTION ERROR | {e} \n {traceback.format_exc()}")
         except ValueError as e:
@@ -746,12 +759,15 @@ class FormBSigner(FormSignerBase):
             )
         text_writer.write_text(self.pdf_document[0])
 
-    def sign_form(self, date_today: str, output_file: str):
+    def sign_form(
+        self, date_today: str, output_file: str, exit_on_warning: bool = True
+    ):
         """
         Run this method to actually produce the Signed Form B PDF
 
         :param date_today: The date to include in the "Today's Date" Field
         :param output_file: where to save the PDF
+        :param exit_on_warning: set to True to have the program exit if it runs into a line length warning
         :return:
         """
         try:
@@ -760,6 +776,15 @@ class FormBSigner(FormSignerBase):
                 raise ValueError(
                     f"Form B Requires one observer. Got: {len(self.form_record.observers)}"
                 )
+            try:
+                self.form_record.validate_line_length()
+            except LineLengthExceededError as e:
+                if exit_on_warning:
+                    raise e
+                else:
+                    log_error.log(
+                        msg=f"LINE LENGTH ERROR | {e} \n {traceback.format_exc()}"
+                    )
 
             self.add_date_text(date_today)
             self.add_authorization_text()
@@ -784,6 +809,8 @@ class FormBSigner(FormSignerBase):
                 msg=f"Created '{self.form_locations.form_name}' PDF for '{self.form_record.observers[0].name}' at '{output_file}'"
             )
             log_summary.log(msg="=================================")
+        except LineLengthExceededError as e:
+            log_error.log(msg=f"LINE LENGTH ERROR | {e} \n {traceback.format_exc()}")
         except TypeError as e:
             log_error.log(msg=f"OPTION ERROR | {e} \n {traceback.format_exc()}")
         except ValueError as e:

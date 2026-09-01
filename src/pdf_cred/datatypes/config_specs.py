@@ -89,3 +89,47 @@ class ObserverCSVSpec(BaseModel):
                     f"ERROR: Malformed CSV Spec. Fields can be of type 'str' or 'tuple[str, str]' or 'list[str]'. Got: {key}={type(value)}"
                 )
         return values
+
+
+class FormLineLengthSpec(BaseModel):
+    """
+    FormLineLengthSpec
+    A Pydantic model for a Spec specifying the max lengths of various lines on the different forms.
+    This object is loadable from JSON from config files found in /resources/line_length_configs
+
+    This config is designed to help figure out if a given
+    FormRecord's data will actually fit on the lines
+
+    Attributes:
+        state_or_county: length of "Name of County or State"
+        political_party: length of "Political Party"
+        candidate_name: length of "Candidate"
+        county: length of "Name of County"
+        date_of_election: length of "Date of Election"
+        name_of_contest: length of "Name of Contest"
+        name_of_observer: length of "Name"
+        address_of_observer: length of "Address"
+        date_of_appointment: length of "Date(s)"
+        precinct_city: length of second line of "Precinct(s)"
+        precinct_name: length of Precinct code (1A, 2B, e.t.c.)
+
+    """
+
+    # central committee signature box
+    state_or_county: int
+    political_party: int
+
+    # single candidate signature box
+    candidate_name: int
+
+    # appointment info
+    county: int
+    date_of_election: int = Field(default=10)
+    name_of_contest: int
+
+    # observer info
+    name_of_observer: int
+    address_of_observer: int
+    date_of_appointment: int = Field(default=10)
+    precinct_city: int
+    precinct_name: int = Field(default=2)

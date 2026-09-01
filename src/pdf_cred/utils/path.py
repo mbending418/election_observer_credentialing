@@ -71,6 +71,14 @@ class _PathUtils:
         """
         return os.path.join(self.get_resources_folder(), "csv_configs", csv_config)
 
+    def get_line_length_config(self, config: str) -> str:
+        """
+        get a particular file in the "line_length_configs" directory
+        :param config: the name of the file
+        :return: the location of the file in the "line_length_configs" directory
+        """
+        return os.path.join(self.get_resources_folder(), "line_length_configs", config)
+
     def get_signature_file(self, signature_file: str) -> str:
         """
         get a particular file in the "signatures" directory
