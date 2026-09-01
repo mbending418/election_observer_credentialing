@@ -352,6 +352,14 @@ class FormSignerBase(BaseModel):
         )
 
     def validate_signer(self, exit_on_warning: bool):
+        """
+        run the methods to check this is a valid signer
+        first run ._validate_options to check if the signer is properly configured
+        then run .validate_line_length to make sure none of the fields are too big for the form
+
+        :param exit_on_warning: set to True to have the program exit if it runs into a line length warning
+        :return:
+        """
         self._validate_options(self.form_record.signature_option)
         try:
             self.form_record.validate_line_length()
@@ -364,6 +372,15 @@ class FormSignerBase(BaseModel):
                 )
 
     def add_common_fields(self, date_today: str):
+        """
+        add the fields that are common to all forms
+        specially the fields
+            Today's Date
+            The Signature Block
+
+        :param date_today: today's date
+        :return:
+        """
         self.add_date_text(date_today)
 
         # add signature field
