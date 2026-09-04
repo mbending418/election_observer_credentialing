@@ -34,20 +34,20 @@ precinct_record3 = ObserverPrecinctRecord(city="Cleveland", precincts=["3D"])
 
 observer = ObserverRecord(
     name="John Smith",
-    address="1234 Road Drive CityPlace, OH 43210",
+    address=("1234 Road Drive", "CityPlace, OH 43210"),
     precinct_records=[precinct_record],
 )
 
 observer2 = ObserverRecord(
     name="Jane Smith",
-    address="1234 Road Drive CityPlace, OH 43210",
+    address=("1234 Road Drive", "CityPlace, OH 43210"),
     precinct_records=[precinct_record2, precinct_record3],
     amended=True,
 )
 
 observer3 = ObserverRecord(
     name="Max Maximum",
-    address="4321 Drive Road PlaceCity , OH 44118",
+    address=("4321 Drive Road", "PlaceCity, OH 44118"),
     date_observation=("10/28/2026", "11/01/2026"),
     amended=True,
 )

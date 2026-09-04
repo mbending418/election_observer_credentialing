@@ -536,11 +536,27 @@ class FormASigner(FormSignerBase):
             raise ValueError(
                 f"Form {self.form_locations.form_name} requires 'address' but isn't present for observer record for {self.form_record.observers[0].name}"
             )
-        text_writer.append(
-            pos=self.form_locations.observer_appointees[0].address_line,
-            text=self.form_record.observers[0].address,
-            font=self.font,
-        )
+        elif isinstance(self.form_record.observers[0].address, str):
+            text_writer.append(
+                pos=self.form_locations.observer_appointees[0].address_line_2,
+                text=self.form_record.observers[0].address,
+                font=self.font,
+            )
+        elif isinstance(self.form_record.observers[0].address, tuple):
+            text_writer.append(
+                pos=self.form_locations.observer_appointees[0].address_line_1,
+                text=self.form_record.observers[0].address[0],
+                font=self.font,
+            )
+            text_writer.append(
+                pos=self.form_locations.observer_appointees[0].address_line_2,
+                text=self.form_record.observers[0].address[1],
+                font=self.font,
+            )
+        else:
+            raise Exception(
+                f"Unexpected datatype for 'address' for '{self.form_record.observers[0].name}'. Expected 'str' or 'tuple[str,str]'. Got: {type(self.form_record.observers[0].address)}"
+            )
         # Add X for "Substitution/Amended Checkbox" if required
         if (
             self.form_locations.observer_appointees[0].amendment_check_box is not None
@@ -585,11 +601,27 @@ class FormASigner(FormSignerBase):
                 raise ValueError(
                     f"Form {self.form_locations.form_name} requires 'address' but isn't present for observer record for '{observer.name}'"
                 )
-            text_writer.append(
-                pos=observer_appointee_field.address_line,
-                text=observer.address,
-                font=self.font,
-            )
+            elif isinstance(observer.address, str):
+                text_writer.append(
+                    pos=observer_appointee_field.address_line_2,
+                    text=observer.address,
+                    font=self.font,
+                )
+            elif isinstance(observer.address, tuple):
+                text_writer.append(
+                    pos=observer_appointee_field.address_line_1,
+                    text=observer.address[0],
+                    font=self.font,
+                )
+                text_writer.append(
+                    pos=observer_appointee_field.address_line_2,
+                    text=observer.address[1],
+                    font=self.font,
+                )
+            else:
+                raise Exception(
+                    f"Unexpected datatype for 'address' for '{observer.name}'. Expected 'str' or 'tuple[str,str]'. Got: {type(observer.address)}"
+                )
             if self.form_locations.form_name == "215-a":
                 # Add text for "Precinct(s)"
                 if (

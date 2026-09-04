@@ -140,15 +140,16 @@ class ObserverAppointeeField(BaseModel):
 
     Attributes:
         name: (tuple[int, int]) Location of the blank "Name" (of observer)
-        address_line: (tuple[int, int]) Location of the blank "Address" (of observer)
+        address_line_1: (tuple[int, int]) Location of the first blank "Address" (of observer)
+        address_line_2: (tuple[int, int]) Location of the second blank "Address" (of observer)
         precinct_or_date_line_1: (None | tuple[int, int]) Location of the first blank for "Precinct(s)" or "Date(s)"
         precinct_or_date_line_2: (None | tuple[int, int]) Location of the second blank for "Precinct(s)" or "Date(s)"
         amendment_check_box: (None | tuple[int, int]) Location of the checkbox indicating "Substitution/Amendment"
     """
 
     name: tuple[int, int]
-    address_line: tuple[int, int]
-    # address_line_2: None | tuple[int, int] = Field(default=None) # TODO: validate we don't need a second address line
+    address_line_1: tuple[int, int]
+    address_line_2: tuple[int, int]
     precinct_or_date_line_1: None | tuple[int, int] = Field(default=None)
     precinct_or_date_line_2: None | tuple[int, int] = Field(default=None)
     amendment_check_box: None | tuple[int, int] = Field(default=None)

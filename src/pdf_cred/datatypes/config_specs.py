@@ -27,7 +27,7 @@ class ObserverCSVSpec(BaseModel):
         date_of_election: the date of the election (default: 11/03/2026)
         signature_option_key: the column name signifying which signature block to use
         observer_name_key: the column name for the name of the observer
-        observer_address_key: the column name for the address of the observer
+        observer_address_key: the column name(s) for the address of the observer
         county_name_key: the column name for the county the observer will be appointed to
         precinct_city_key: (optional) the column name for the city the precinct is in
         precinct_name_key: (optional) the column name for the name of the precinct
@@ -49,7 +49,7 @@ class ObserverCSVSpec(BaseModel):
 
     signature_option_key: str
     observer_name_key: str
-    observer_address_key: str
+    observer_address_key: str | tuple[str, str]
     county_name_key: str
     precinct_city_key: None | str = Field(default=None)
     precinct_name_key: None | str = Field(default=None)
@@ -108,7 +108,8 @@ class FormLineLengthSpec(BaseModel):
         date_of_election: length of "Date of Election"
         name_of_contest: length of "Name of Contest"
         name_of_observer: length of "Name"
-        address_of_observer: length of "Address"
+        address_of_observer_line_1: length of "Address" line 1
+        address_of_observer_line_2: length of "Address" line 2 (if present)
         date_of_appointment: length of "Date(s)"
         precinct_city: length of second line of "Precinct(s)"
         precinct_name: length of Precinct code (1A, 2B, e.t.c.)
@@ -129,7 +130,8 @@ class FormLineLengthSpec(BaseModel):
 
     # observer info
     name_of_observer: int
-    address_of_observer: int
+    address_of_observer_line_1: int
+    address_of_observer_line_2: int
     date_of_appointment: int = Field(default=10)
     precinct_city: int
     precinct_name: int = Field(default=2)

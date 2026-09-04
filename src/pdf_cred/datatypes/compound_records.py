@@ -109,12 +109,22 @@ class FormRecord(BaseModel):
                 raise LineLengthExceededError(
                     f"observer name is too long: actual='{observer.name}', expected len<={spec.name_of_observer}"
                 )
-            if (
-                0 if observer.address is None else len(observer.address)
-            ) > spec.address_of_observer:
-                raise LineLengthExceededError(
-                    f"observer address for '{observer.name}' is too long: actual='{observer.address}', expected len<={spec.address_of_observer}"
-                )
+            if observer.address is None:
+                pass
+            elif isinstance(observer.address, str):
+                if len(observer.address) > spec.address_of_observer_line_2:
+                    raise LineLengthExceededError(
+                        f"observer address for '{observer.name}' is too long: actual='{observer.address}', expected len<={spec.address_of_observer_line_2}"
+                    )
+            elif isinstance(observer.address, tuple):
+                if len(observer.address[0]) > spec.address_of_observer_line_1:
+                    raise LineLengthExceededError(
+                        f"observer address line 1 for '{observer.name}' is too long: actual='{observer.address[0]}', expected len<={spec.address_of_observer_line_1}"
+                    )
+                if len(observer.address[1]) > spec.address_of_observer_line_2:
+                    raise LineLengthExceededError(
+                        f"observer address line 2 for '{observer.name}' is too long: actual='{observer.address[1]}', expected len<={spec.address_of_observer_line_2}"
+                    )
             for precinct_record in (
                 [] if observer.precinct_records is None else observer.precinct_records
             ):

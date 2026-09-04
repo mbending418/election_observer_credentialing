@@ -90,10 +90,14 @@
                 200,
                 60
             ],
-            "address_line": [
+            "address_line_1": [
+                200,
+                79
+            ],
+	    "address_line_2": [
                 155,
                 100
-            ],
+	    ],
             "precinct_or_date_line_1": [
                 517,
                 58
@@ -112,7 +116,11 @@
                 200,
                 132
             ],
-            "address_line": [
+	    "address_line_1": [
+                200,
+                151
+	    ],
+            "address_line_2": [
                 155,
                 172
             ],
@@ -134,7 +142,11 @@
                 200,
                 204
             ],
-            "address_line": [
+            "address_line_1": [
+                200,
+                223
+            ],
+            "address_line_2": [
                 155,
                 244
             ],
@@ -156,7 +168,11 @@
                 200,
                 276
             ],
-            "address_line": [
+            "address_line_1": [
+                200,
+                295
+            ],
+            "address_line_2": [
                 155,
                 316
             ],
@@ -178,7 +194,11 @@
                 200,
                 348
             ],
-            "address_line": [
+            "address_line_1": [
+                200,
+                367
+            ],
+            "address_line_2": [
                 155,
                 388
             ],
@@ -200,7 +220,11 @@
                 200,
                 420
             ],
-            "address_line": [
+            "address_line_1": [
+                200,
+                439
+            ],
+            "address_line_2": [
                 155,
                 460
             ],
@@ -222,7 +246,11 @@
                 200,
                 492
             ],
-            "address_line": [
+            "address_line_1": [
+                200,
+                511
+            ],
+            "address_line_2": [
                 155,
                 532
             ],
@@ -244,7 +272,11 @@
                 200,
                 564
             ],
-            "address_line": [
+            "address_line_1": [
+                200,
+                583
+            ],
+            "address_line_2": [
                 155,
                 604
             ],
@@ -266,7 +298,11 @@
                 200,
                 636
             ],
-            "address_line": [
+            "address_line_1": [
+                200,
+                655
+            ],
+            "address_line_2": [
                 155,
                 676
             ],
@@ -288,7 +324,11 @@
                 200,
                 708
             ],
-            "address_line": [
+            "address_line_1": [
+                200,
+                727
+            ],
+            "address_line_2": [
                 155,
                 748
             ],

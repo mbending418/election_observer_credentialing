@@ -81,15 +81,45 @@ def observer_form_record_generator(
                 date_observation = None
 
             # Create the Record for the Observer
-            observer = ObserverRecord(
-                name=row[csv_spec.observer_name_key],
-                address=row[csv_spec.observer_address_key],
-                precinct_records=None if precinct_record is None else [precinct_record],
-                date_observation=date_observation,
-                amended=(
-                    None if csv_spec.amended_key is None else row[csv_spec.amended_key]
-                ),
-            )
+            if isinstance(csv_spec.observer_address_key, str):
+                observer = ObserverRecord(
+                    name=row[csv_spec.observer_name_key],
+                    address=row[csv_spec.observer_address_key],
+                    precinct_records=(
+                        None if precinct_record is None else [precinct_record]
+                    ),
+                    date_observation=date_observation,
+                    amended=(
+                        None
+                        if csv_spec.amended_key is None
+                        else row[csv_spec.amended_key]
+                    ),
+                )
+            elif isinstance(csv_spec.observer_address_key, tuple):
+                if csv_spec.observer_address_key[1] is None:
+                    address = row[csv_spec.observer_address_key[0]]
+                else:
+                    address = (
+                        row[csv_spec.observer_address_key[0]],
+                        row[csv_spec.observer_address_key[1]],
+                    )
+                observer = ObserverRecord(
+                    name=row[csv_spec.observer_name_key],
+                    address=address,
+                    precinct_records=(
+                        None if precinct_record is None else [precinct_record]
+                    ),
+                    date_observation=date_observation,
+                    amended=(
+                        None
+                        if csv_spec.amended_key is None
+                        else row[csv_spec.amended_key]
+                    ),
+                )
+            else:
+                raise ValueError(
+                    f"Unexpected type for ObserverCSVSpec.observer_address_key: {type(csv_spec.observer_address_key)}"
+                )
 
             # Create the Record for the Appointment
             appointment = AppointmentRecord(

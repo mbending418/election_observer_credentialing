@@ -40,7 +40,11 @@
                 200,
                 680
             ],
-            "address_line": [
+            "address_line_1": [
+                200,
+                704
+            ],
+            "address_line_2": [
                 155,
                 725
             ],

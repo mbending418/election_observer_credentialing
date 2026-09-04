@@ -26,14 +26,14 @@ class ObserverRecord(BaseModel):
     ObserverRecord
     Attributes:
         name: (str) name of observer
-        address: (None | str) optional address of observer
+        address: (None | str | tuple[str, str]) optional address of observer
         precinct records: (None | list[ObserverPrecinctRecord]) optional precinct records detailing which cities/precincts the observer will be observing at
         date_observation: (None | str | tuple[str, str]) optionally which day/days the observer will be observing on just a string indicates one day a tuple of strings indicates start and stop dates
         amended: (None | bool) optionally whether to check the Substitution/Amendment checkbox
     """
 
     name: str
-    address: None | str = Field(default=None)
+    address: None | str | tuple[str, str] = Field(default=None)
     precinct_records: None | list[ObserverPrecinctRecord] = Field(default=None)
     date_observation: None | str | tuple[str, str] = Field(default=None)
     amended: None | bool = Field(default=None)
