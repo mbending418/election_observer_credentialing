@@ -246,6 +246,8 @@ def notice_record_generator(
         try:
             # look to see if there's another notice record that matches
             # the appointment and signatures field for the current form_record
+            # if found, then add this observer's info to the old notice_record
+            # otherwise make a new notice record
             found_notice_record: None | FormRecord = None
             for notice_record in notice_records:
                 if (
@@ -253,7 +255,7 @@ def notice_record_generator(
                     and notice_record.signatures == form_record.signatures
                 ):
                     found_notice_record = notice_record
-                    break
+                    break # break when the notice record is found
             if found_notice_record is None:
                 # if no other notice records match the info for this observer
                 # make a new notice record
@@ -266,8 +268,9 @@ def notice_record_generator(
                     )
                 )
             else:
-                # if this observer's record matches the info for a previous notice record
-                # add this observers information to that notice record
+                # look to see if the current observer is on the current notice record
+                # if found, add his info to that observer information
+                # otherwise add a new observer to this notice_record
                 found_observer_record: None | ObserverRecord = None
                 for observer_record in found_notice_record.observers:
                     if (
@@ -275,7 +278,7 @@ def notice_record_generator(
                         and observer_record.amended == form_record.observers[0].amended
                     ):
                         found_observer_record = observer_record
-                        break
+                        break # break when the observer is found
                 if (
                     found_observer_record is None
                     or found_observer_record.precinct_records is None
@@ -286,8 +289,10 @@ def notice_record_generator(
                     # just add them since only precincts can be combined
                     found_notice_record.observers.append(form_record.observers[0])
                 else:
-                    # if we already have this observer on this notice
-                    # add their cities/precincts to the precinct_record
+                    # for each precinct_record, see if the city matches any
+                    # of the precinct_records of the current observer
+                    # if so, add their cities/precincts to the current_observer precinct_record
+                    # otherwise add the precinct_record wholesale
                     found_precinct_record: None | ObserverPrecinctRecord = None
                     if found_observer_record.precinct_records is not None:
                         for precinct_record in found_observer_record.precinct_records:
@@ -296,7 +301,7 @@ def notice_record_generator(
                                 == form_record.observers[0].precinct_records[0].city
                             ):
                                 found_precinct_record = precinct_record
-                                break
+                                break # break when the precinct_record is found
                     if found_precinct_record is None:
                         found_observer_record.precinct_records += form_record.observers[
                             0
