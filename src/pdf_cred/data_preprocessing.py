@@ -244,6 +244,8 @@ def notice_record_generator(
             )
             continue
         try:
+            # look to see if there's another notice record that matches
+            # the appointment and signatures field for the current form_record
             found_notice_record: None | FormRecord = None
             for notice_record in notice_records:
                 if (
