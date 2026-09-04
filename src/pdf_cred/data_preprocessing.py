@@ -275,6 +275,7 @@ def notice_record_generator(
                 for observer_record in found_notice_record.observers:
                     if (
                         observer_record.name == form_record.observers[0].name
+                        and observer_record.address == form_record.observers[0].address
                         and observer_record.amended == form_record.observers[0].amended
                     ):
                         found_observer_record = observer_record
