@@ -94,6 +94,11 @@ def observer_form_record_generator(
                         if csv_spec.amended_key is None
                         else row[csv_spec.amended_key]
                     ),
+                    email=(
+                        None
+                        if csv_spec.email_key is None
+                        else row[csv_spec.email_key]
+                    ),
                 )
             elif isinstance(csv_spec.observer_address_key, tuple):
                 if csv_spec.observer_address_key[1] is None:
@@ -114,6 +119,11 @@ def observer_form_record_generator(
                         None
                         if csv_spec.amended_key is None
                         else row[csv_spec.amended_key]
+                    ),
+                    email=(
+                        None
+                        if csv_spec.email_key is None
+                        else row[csv_spec.email_key]
                     ),
                 )
             else:

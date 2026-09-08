@@ -65,6 +65,7 @@ class ObserverCSVSpec(BaseModel):
     stance_key: None | str = Field(default=None)
     issue_key: None | str = Field(default=None)
     committee_key: None | str = Field(default=None)
+    email_key: None | str = Field(default=None)
 
     def get_used_keys(self) -> list[str]:
         """

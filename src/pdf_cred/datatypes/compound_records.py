@@ -10,7 +10,7 @@ These are essentially just a collection of records
 
 import os
 import json
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from pdf_cred.datatypes.typing import SIGN_OPTIONS
 from pdf_cred.datatypes.record_definitions import (
@@ -151,3 +151,18 @@ class FormRecord(BaseModel):
                     raise LineLengthExceededError(
                         f"end date observation for '{observer.name}' is too long: actual='{observer.date_observation[1]}', expected len<={spec.date_of_appointment}"
                     )
+
+class FormManifest(BaseModel):
+    """
+    FormManifest
+    manifest of the generated PDF Form
+
+    Attributes:
+        pdf_location: (str) location of the pdf_file
+        form_name: (str) name of the form (e.g. "214-a")
+        email: (str) optionally, the email address to email the form to            form_record: (FormRecord) the FormRecord used to generate this form
+    """
+    pdf_location: str
+    form_name: str
+    email: None | str = Field(default=None)
+    form_record: FormRecord

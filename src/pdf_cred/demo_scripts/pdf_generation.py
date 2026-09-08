@@ -24,6 +24,7 @@ from pdf_cred.datatypes.field_locations import (
 )
 from pdf_cred.datatypes.compound_records import FormRecord
 from pdf_cred.form_signers import FormBSigner, FormASigner
+from pdf_cred.utils.logging import log_summary
 from pdf_cred.utils.path import path_utils
 
 precinct_record = ObserverPrecinctRecord(city="CH", precincts=["3D"])
@@ -130,6 +131,7 @@ with open(path_utils.get_form_config("219-b.json"), "r") as json_file:
     form219B_dict = json.load(json_file)
 form219B: ObserverFormBLocations = ObserverFormBLocations(**form219B_dict)
 
+log_summary.set_log(None)
 
 def sign_form_runner():
     """

@@ -36,6 +36,7 @@ from pdf_cred.data_preprocessing import (
     observer_form_record_generator,
     notice_record_generator,
 )
+from pdf_cred.utils.logging import log_summary
 from pdf_cred.utils.path import path_utils
 
 with open(path_utils.get_form_config("215-b.json"), "r") as json_file:
@@ -46,6 +47,7 @@ with open(path_utils.get_form_config("215-a.json"), "r") as json_file:
     form215A_dict = json.load(json_file)
 form215A: ObserverFormALocations = ObserverFormALocations(**form215A_dict)
 
+log_summary.set_log(None)
 
 def csv_form_runner_form_a():
     """

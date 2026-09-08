@@ -36,7 +36,7 @@ from pdf_cred.datatypes.record_definitions import (
     ObserverPrecinctRecord,
     SingleCandidateSignatureRecord,
 )
-from pdf_cred.datatypes.compound_records import FormRecord, LineLengthExceededError
+from pdf_cred.datatypes.compound_records import FormRecord, LineLengthExceededError, FormManifest
 from pdf_cred.utils.path import path_utils
 from pdf_cred.datatypes.typing import SIGN_OPTIONS
 from pdf_cred.utils.logging import log_summary, log_error
@@ -707,6 +707,18 @@ class FormASigner(FormSignerBase):
                     f"Form name not recognized: {self.form_locations.form_name}"
                 )
 
+            manifest = FormManifest(
+                pdf_location = output_file,
+                form_name = self.form_locations.form_name,
+                form_record = self.form_record
+            )
+            manifest_location = output_file.replace(".pdf", ".json")
+            with open(manifest_location, "w") as jf:
+                jf.write(manifest.model_dump_json(indent=4))
+            log_summary.log(
+                msg=f"Created '{self.form_locations.form_name}' Manifest at '{manifest_location}'"
+            )
+
             self.pdf_document.save(output_file)
             log_summary.log(msg="=================================")
             log_summary.log(
@@ -837,6 +849,19 @@ class FormBSigner(FormSignerBase):
             self.add_common_fields(date_today=date_today)
 
             self.add_authorization_text()
+
+            manifest = FormManifest(
+                pdf_location = output_file,
+                form_name = self.form_locations.form_name,
+                email = self.form_record.observers[0].email,
+                form_record = self.form_record
+            )
+            manifest_location = output_file.replace(".pdf", ".json")
+            with open(manifest_location, "w") as jf:
+                jf.write(manifest.model_dump_json(indent=4))
+            log_summary.log(
+                msg=f"Created '{self.form_locations.form_name}' Manifest at '{manifest_location}'"
+            )
 
             self.pdf_document.save(output_file)
             log_summary.log(msg="=================================")

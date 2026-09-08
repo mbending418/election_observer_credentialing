@@ -30,6 +30,7 @@ class ObserverRecord(BaseModel):
         precinct records: (None | list[ObserverPrecinctRecord]) optional precinct records detailing which cities/precincts the observer will be observing at
         date_observation: (None | str | tuple[str, str]) optionally which day/days the observer will be observing on just a string indicates one day a tuple of strings indicates start and stop dates
         amended: (None | bool) optionally whether to check the Substitution/Amendment checkbox
+        email: (None | str) optionally the email address of the observer
     """
 
     name: str
@@ -37,6 +38,7 @@ class ObserverRecord(BaseModel):
     precinct_records: None | list[ObserverPrecinctRecord] = Field(default=None)
     date_observation: None | str | tuple[str, str] = Field(default=None)
     amended: None | bool = Field(default=None)
+    email: None | str = Field(default=None)
 
 
 class AppointmentRecord(BaseModel):
