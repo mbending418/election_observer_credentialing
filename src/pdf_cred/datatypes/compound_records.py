@@ -152,6 +152,7 @@ class FormRecord(BaseModel):
                         f"end date observation for '{observer.name}' is too long: actual='{observer.date_observation[1]}', expected len<={spec.date_of_appointment}"
                     )
 
+
 class FormManifest(BaseModel):
     """
     FormManifest
@@ -162,6 +163,7 @@ class FormManifest(BaseModel):
         form_name: (str) name of the form (e.g. "214-a")
         email: (str) optionally, the email address to email the form to            form_record: (FormRecord) the FormRecord used to generate this form
     """
+
     pdf_location: str
     form_name: str
     email: None | str = Field(default=None)

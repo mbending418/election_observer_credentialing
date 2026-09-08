@@ -36,7 +36,11 @@ from pdf_cred.datatypes.record_definitions import (
     ObserverPrecinctRecord,
     SingleCandidateSignatureRecord,
 )
-from pdf_cred.datatypes.compound_records import FormRecord, LineLengthExceededError, FormManifest
+from pdf_cred.datatypes.compound_records import (
+    FormRecord,
+    LineLengthExceededError,
+    FormManifest,
+)
 from pdf_cred.utils.path import path_utils
 from pdf_cred.datatypes.typing import SIGN_OPTIONS
 from pdf_cred.utils.logging import log_summary, log_error
@@ -708,9 +712,9 @@ class FormASigner(FormSignerBase):
                 )
 
             manifest = FormManifest(
-                pdf_location = output_file,
-                form_name = self.form_locations.form_name,
-                form_record = self.form_record
+                pdf_location=output_file,
+                form_name=self.form_locations.form_name,
+                form_record=self.form_record,
             )
             manifest_location = output_file.replace(".pdf", ".json")
             with open(manifest_location, "w") as jf:
@@ -851,10 +855,10 @@ class FormBSigner(FormSignerBase):
             self.add_authorization_text()
 
             manifest = FormManifest(
-                pdf_location = output_file,
-                form_name = self.form_locations.form_name,
-                email = self.form_record.observers[0].email,
-                form_record = self.form_record
+                pdf_location=output_file,
+                form_name=self.form_locations.form_name,
+                email=self.form_record.observers[0].email,
+                form_record=self.form_record,
             )
             manifest_location = output_file.replace(".pdf", ".json")
             with open(manifest_location, "w") as jf:

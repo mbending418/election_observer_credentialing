@@ -49,6 +49,7 @@ form215A: ObserverFormALocations = ObserverFormALocations(**form215A_dict)
 
 log_summary.set_log(None)
 
+
 def csv_form_runner_form_a():
     """
     Load a CSV and then use the notice_form_record_generator data generator

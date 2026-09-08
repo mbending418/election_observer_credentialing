@@ -133,6 +133,7 @@ form219B: ObserverFormBLocations = ObserverFormBLocations(**form219B_dict)
 
 log_summary.set_log(None)
 
+
 def sign_form_runner():
     """
     Use dummy data to generate:

@@ -95,9 +95,7 @@ def observer_form_record_generator(
                         else row[csv_spec.amended_key]
                     ),
                     email=(
-                        None
-                        if csv_spec.email_key is None
-                        else row[csv_spec.email_key]
+                        None if csv_spec.email_key is None else row[csv_spec.email_key]
                     ),
                 )
             elif isinstance(csv_spec.observer_address_key, tuple):
@@ -121,9 +119,7 @@ def observer_form_record_generator(
                         else row[csv_spec.amended_key]
                     ),
                     email=(
-                        None
-                        if csv_spec.email_key is None
-                        else row[csv_spec.email_key]
+                        None if csv_spec.email_key is None else row[csv_spec.email_key]
                     ),
                 )
             else:
@@ -265,7 +261,7 @@ def notice_record_generator(
                     and notice_record.signatures == form_record.signatures
                 ):
                     found_notice_record = notice_record
-                    break # break when the notice record is found
+                    break  # break when the notice record is found
             if found_notice_record is None:
                 # if no other notice records match the info for this observer
                 # make a new notice record
@@ -289,7 +285,7 @@ def notice_record_generator(
                         and observer_record.amended == form_record.observers[0].amended
                     ):
                         found_observer_record = observer_record
-                        break # break when the observer is found
+                        break  # break when the observer is found
                 if (
                     found_observer_record is None
                     or found_observer_record.precinct_records is None
@@ -312,7 +308,7 @@ def notice_record_generator(
                                 == form_record.observers[0].precinct_records[0].city
                             ):
                                 found_precinct_record = precinct_record
-                                break # break when the precinct_record is found
+                                break  # break when the precinct_record is found
                     if found_precinct_record is None:
                         found_observer_record.precinct_records += form_record.observers[
                             0
