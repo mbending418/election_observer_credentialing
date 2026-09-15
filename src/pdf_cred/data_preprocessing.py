@@ -12,6 +12,7 @@ import traceback
 import pandas as pd
 from typing import Generator, IO
 from pydantic import ValidationError
+from pdf_cred.utils.logging import log_error, log_summary
 from pdf_cred.datatypes.compound_records import FormRecord
 from pdf_cred.datatypes.config_specs import ObserverCSVSpec
 from pdf_cred.datatypes.record_definitions import (
@@ -30,8 +31,6 @@ DATE_OF_ELECTION_DEFAULT = "11/03/2026"
 def observer_form_record_generator(
     df: pd.DataFrame,
     csv_spec: ObserverCSVSpec,
-    log_error: None | IO = sys.stdout,
-    log_summary: None | IO = open(os.devnull, "w"),
 ) -> Generator[FormRecord, None, None]:
     """
     Parses a DataFrame representing observer data (usually loaded from CSV) and
@@ -41,8 +40,6 @@ def observer_form_record_generator(
 
     :param df: the DataFrame representing the observer data
     :param csv_spec: the specification for how to parse the Observer CSV
-    :param log_error: A FileLike Object for logging error messages
-    :param log_summary:  A FileLike Object for logging a summary of this function
     :return: FormRecord representing the Form information for One Observer
              (A Form of input to notice_record_generator())
     """
@@ -208,28 +205,23 @@ def observer_form_record_generator(
                 signatures=signatures,
                 observers=[observer],
             )
-            print(f"Record Added to FormRecord: {record}", file=log_summary)
             yield record
         except ValidationError as e:
-            print(
+            log_error.log(
                 f"PYDANTIC VALIDATION ERROR at row '{index} | {e} \n {traceback.format_exc()}"
             )
         except TypeError as e:
-            print(
+            log_error.log(
                 f"OPTION ERROR at row '{index}' | {e} \n {traceback.format_exc()}",
-                file=log_error,
             )
         except ValueError as e:
-            print(
+            log_error.log(
                 f"SPEC ERROR at row '{index}' | 'csv_spec' missing required columns | {e} \n {traceback.format_exc()}",
-                file=log_error,
             )
 
 
 def notice_record_generator(
     individual_observer_data: Generator[FormRecord, None, None],
-    log_error: None | IO = sys.stdout,
-    log_summary: None | IO = open(os.devnull, "w"),
 ) -> Generator[FormRecord, None, None]:
     """
     takes in some generator of form data for individual observers
@@ -237,16 +229,13 @@ def notice_record_generator(
     Used to Generate Form B Series of Forms where you have multiple observers per form
 
     :param individual_observer_data: a generator which yields the individual form record for each observer
-    :param log_error: A FileLike Object for logging error messages
-    :param log_summary:  A FileLike Object for logging a summary of this function
     :return: FormRecord representing the Form information for One Form (B Form)
     """
     notice_records: list[FormRecord] = []
     for index, form_record in enumerate(individual_observer_data):
         if form_record.observers is None or len(form_record.observers) != 1:
-            print(
+            log_error.log(
                 f"RECORD ERROR at row '{index}' | Required to have exactly one observer per FormRecord: {form_record}",
-                file=log_error,
             )
             continue
         try:
@@ -318,11 +307,9 @@ def notice_record_generator(
                             form_record.observers[0].precinct_records[0].precincts[0]
                         )
         except ValidationError as e:
-            print(
+            log_error.log(
                 f"PYDANTIC VALIDATION ERROR at row '{index} | {e} \n {traceback.format_exc()}",
-                file=log_error,
             )
 
     for notice_record in notice_records:
-        print(f"Notice Record Collected: {notice_record}", file=log_summary)
         yield notice_record
