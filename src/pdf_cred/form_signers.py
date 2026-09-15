@@ -649,7 +649,7 @@ class FormASigner(FormSignerBase):
                 # Add text for "Date(s)"
                 if observer.date_observation is None:
                     raise ValueError(
-                        f"Form {self.form_locations.form_name} requires 'date of election' but isn't present for observer record for '{observer.name}'"
+                        f"Form {self.form_locations.form_name} requires 'date of observation' but isn't present for observer record for '{observer.name}'"
                     )
                 elif isinstance(observer.date_observation, str):
                     text_writer.append(
