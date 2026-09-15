@@ -161,7 +161,8 @@ class FormManifest(BaseModel):
     Attributes:
         pdf_location: (str) location of the pdf_file
         form_name: (str) name of the form (e.g. "214-a")
-        email: (str) optionally, the email address to email the form to            form_record: (FormRecord) the FormRecord used to generate this form
+        email: (str) optionally, the email address to email the form to
+        form_record: (FormRecord) the FormRecord used to generate this form
     """
 
     pdf_location: str
