@@ -26,9 +26,6 @@ with open(path_utils.get_form_config("214-a.json"), "r") as json_file:
     form214A_dict = json.load(json_file)
 form214A: ObserverFormALocations = ObserverFormALocations(**form214A_dict)
 
-log_summary.set_log("test_log.txt")
-
-
 def sign_forms(data: str, config: str, output_folder: str):
     """
     Load a CSV and then use the notice_form_record_generator data generator
