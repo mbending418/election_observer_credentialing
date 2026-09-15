@@ -2,6 +2,7 @@
 record_definitions.py
 
 This file contains Pydantic Data Models Representing the Data that should be put into Forms
+or the manifest logs
 """
 
 from typing import Literal
@@ -113,3 +114,35 @@ class SingleCandidateSignatureRecord(SignatureRecord):
     """
 
     candidate_name: str
+
+class CountyEmailRecord(BaseModel):
+    """
+    CountyEmailRecord
+    Attributes:
+        county: (str) name of county
+        email: (str) email address of the county
+    """
+
+    county: str
+    email: str
+
+class CountyEmailRecordCollection(BaseModel):
+    """
+    CountyEmailRecordCollection
+    Attributes:
+        email_records: (List[CountyEmailRecord]) the email records for the counties in the state
+    """
+    email_records: list[CountyEmailRecord]
+
+    def get_county_email(self, county: str) -> None | str:
+        """
+        Look in the Collection and find the email associated with the input county
+
+        :param county: name of county
+        :return: that county's email address. Returns None if no county is found
+        """
+        for email_record in self.email_records:
+            if email_record.county == county:
+                return email_record.email
+
+        return None
