@@ -432,9 +432,11 @@ class FormASigner(FormSignerBase):
     Attributes:
         form_locations: (ObserverFormALocations) data model storing locations of different form locations
         form_record: (FormRecord) data model storing the information to include on the form
+        email: (None | str) the optional email address to indicate where this should be emailed to
     """
 
     form_locations: ObserverFormALocations
+    email: None | str = Field(default=None)
 
     def form_slot_generator(
         self,
@@ -730,6 +732,7 @@ class FormASigner(FormSignerBase):
             manifest = FormManifest(
                 pdf_location=output_file,
                 form_name=self.form_locations.form_name,
+                email=self.email,
                 form_record=self.form_record,
             )
             manifest_location = output_file.replace(".pdf", ".json")
