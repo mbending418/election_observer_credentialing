@@ -13,9 +13,12 @@ import pandas as pd
 from pdf_cred.datatypes.config_specs import ObserverCSVSpec
 from pdf_cred.datatypes.field_locations import (
     ObserverFormALocations,
-    ObserverFormBLocations
+    ObserverFormBLocations,
 )
-from pdf_cred.datatypes.record_definitions import CentralCommitteeSignaturesRecord, CountyEmailRecordCollection
+from pdf_cred.datatypes.record_definitions import (
+    CentralCommitteeSignaturesRecord,
+    CountyEmailRecordCollection,
+)
 from pdf_cred.datatypes.typing import FORM_OPTIONS
 from pdf_cred.form_signers import FormASigner, FormBSigner
 from pdf_cred.data_preprocessing import (
@@ -28,7 +31,12 @@ from pdf_cred.utils.form_configs import get_form_config
 
 
 def sign_forms(
-    data: str, config: str, form: FORM_OPTIONS, output_folder: str = ".", signature_folder: str = ".", email_record: None | str = None
+    data: str,
+    config: str,
+    form: FORM_OPTIONS,
+    output_folder: str = ".",
+    signature_folder: str = ".",
+    email_record: None | str = None,
 ):
     """
     Load a CSV and then use the notice_form_record_generator data generator
@@ -62,7 +70,9 @@ def sign_forms(
 
     if isinstance(form_locations, ObserverFormALocations):
         for notice_record in notice_record_generator(observer_form_generator):
-            if not isinstance(notice_record.signatures, CentralCommitteeSignaturesRecord):
+            if not isinstance(
+                notice_record.signatures, CentralCommitteeSignaturesRecord
+            ):
                 raise TypeError(
                     f"ERROR: 'CentralCommitteeSignatureRecord' is required not '{type(notice_record.signatures)}'"
                 )
@@ -75,12 +85,16 @@ def sign_forms(
                 form_locations=form_locations,
                 form_record=notice_record,
                 signature_folder=signature_folder,
-                email=county_emails.get_county_email(county=notice_record.appointment.county),
+                email=county_emails.get_county_email(
+                    county=notice_record.appointment.county
+                ),
             )
             form_signer_a.sign_form(date_today="09/14/2026", output_file=output_file)
     elif isinstance(form_locations, ObserverFormBLocations):
         for observer_record in observer_form_generator:
-            if not isinstance(observer_record.signatures, CentralCommitteeSignaturesRecord):
+            if not isinstance(
+                observer_record.signatures, CentralCommitteeSignaturesRecord
+            ):
                 raise TypeError(
                     f"ERROR: 'CentralCommitteeSignatureRecord' is required not '{type(observer_record.signatures)}'"
                 )
@@ -108,13 +122,7 @@ def sign_forms(
     type=str,
     help="the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder",
 )
-@click.option(
-    "--form",
-    "-f",
-    "form",
-    type=str,
-    help="which FORM to use. e.g. 214-a"
-)
+@click.option("--form", "-f", "form", type=str, help="which FORM to use. e.g. 214-a")
 @click.option(
     "--output",
     "-o",
@@ -137,9 +145,16 @@ def sign_forms(
     "email_record",
     type=str,
     default=None,
-    help="the email record file in the 'email_records' directory"
+    help="the email record file in the 'email_records' directory",
 )
-def run_sign_forms(data: str, config: str, form: str, output_folder: str, signature_folder: str, email_record: None | str):
+def run_sign_forms(
+    data: str,
+    config: str,
+    form: str,
+    output_folder: str,
+    signature_folder: str,
+    email_record: None | str,
+):
     """
     click command line utility to sign the form
 
@@ -161,14 +176,14 @@ def run_sign_forms(data: str, config: str, form: str, output_folder: str, signat
         os.path.join(path_utils.get_output_folder(), output_folder), exist_ok=True
     )
     if form in typing.get_args(FORM_OPTIONS):
-        form=typing.cast(FORM_OPTIONS, form)
+        form = typing.cast(FORM_OPTIONS, form)
         sign_forms(
             data=data,
             config=config,
             form=form,
             output_folder=output_folder,
             signature_folder=signature_folder,
-            email_record=email_record
+            email_record=email_record,
         )
     else:
         raise TypeError(f"Unknown Form Type: {form}")

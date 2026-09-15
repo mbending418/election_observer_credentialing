@@ -94,6 +94,7 @@ class _PathUtils:
         :return: the location of the file in the "data" directory
         """
         return os.path.join(self.get_resources_folder(), "data", data_file)
+
     def get_email_record_file(self, record_file: str) -> str:
         """
         get a particular file in the "email_records" directory
@@ -101,5 +102,6 @@ class _PathUtils:
         :return: the location of the file in the "email_records" directory
         """
         return os.path.join(self.get_resources_folder(), "email_records", record_file)
+
 
 path_utils = _PathUtils()

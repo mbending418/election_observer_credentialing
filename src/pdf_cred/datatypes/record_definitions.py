@@ -115,6 +115,7 @@ class SingleCandidateSignatureRecord(SignatureRecord):
 
     candidate_name: str
 
+
 class CountyEmailRecord(BaseModel):
     """
     CountyEmailRecord
@@ -126,12 +127,14 @@ class CountyEmailRecord(BaseModel):
     county: str
     email: str
 
+
 class CountyEmailRecordCollection(BaseModel):
     """
     CountyEmailRecordCollection
     Attributes:
         email_records: (List[CountyEmailRecord]) the email records for the counties in the state
     """
+
     email_records: list[CountyEmailRecord]
 
     def get_county_email(self, county: str) -> None | str:
