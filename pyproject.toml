@@ -41,3 +41,4 @@ addopts = [
 [project.scripts]
 pdf_generation_demo = "pdf_cred.demo_scripts.pdf_generation:run_sign_pdf"
 pdf_from_csv_demo = "pdf_cred.demo_scripts.generate_pdf_from_csv:run_csv_sign"
+run_214A = "pdf_cred.real_scripts.generate_214A_pdfs:run_sign_forms"
