@@ -114,11 +114,9 @@ def sign_forms(
 
 
 @click.command()
-@click.option("--data",
-              "-d",
-              "data",
-              type=str,
-              help="the CSV of observers in the 'data' folder")
+@click.option(
+    "--data", "-d", "data", type=str, help="the CSV of observers in the 'data' folder"
+)
 @click.option(
     "--config",
     "-c",
