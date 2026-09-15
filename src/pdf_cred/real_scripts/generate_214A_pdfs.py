@@ -26,7 +26,10 @@ with open(path_utils.get_form_config("214-a.json"), "r") as json_file:
     form214A_dict = json.load(json_file)
 form214A: ObserverFormALocations = ObserverFormALocations(**form214A_dict)
 
-def sign_forms(data: str, config: str, output_folder: str):
+
+def sign_forms(
+    data: str, config: str, output_folder: str = ".", signature_folder: str = "."
+):
     """
     Load a CSV and then use the notice_form_record_generator data generator
     to generate a bunch of Form 214A PDFs automatically
@@ -34,6 +37,7 @@ def sign_forms(data: str, config: str, output_folder: str):
     :param data: the CSV of observers
     :param config: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
     :param output_folder: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
+    :param signature_folder: the subfolder of "signatures" where the signatures live
     :return:
     """
     log_summary.set_log(
@@ -57,7 +61,11 @@ def sign_forms(data: str, config: str, output_folder: str):
         )
 
         # form 214A
-        form_signer = FormASigner(form_locations=form214A, form_record=notice_record)
+        form_signer = FormASigner(
+            form_locations=form214A,
+            form_record=notice_record,
+            signature_folder=signature_folder,
+        )
         form_signer.sign_form(date_today="09/14/2026", output_file=output_file)
 
 
@@ -78,15 +86,29 @@ def sign_forms(data: str, config: str, output_folder: str):
     default=".",
     help="the folder in 'output' to save the output",
 )
-def run_sign_forms(data: str, config: str, output_folder: str):
+@click.option(
+    "--signatures",
+    "-s",
+    "signature_folder",
+    type=str,
+    default=".",
+    help='the subfolder of "signatures" where the signatures live',
+)
+def run_sign_forms(data: str, config: str, output_folder: str, signature_folder: str):
     """
     click command line utility to sign the form
     :param data: the CSV of observers
     :param config: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
     :param output_folder: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
+    :param signature_folder: the subfolder of "signatures" where the signatures live
     :return:
     """
     os.makedirs(
         os.path.join(path_utils.get_output_folder(), output_folder), exist_ok=True
     )
-    sign_forms(data=data, config=config, output_folder=output_folder)
+    sign_forms(
+        data=data,
+        config=config,
+        output_folder=output_folder,
+        signature_folder=signature_folder,
+    )

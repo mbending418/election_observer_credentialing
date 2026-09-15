@@ -17,11 +17,11 @@ by loading the data from CSV then signing the PDFS
 """
 
 import traceback
-
+import os
 import pymupdf
 from typing import Generator
 from functools import cached_property
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from pdf_cred.datatypes.field_locations import (
     ObserverFormBase,
     ObserverFormALocations,
@@ -54,10 +54,12 @@ class FormSignerBase(BaseModel):
     Attributes:
         form_locations: (ObserverFormBase) data model storing locations of different form locations
         form_record: (FormRecord) data model storing the information to include on the form
+        signature_folder: (str) Optional signature folder to indicate what subfolder of "signatures" the files are in
     """
 
     form_locations: ObserverFormBase
     form_record: FormRecord
+    signature_folder: str = Field(default=".")
 
     @cached_property
     def font(self) -> pymupdf.Font:
@@ -216,12 +218,20 @@ class FormSignerBase(BaseModel):
         # add signature to "Chairperson"
         page.insert_image(
             central_committee_signature_field.chairperson_signature,
-            filename=self.form_record.signatures.signatures[0],
+            filename=path_utils.get_signature_file(
+                os.path.join(
+                    self.signature_folder, self.form_record.signatures.signatures[0]
+                )
+            ),
         )
         # add signature for "Secretary"
         page.insert_image(
             central_committee_signature_field.secretary_signature,
-            filename=self.form_record.signatures.signatures[1],
+            filename=path_utils.get_signature_file(
+                os.path.join(
+                    self.signature_folder, self.form_record.signatures.signatures[1]
+                )
+            ),
         )
 
     def add_candidate_text(self):
@@ -287,7 +297,9 @@ class FormSignerBase(BaseModel):
         ):
             page.insert_image(
                 candidate_signature_field.candidate_signatures[index],
-                filename=candidate_signature,
+                filename=path_utils.get_signature_file(
+                    os.path.join(self.signature_folder, candidate_signature)
+                ),
             )
 
     def add_single_candidate_text(self):
@@ -352,7 +364,11 @@ class FormSignerBase(BaseModel):
         # add signatures for each candidate slot
         page.insert_image(
             candidate_signature_field.candidate_signature,
-            filename=self.form_record.signatures.signatures[0],
+            filename=path_utils.get_signature_file(
+                os.path.join(
+                    self.signature_folder, self.form_record.signatures.signatures[0]
+                )
+            ),
         )
 
     def validate_signer(self, exit_on_warning: bool):

@@ -63,23 +63,23 @@ committee_signatures = CentralCommitteeSignaturesRecord(
     county_or_state_name="Cuyahoga",
     party_name="Democratic",
     signatures=[
-        path_utils.get_signature_file("TestSignature.jpg"),
-        path_utils.get_signature_file("TestSignature.jpg"),
+        "TestSignature.jpg",
+        "TestSignature.jpg",
     ],
 )
 
 candidate_signatures = CandidateSignatureRecord(
     signatures=[
-        path_utils.get_signature_file("TestSignature.jpg"),
-        path_utils.get_signature_file("TestSignature.jpg"),
-        path_utils.get_signature_file("TestSignature.jpg"),
-        path_utils.get_signature_file("TestSignature.jpg"),
-        path_utils.get_signature_file("TestSignature.jpg"),
+        "TestSignature.jpg",
+        "TestSignature.jpg",
+        "TestSignature.jpg",
+        "TestSignature.jpg",
+        "TestSignature.jpg",
     ]
 )
 
 single_candidate_signature = SingleCandidateSignatureRecord(
-    signatures=[path_utils.get_signature_file("TestSignature.jpg")],
+    signatures=["TestSignature.jpg"],
     candidate_name="Test Signature",
 )
 
