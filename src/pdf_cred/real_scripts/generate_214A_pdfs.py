@@ -89,4 +89,5 @@ def run_sign_forms(data: str, config: str, output_folder: str):
     :param output_folder: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
     :return:
     """
+    os.makedirs(os.path.join(path_utils.get_output_folder(), output_folder), exist_ok=True)
     sign_forms(data=data, config=config, output_folder=output_folder)
