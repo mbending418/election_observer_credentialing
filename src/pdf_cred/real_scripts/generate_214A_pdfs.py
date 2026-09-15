@@ -24,9 +24,10 @@ from pdf_cred.utils.path import path_utils
 
 with open(path_utils.get_form_config("214-a.json"), "r") as json_file:
     form214A_dict = json.load(json_file)
-form214A:  ObserverFormALocations = ObserverFormALocations(**form214A_dict)
+form214A: ObserverFormALocations = ObserverFormALocations(**form214A_dict)
 
 log_summary.set_log("test_log.txt")
+
 
 def sign_forms(data: str, config: str, output_folder: str):
     """
@@ -38,9 +39,9 @@ def sign_forms(data: str, config: str, output_folder: str):
     :param output_folder: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
     :return:
     """
-    log_summary.set_log(os.path.join(path_utils.get_output_folder(),
-                                   output_folder,
-                                   f"log.txt"))
+    log_summary.set_log(
+        os.path.join(path_utils.get_output_folder(), output_folder, f"log.txt")
+    )
 
     observer_df = pd.read_csv(path_utils.get_data_file(data))
     with open(path_utils.get_csv_config(config), "r") as jf:
@@ -54,33 +55,32 @@ def sign_forms(data: str, config: str, output_folder: str):
                 f"ERROR: 'CentralCommitteeSignatureRecord' is required not '{type(notice_record.signatures)}'"
             )
         name = notice_record.appointment.county
-        output_file = os.path.join(path_utils.get_output_folder(),
-                                   output_folder,
-                                   f"{name}_214A.pdf")
+        output_file = os.path.join(
+            path_utils.get_output_folder(), output_folder, f"{name}_214A.pdf"
+        )
 
         # form 214A
         form_signer = FormASigner(form_locations=form214A, form_record=notice_record)
-        form_signer.sign_form(
-            date_today="09/14/2026",
-            output_file=output_file)
+        form_signer.sign_form(date_today="09/14/2026", output_file=output_file)
+
 
 @click.command()
-@click.option("--data",
-               "-d",
-               "data",
-               type=str,
-               help="the CSV of observers")
-@click.option("--config",
-              "-c",
-              "config",
-              type=str,
-              help="the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder")
-@click.option("--output",
-              "-o",
-              "output_folder",
-              type=str,
-              default=".",
-              help="the folder in 'output' to save the output")
+@click.option("--data", "-d", "data", type=str, help="the CSV of observers")
+@click.option(
+    "--config",
+    "-c",
+    "config",
+    type=str,
+    help="the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder",
+)
+@click.option(
+    "--output",
+    "-o",
+    "output_folder",
+    type=str,
+    default=".",
+    help="the folder in 'output' to save the output",
+)
 def run_sign_forms(data: str, config: str, output_folder: str):
     """
     click command line utility to sign the form
@@ -89,6 +89,4 @@ def run_sign_forms(data: str, config: str, output_folder: str):
     :param output_folder: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
     :return:
     """
-    sign_forms(data=data,
-               config=config,
-               output_folder=output_folder)
+    sign_forms(data=data, config=config, output_folder=output_folder)
