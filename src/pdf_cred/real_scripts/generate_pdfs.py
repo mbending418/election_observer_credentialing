@@ -42,7 +42,7 @@ def sign_forms(
     Load a CSV and then use the notice_form_record_generator data generator
     to generate a bunch of Form 214A PDFs automatically
 
-    :param data: the CSV of observers
+    :param data: the CSV of observers the CSV of observers in the 'data' folder
     :param config: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
     :param form: which FORM to use. e.g. "214-a"
     :param output_folder: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
@@ -114,7 +114,11 @@ def sign_forms(
 
 
 @click.command()
-@click.option("--data", "-d", "data", type=str, help="the CSV of observers")
+@click.option("--data",
+              "-d",
+              "data",
+              type=str,
+              help="the CSV of observers in the 'data' folder")
 @click.option(
     "--config",
     "-c",
@@ -157,20 +161,6 @@ def run_sign_forms(
 ):
     """
     click command line utility to sign the form
-
-    :param data: the CSV of observers
-
-    :param config: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
-
-    :param form: which FORM to use. e.g. "214-a"
-
-    :param output_folder: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
-
-    :param signature_folder: the subfolder of "signatures" where the signatures live
-
-    :param email_record: the email record file in the 'email_records' directory
-
-    :return:
     """
     os.makedirs(
         os.path.join(path_utils.get_output_folder(), output_folder), exist_ok=True
