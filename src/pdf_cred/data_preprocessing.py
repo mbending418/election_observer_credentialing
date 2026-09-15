@@ -322,6 +322,7 @@ def notice_record_generator(
                 f"PYDANTIC VALIDATION ERROR at row '{index} | {e} \n {traceback.format_exc()}",
                 file=log_error,
             )
-        for notice_record in notice_records:
-            print(f"Notice Record Collected: {notice_record}", file=log_summary)
-            yield notice_record
+
+    for notice_record in notice_records:
+        print(f"Notice Record Collected: {notice_record}", file=log_summary)
+        yield notice_record
