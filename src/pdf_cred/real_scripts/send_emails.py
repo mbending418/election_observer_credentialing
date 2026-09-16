@@ -1,0 +1,211 @@
+"""
+send_emails.py
+
+Script for sending out PDFs generated previously as Email Attachments
+"""
+
+import os
+import json
+import click
+from smtplib import SMTP_SSL
+from pdf_cred.utils.path import path_utils
+from pdf_cred.utils.logging import log_summary
+from pdf_cred.datatypes.email import EmailLogin, EmailMessageBuilder
+from pdf_cred.datatypes.compound_records import FormManifest
+
+TEST_FILE = "test.json"
+
+
+def send_emails(
+    output_folder: str,
+    email_login_file: str,
+    subject: str,
+    email_message: str,
+    actually_send_emails: bool = False,
+):
+    """
+    Sends emails with attachments based off the manifests (.json files) found in the output folder
+    :param output_folder: the output folder with the manifests
+    :param email_login_file: the email login config file (reads a JSON file as an "EmailLogin" object
+    :param subject: the email subject line
+    :param email_message: the email message (stored in a file)
+    :param actually_send_emails:  set flag to True to actually send the emails.
+                                  False/Default will be a dry run
+    :return:
+    """
+
+    # log into email server
+    with open(path_utils.get_email_record_file(email_login_file), "r") as jf:
+        email_login = EmailLogin(**json.load(jf))
+    server = SMTP_SSL("smtp.gmail.com", 465)
+    server.ehlo()
+
+    print("Logging in to email server...")
+    print(f"email: {email_login.email}")
+    server.login(email_login.email, email_login.password)
+
+    # acquire the email message template
+    with open(path_utils.get_email_record_file(email_message), "r") as f:
+        email_message_template = f.read()
+
+    # create output logs directory
+    output_folder = os.path.join(path_utils.get_output_folder(), output_folder)
+    log_folder = os.path.join(output_folder, "logs")
+    os.makedirs(log_folder, exist_ok=True)
+
+    log_summary.set_log(os.path.join(log_folder, "email_sending_logs.txt"))
+
+    # grab the manifests that indicate which emails to send
+    manifests = [f for f in os.listdir(output_folder) if f.endswith(".json")]
+    print(manifests)
+
+    # send a test email if "test.json" is present
+    if TEST_FILE in manifests:
+        with open(os.path.join(output_folder, TEST_FILE), "r") as jf:
+            manifest = FormManifest(**json.load(jf))
+        print("\n=============================================")
+        print(f"Found '{TEST_FILE}' running email test...")
+        if manifest.email is None:
+            print(f"Test manifest in '{TEST_FILE}' has no email. exiting...'")
+            return
+        message = EmailMessageBuilder(
+            login=email_login,
+            recipient=manifest.email,
+            subject=subject,
+            msg=email_message_template,
+            file=manifest.pdf_location,
+        )
+        # save a record of the message
+        with open(
+            os.path.join(log_folder, TEST_FILE.replace(".json", "_message.json")), "w"
+        ) as jf:
+            json.dump(message.model_dump(), jf, indent=4)
+
+        # send email
+        print(f"Preparing to sent test email to: {manifest.email}")
+        result = input("\nDo you want to actually send the email? Enter 'Y' for yes: ")
+        if result == "Y":
+            print(f"Sending test email to : {manifest.email}")
+            server.sendmail(
+                from_addr=message.login.email,
+                to_addrs=message.recipient,
+                msg=message.get_message(),
+            )
+            print(
+                "\nTest Email Sent. Please check to make sure the email was received and looks alright."
+            )
+            result = input("\nDid the email successfully send? Enter 'Y' for yes: ")
+            if result != "Y":
+                print("User input indicates email didn't send... exiting")
+                return
+        else:
+            print("\nSkipping Sending Email.")
+
+    manifests = [f for f in manifests if f != TEST_FILE]
+    print("\n=============================================")
+    print("Found the following manifests: ")
+    [print(f) for f in manifests]
+    print(f"\nTotal Manifests Found: {len(manifests)}")
+
+    if actually_send_emails:
+        print(f"\nAre you prepared to send up to '{len(manifests)}' emails? ")
+        result = input(f"Enter 'Y' for yes: ")
+        if result != "Y":
+            print("Exiting...")
+            return
+
+    skipped = 0
+    for file in manifests:
+        log_summary.log("=========================================================")
+        log_summary.log(f"Found Manifest for: '{file}'")
+        with open(os.path.join(output_folder, file), "r") as jf:
+            manifest = FormManifest(**json.load(jf))
+
+        log_summary.log(f"PDF Located at: {manifest.pdf_location}")
+        log_summary.log(f"Email Address: {manifest.email}")
+        if manifest.email is None:
+            log_summary.log(f"No Email Address... Skipping")
+            skipped += 1
+            continue
+
+        message = EmailMessageBuilder(
+            login=email_login,
+            recipient=manifest.email,
+            subject=subject,
+            msg=email_message_template,
+            file=manifest.pdf_location,
+        )
+        # save a record of the message
+        with open(
+            os.path.join(log_folder, file.replace(".json", "_message.json")), "w"
+        ) as jf:
+            json.dump(message.model_dump(), jf, indent=4)
+
+        if actually_send_emails:
+            server.sendmail(
+                from_addr=email_login.email,
+                to_addrs=manifest.email,
+                msg=message.get_message(),
+            )
+        else:
+            log_summary.log(f"FROM: {email_login.email}")
+            log_summary.log(f"TO: {manifest.email}")
+
+    if actually_send_emails:
+        log_summary.log("=============================================")
+        log_summary.log(
+            f"Sent '{len(manifests)-skipped}' out of '{len(manifests)}' PDFs"
+        )
+        print("=============================================")
+        print(f"Sent '{len(manifests)-skipped}' out of '{len(manifests)}' PDFs")
+        print("=============================================")
+    else:
+        print(
+            f"\nDone! Found '{len(manifests)-skipped}' out of '{len(manifests)}' Emails to Send PDFs to"
+        )
+
+
+@click.command()
+@click.option(
+    "--output",
+    "-o",
+    "output_folder",
+    type=str,
+    default=".",
+    help="the folder in 'output' to save the output",
+)
+@click.option(
+    "--email_login",
+    "-l",
+    "email_login",
+    type=str,
+    help="the login information in the 'email_records' folder (as a EmailLogin JSON blob)",
+)
+@click.option(
+    "--email_message",
+    "-m",
+    "email_message",
+    type=str,
+    help="the email message to be sent as a text file in the 'email_records' folder",
+)
+@click.option(
+    "--subject_line", "-s", "subject", type=str, help="The email subject line"
+)
+@click.option(
+    "--actually_send",
+    "-a",
+    "actually_send_emails",
+    type=bool,
+    default=False,
+    help="set to true to actually send the emails",
+)
+def run_send_emails(
+    output_folder: str,
+    email_login: str,
+    email_message: str,
+    subject: str,
+    actually_send_emails: bool = False,
+):
+    send_emails(
+        output_folder, email_login, subject, email_message, actually_send_emails
+    )
