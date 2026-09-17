@@ -74,7 +74,7 @@ def sign_forms(
         csv_spec = ObserverCSVSpec(**json.load(jf))
     shutil.copyfile(
         path_utils.get_csv_config(config),
-        os.path.join(output_config_folder, "csv_spec.csv"),
+        os.path.join(output_config_folder, "csv_spec.json"),
     )
     observer_form_generator = observer_form_record_generator(
         df=observer_df, csv_spec=csv_spec
