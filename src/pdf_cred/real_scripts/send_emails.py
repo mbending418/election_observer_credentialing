@@ -171,7 +171,6 @@ def send_emails(
     "-o",
     "output_folder",
     type=str,
-    default=".",
     help="the folder in 'output' to save the output",
 )
 @click.option(
@@ -197,7 +196,7 @@ def send_emails(
     "actually_send_emails",
     type=bool,
     default=False,
-    help="set to true to actually send the emails",
+    help="set to true to actually send the emails (default=False)",
 )
 def run_send_emails(
     output_folder: str,
