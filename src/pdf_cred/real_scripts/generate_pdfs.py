@@ -107,7 +107,9 @@ def sign_forms(
                     county=notice_record.appointment.county
                 ),
             )
-            form_signer_a.sign_form(date_today=date.date().strftime("%m/%d/%Y"), output_file=output_file)
+            form_signer_a.sign_form(
+                date_today=date.date().strftime("%m/%d/%Y"), output_file=output_file
+            )
     elif isinstance(form_locations, ObserverFormBLocations):
         for observer_record in observer_form_generator:
             if not isinstance(
@@ -126,7 +128,9 @@ def sign_forms(
                 form_record=observer_record,
                 signature_folder=signature_folder,
             )
-            form_signer_b.sign_form(date_today=date.date().strftime("%m/%d/%Y"), output_file=output_file)
+            form_signer_b.sign_form(
+                date_today=date.date().strftime("%m/%d/%Y"), output_file=output_file
+            )
     else:
         raise TypeError(f"Unknown Form Type: {form}")
 
@@ -149,7 +153,8 @@ def sign_forms(
     "date",
     type=click.DateTime(formats=["%m/%d/%Y"]),
     default=datetime.today(),
-    help="What you want on the 'Today's Date' Line (default=today's date)")
+    help="What you want on the 'Today's Date' Line (default=today's date)",
+)
 @click.option(
     "--output",
     "-o",
