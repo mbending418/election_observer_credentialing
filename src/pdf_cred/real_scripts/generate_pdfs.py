@@ -149,14 +149,14 @@ def sign_forms(
     "date",
     type=click.DateTime(formats=["%m/%d/%Y"]),
     default=datetime.today(),
-    help="What you want on the 'Today's Date' Line (default=actually today's date)")
+    help="What you want on the 'Today's Date' Line (default=today's date)")
 @click.option(
     "--output",
     "-o",
     "output_folder",
     type=str,
     default=".",
-    help="the folder in 'output' to save the output",
+    help="the folder in 'output' to save the output (default='.')",
 )
 @click.option(
     "--signatures",
@@ -164,7 +164,7 @@ def sign_forms(
     "signature_folder",
     type=str,
     default=".",
-    help='the subfolder of "signatures" where the signatures live',
+    help='the subfolder of "signatures" where the signatures live (default=".")',
 )
 @click.option(
     "--email_record",
@@ -172,7 +172,7 @@ def sign_forms(
     "email_record",
     type=str,
     default=None,
-    help="the email record file in the 'email_records' directory",
+    help="the email record file (who to send PDFs to) in the 'email_records' directory (default=None)",
 )
 def run_sign_forms(
     data: str,
