@@ -10,6 +10,7 @@ import click
 import shutil
 import typing
 import pandas as pd
+from datetime import datetime
 
 from pdf_cred.datatypes.config_specs import ObserverCSVSpec
 from pdf_cred.datatypes.field_locations import (
@@ -35,6 +36,7 @@ def sign_forms(
     data: str,
     config: str,
     form: FORM_OPTIONS,
+    date: datetime,
     output_folder: str = ".",
     signature_folder: str = ".",
     email_record: None | str = None,
@@ -46,6 +48,7 @@ def sign_forms(
     :param data: the CSV of observers the CSV of observers in the 'data' folder
     :param config: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
     :param form: which FORM to use. e.g. "214-a"
+    :param date: today's date (or the date you want for 'today's date' on the form
     :param output_folder: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
     :param signature_folder: the subfolder of "signatures" where the signatures live
     :param email_record: the email record file in the 'email_records' directory
@@ -104,7 +107,7 @@ def sign_forms(
                     county=notice_record.appointment.county
                 ),
             )
-            form_signer_a.sign_form(date_today="09/14/2026", output_file=output_file)
+            form_signer_a.sign_form(date_today=date.date().strftime("%m/%d/%Y"), output_file=output_file)
     elif isinstance(form_locations, ObserverFormBLocations):
         for observer_record in observer_form_generator:
             if not isinstance(
@@ -123,7 +126,7 @@ def sign_forms(
                 form_record=observer_record,
                 signature_folder=signature_folder,
             )
-            form_signer_b.sign_form(date_today="09/14/2026", output_file=output_file)
+            form_signer_b.sign_form(date_today=date.date().strftime("%m/%d/%Y"), output_file=output_file)
     else:
         raise TypeError(f"Unknown Form Type: {form}")
 
@@ -140,6 +143,13 @@ def sign_forms(
     help="the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder",
 )
 @click.option("--form", "-f", "form", type=str, help="which FORM to use. e.g. 214-a")
+@click.option(
+    "--today_date",
+    "-t",
+    "date",
+    type=click.DateTime(formats=["%m/%d/%Y"]),
+    default=datetime.today(),
+    help="What you want on the 'Today's Date' Line (default=actually today's date)")
 @click.option(
     "--output",
     "-o",
@@ -168,6 +178,7 @@ def run_sign_forms(
     data: str,
     config: str,
     form: str,
+    date: datetime,
     output_folder: str,
     signature_folder: str,
     email_record: None | str,
@@ -184,6 +195,7 @@ def run_sign_forms(
             data=data,
             config=config,
             form=form,
+            date=date,
             output_folder=output_folder,
             signature_folder=signature_folder,
             email_record=email_record,
