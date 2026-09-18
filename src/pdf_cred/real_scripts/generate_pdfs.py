@@ -17,10 +17,9 @@ from pdf_cred.datatypes.field_locations import (
     ObserverFormALocations,
     ObserverFormBLocations,
 )
-from pdf_cred.datatypes.record_definitions import (
-    CentralCommitteeSignaturesRecord,
-    CountyEmailRecordCollection,
-)
+from pdf_cred.datatypes.email import CountyEmailRecordCollection
+from pdf_cred.datatypes.record_definitions import CentralCommitteeSignaturesRecord
+
 from pdf_cred.datatypes.typing import FORM_OPTIONS
 from pdf_cred.form_signers import FormASigner, FormBSigner
 from pdf_cred.data_preprocessing import (
