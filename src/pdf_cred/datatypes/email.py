@@ -3,6 +3,7 @@ import mimetypes
 from pydantic import BaseModel, Field
 from email.message import EmailMessage
 
+
 class EmailLogin(BaseModel):
     """
     EmailLogin
@@ -14,6 +15,7 @@ class EmailLogin(BaseModel):
     email: str
     password: str
 
+
 class EmailMessageTemplate(BaseModel):
     """
     EmailMessageTemplate
@@ -21,8 +23,10 @@ class EmailMessageTemplate(BaseModel):
         subject: (str) the email message subject line
         message: (str) the email message text
     """
+
     subject: str
     message: str
+
 
 class EmailBuilder(BaseModel):
     """
