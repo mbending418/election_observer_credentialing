@@ -113,7 +113,8 @@ def send_emails(
             return
 
     skipped = 0
-    for file in manifests:
+    total_manifests = len(manifests)
+    for index, file in enumerate(manifests):
         log_summary.log("=========================================================")
         log_summary.log(f"Found Manifest for: '{file}'")
         with open(os.path.join(output_folder, file), "r") as jf:
@@ -140,11 +141,15 @@ def send_emails(
             json.dump(message.model_dump(), jf, indent=4)
 
         if actually_send_emails:
+            print("=============================================")
+            print(f"Sending Email '{index} of {total_manifests}'")
+            print(f"Sending Email to: {manifest.email}")
             server.sendmail(
                 from_addr=email_login.email,
                 to_addrs=manifest.email,
                 msg=message.get_message(),
             )
+            print("Email Sent!")
         else:
             log_summary.log(f"FROM: {email_login.email}")
             log_summary.log(f"TO: {manifest.email}")
