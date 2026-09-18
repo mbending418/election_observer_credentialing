@@ -10,7 +10,7 @@ import click
 from smtplib import SMTP_SSL
 from pdf_cred.utils.path import path_utils
 from pdf_cred.utils.logging import log_summary
-from pdf_cred.datatypes.email import EmailLogin, EmailMessageBuilder
+from pdf_cred.datatypes.email import EmailLogin, EmailBuilder, EmailMessageTemplate
 from pdf_cred.datatypes.compound_records import FormManifest
 
 TEST_FILE = "test.json"
@@ -19,16 +19,14 @@ TEST_FILE = "test.json"
 def send_emails(
     output_folder: str,
     email_login_file: str,
-    subject: str,
-    email_message: str,
+    email_message_template: str,
     actually_send_emails: bool = False,
 ):
     """
     Sends emails with attachments based off the manifests (.json files) found in the output folder
     :param output_folder: the output folder with the manifests
     :param email_login_file: the email login config file (reads a JSON file as an "EmailLogin" object
-    :param subject: the email subject line
-    :param email_message: the email message (stored in a file)
+    :param email_message_template: the email message template to be sent in the 'email_records' folder (as an EmailMessageTemplate JSON blob)"
     :param actually_send_emails:  set flag to True to actually send the emails.
                                   False/Default will be a dry run
     :return:
@@ -45,8 +43,8 @@ def send_emails(
     server.login(email_login.email, email_login.password)
 
     # acquire the email message template
-    with open(path_utils.get_email_record_file(email_message), "r") as f:
-        email_message_template = f.read()
+    with open(path_utils.get_email_record_file(email_message_template), "r") as jf:
+        message_template = EmailMessageTemplate(**json.load(jf))
 
     # create output logs directory
     output_folder = os.path.join(path_utils.get_output_folder(), output_folder)
@@ -68,11 +66,11 @@ def send_emails(
         if manifest.email is None:
             print(f"Test manifest in '{TEST_FILE}' has no email. exiting...'")
             return
-        message = EmailMessageBuilder(
+        message = EmailBuilder(
             login=email_login,
             recipient=manifest.email,
-            subject=subject,
-            msg=email_message_template,
+            subject=message_template.subject,
+            msg=message_template.message,
             file=manifest.pdf_location,
         )
         # save a record of the message
@@ -128,11 +126,11 @@ def send_emails(
             skipped += 1
             continue
 
-        message = EmailMessageBuilder(
+        message = EmailBuilder(
             login=email_login,
             recipient=manifest.email,
-            subject=subject,
-            msg=email_message_template,
+            subject=message_template.subject,
+            msg=message_template.message,
             file=manifest.pdf_location,
         )
         # save a record of the message
@@ -181,14 +179,11 @@ def send_emails(
     help="the login information in the 'email_records' folder (as a EmailLogin JSON blob)",
 )
 @click.option(
-    "--email_message",
-    "-m",
-    "email_message",
+    "--email_message_template",
+    "-t",
+    "email_message_template",
     type=str,
-    help="the email message to be sent as a text file in the 'email_records' folder",
-)
-@click.option(
-    "--subject_line", "-s", "subject", type=str, help="The email subject line"
+    help="the email message template to be sent in the 'email_records' folder (as an EmailMessageTemplate JSON blob)",
 )
 @click.option(
     "--actually_send",
@@ -201,10 +196,9 @@ def send_emails(
 def run_send_emails(
     output_folder: str,
     email_login: str,
-    email_message: str,
-    subject: str,
+    email_message_template: str,
     actually_send_emails: bool = False,
 ):
     send_emails(
-        output_folder, email_login, subject, email_message, actually_send_emails
+        output_folder, email_login, email_message_template, actually_send_emails
     )
