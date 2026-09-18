@@ -1,0 +1,356 @@
+{
+    "email_records": [
+        {
+            "county": "Adams",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Allen",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Ashland",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Ashtabula",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Athens",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Auglaize",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Belmont",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Brown",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Butler",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Carroll",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Champaign",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Clark",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Clermont",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Clinton",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Columbiana",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Coshocton",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Crawford",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Cuyahoga",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Darke",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Defiance",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Delaware",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Erie",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Fairfield",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Fayette",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Franklin",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Fulton",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Gallia",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Geauga",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Greene",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Guernsey",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Hamilton",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Hancock",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Hardin",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Harrison",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Henry",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Highland",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Hocking",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Holmes",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Huron",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Jackson",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Jefferson",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Knox",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Lake",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Lawrence",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Licking",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Logan",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Lorain",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Lucas",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Madison",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Mahoning",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Marion",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Medina",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Meigs",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Mercer",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Miami",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Monroe",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Montgomery",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Morgan",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Morrow",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Muskingum",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Noble",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Ottawa",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Paulding",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Perry",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Pickaway",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Pike",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Portage",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Preble",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Putnam",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Richland",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Ross",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Sandusky",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Scioto",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Seneca",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Shelby",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Stark",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Summit",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Trumbull",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Tuscarawas",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Union",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Van Wert",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Vinton",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Warren",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Washington",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Wayne",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Williams",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Wood",
+            "email": "michael.a.bending@gmail.com"
+        },
+        {
+            "county": "Wyandot",
+            "email": "michael.a.bending@gmail.com"
+        }
+    ]
+}
