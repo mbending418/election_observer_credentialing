@@ -3,6 +3,7 @@ import mimetypes
 from pydantic import BaseModel, Field
 from email.message import EmailMessage
 
+
 class CountyEmailRecord(BaseModel):
     """
     CountyEmailRecord
@@ -36,6 +37,7 @@ class CountyEmailRecordCollection(BaseModel):
                 return email_record.email
 
         return None
+
 
 class EmailLogin(BaseModel):
     """
