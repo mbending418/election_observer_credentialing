@@ -2,41 +2,252 @@
 
     python = ">=3.12"
     poetry ">=2.0.0","<3.0.0>" (optional)
-
+---
 # Installation
 
 Using Poetry:
-
-    cd credentialing
-    poetry install
-
+```commandline
+cd credentialing
+poetry install
+```
 Using venv (python virtual environment)
-
-    cd credentialing
-    python -m venv venv
-    venv/Scripts/pip install .
-
+```commandline
+cd credentialing
+python -m venv venv
+venv/Scripts/pip install .
+```
+---
 # Run Demos    
 
 Using Poetry
-
-    poetry run pdf_generation_demo
-    poetry run pdf_from_csv_demo
-    
+```commandline
+poetry run pdf_generation_demo
+```
+```commandline
+poetry run pdf_from_csv_demo
+```
 Using the venv you set up earlier
-    
-    venv/Scripts/pdf_generation_demo
-    venv/Scripts/pdf_from_csv_demo
-
+```commandline
+venv/Scripts/pdf_generation_demo
+```
+```commandline
+venv/Scripts/pdf_from_csv_demo
+```
+---
 # Run Scripts
 Use the flag "--help" to get the options for the script
 
 Using Poetry
-
-    poetry run generate_pdfs --help
-    poetry run send_emails --help
-
+```commandline
+poetry run generate_pdfs --help
+```
+```commandline
+poetry run send_emails --help
+```
+    
 Using the venv you set up earlier
+```commandline
+venv/Scripts/generate_pdfs --help
+```
+```commandline
+venv/Scripts/send_emails --help
+```
+---
+# In depth How To Run Main Scripts
 
-    venv/Scripts/generate_pdfs --help
-    venv/Scripts/send_emails --help
+---
+## Generate PDFs
+
+---
+### Step 1: Create CSV file of Election Observers
+
+Save this CSV somewhere in the "/resources/data" folder or in a subfolder
+
+Each row of the CSV file should be a single observer at a single precinct (or all)
+
+The CSV should have the following information for each observer:
+
+#### Signature Option
+
+&emsp;Must be one of:  "central_committee", "candidates", "ballot_committee", "single_candidate"
+
+&emsp;Description: Which signature block to use on the form
+
+##### Observer Name
+
+&emsp;Description: The name of the observer
+
+#### Observer Address
+
+&emsp;Description: The address of the observer
+
+#### County Name
+
+&emsp;Description: The name of the county they are being appointed to observe at
+
+#### Precinct City (only required for Forms 215-A or 215-B)
+
+&emsp;Description: The name of the City where the Precinct they're observing is at
+
+#### Precinct Name (only required for Forms 215-A or 215-B)
+
+&emsp;Description: The precinct designation within the city (e.g. 5A or 3B)
+
+#### Date of Observation (only required for Forms 214-A or 216-A)
+
+&emsp;Description: The Date the person will be observing
+
+#### Date of Observation End (only required for Forms 214-A or 216-A and even then only if they're observing for multiple dates)
+
+&emsp;Description: The End Date for the person's observation
+
+#### Amended Checkbox (only used on Forms 214-A, 215-A, 216-A, 217-A, 218-A, or 219-A)
+
+&emsp;Special Instructions: Must be one of: "Yes", "No"
+
+&emsp;Default if Blank: "No"
+
+&emsp;Description: Whether to check the "Amended" Checkbox
+
+#### Name of Contest (only required on Forms 218-A or 218-B )
+
+&emsp;Description: The name of the contest (e.g. "Ohio Gubernatorial Race 2026)
+
+#### Central Committee Signatures (only used if "Signature Option"="central_committee")
+
+&emsp;Special Instructions: Should be two columns, one with the Chair's Signature, one with the Secretary's
+
+&emsp;Description: The name of the files storing the signatures
+
+#### County or State Credentialing Body (only used if "Signature Option"="central_committee")
+
+&emsp;Description: Which State or County Party is the Credentialing body
+
+#### Party Name (only used if "Signature Option"="central_committee")
+
+&emsp;Description: The Political Party doing the appointing (e.g. Democratic)
+
+#### Candidate Signatures (only used if "Signature Option"="candidates" or "single_candidate")
+
+&emsp;Special Instructions: Should be one column per candidate
+
+&emsp;Description: The name of the files storing the signatures
+
+#### Ballot Committee Signatures (only used if "Signature Option"="ballot_committee")
+
+&emsp;Special Instructions: Should be one column per signature
+
+&emsp;Description: The name of the files storing the signatures
+
+#### Stance (only used if "Signature Option"="ballot_committee")
+
+&emsp;Special Instructions: Must be one of "Supporting" or "Opposing"
+
+&emsp;Description: Whether the Ballot Committee Supports or Opposes the Ballot Issue
+
+#### Ballot Issue Name (only used if "Signature Option"="ballot_committee")
+
+&emsp;Description: Name of the Ballot Issue
+
+#### Ballot Committee Name (only used if "Signature Option"="ballot_committee")
+
+&emsp;Description: Name of the Ballot Committee
+
+#### Observer Email (only used for the "B" series of Forms)
+
+&emsp;Special Instructions: Optional unless you want to Email the Observer
+
+&emsp;Description: The Email of the Observer
+
+---
+### Step 2: Create the Observer CSV Spec JSON config file
+
+Save this JSON file somewhere in the "resources/csv_configs" folder or in a subfolder
+
+This file tells the python code how to match the headers in the Observer CSV to the internal datastructures used in the code
+
+See "resources/csv_configs/SpecFormADemo.json" as an example
+
+See the ObserverCSVSpec Class in "src/pdf_cred/datatypes/config_specs.py" for a full list of available keys
+
+---
+### Step 3: Collect Signatures
+
+Put all Signatures somewhere in the "resoures/signatures" folder or in a subfolder. Supported file types: ".jpg" and ".png". Other file types may also be supported but haven't been tested.
+
+---
+### Step 4: Set up the County Email Record JSON Config File
+
+Save this JSON file somewhere in the "resources/email_records" folder or in a subfolder.
+
+This file keeps a record of each county and the email for the BOE for that county.
+
+See "resources/email_records/dummy_email_addresses.json" for an example. You can copy this file and replace all the placeholder emails with the real emails. Please do not actually use this file. It will send me 88 emails and I will be sad at you.
+
+---
+### Step 5: Run the Script
+```commandline
+poetry run generate_pdfs -d data_file -c config -f form -o output -s signatures -e email_record
+```
+    where:
+        <data_file> is the CSV file you made in Step 1
+        <config> is the JSON file you setup in Step 2
+        <form> is the name of the form you want to use (e.g. 214-a)
+        <output> is the folder in "output" where the output should be saved
+        <signatures> is the folder in "resources/signatures" where the signatures live (from Step 3)
+        <email_record> is the JSON file you set up in Step 4
+
+---
+## Send Emails
+
+### Step 1: Set up App Password
+
+Set up your Gmail App Password using this tutorial:
+https://support.google.com/mail/answer/185833?hl=en#zippy=%2Cwhy-you-may-need-an-app-password%2Capp-passwords-revoked-after-password-change%2Cforgot-your-app-password%2Cremove-app-passwords
+
+### Step 2: Set up Email Login JSON File
+
+Save this JSON File somewhere in the "resources/email_records" folder or in a subfolder.
+
+This file should include the email and password you created in Step 1.
+
+The file should be structured like this:
+
+```JSON
+{"email" : "someone@gmail.com", "password" : "xxxx xxxx xxxx xxxx"}
+```
+    where
+    "someone@gmail.com" is the email you used in Step 1
+    "xxxx xxxx xxxx xxxx" is the App Password you generated in Step 1
+
+### Step 3: Create the Email Message Template JSON File
+
+Save this JSON File somewhere in the "resources/email_records" folder or in a subfolder.
+
+The File should include the Subject and Message in the Email you want to send.
+See "resources/email_records/example_template.json" for an example
+
+The file should be structured like this:
+
+```JSON
+{"subject" : "Email Subject", "password" : "Email Message"}
+```
+    where
+    "Email Subject" is the Subject Line for the email
+    "Email Message" is the main body of the email
+
+### Step 4: Run the Script
+```commandline
+poetry run send_emails -o output -l login -t template
+```
+    where
+    "output" is the output folder from when you generated the PDFs
+    "login" is the JSON file you created for Step 2
+    "template" is the JSON file you created for Step 3
+    
+    By default this script runs as a "dry run". Add "-a True" to actually send emails.
+
+Additionally, if you want to do a test email before sending the entire batch.
+Add a file called "test.json" to the output folder 
+that is structured identically to one of the other .json files in that folder.
+But you replace the "email" field with the email you want to send the test email to.
