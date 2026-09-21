@@ -81,6 +81,12 @@ The CSV should have the following information for each observer:
 
 &emsp;Description: The address of the observer
 
+#### Observer Address Line 2 (if needed)
+
+&emsp;Special Instructions: leaving this blank will put the address on one line 
+
+&emsp;Description: The second line of the address of the observer
+
 #### County Name
 
 &emsp;Description: The name of the county they are being appointed to observe at
