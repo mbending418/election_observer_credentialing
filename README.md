@@ -73,7 +73,7 @@ The CSV should have the following information for each observer:
 
 &emsp;Description: Which signature block to use on the form
 
-##### Observer Name
+#### Observer Name
 
 &emsp;Description: The name of the observer
 
