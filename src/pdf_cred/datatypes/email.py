@@ -93,7 +93,9 @@ class EmailBuilder(BaseModel):
         elif self.file is None:
             self.file = [file]
         else:
-            raise TypeError(f"File field for EmailBuilder is of unknown type: {type(self.file)}")
+            raise TypeError(
+                f"File field for EmailBuilder is of unknown type: {type(self.file)}"
+            )
 
     def get_message(self) -> str:
         """

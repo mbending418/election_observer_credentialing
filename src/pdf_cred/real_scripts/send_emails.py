@@ -109,7 +109,7 @@ def send_emails(
     log_summary.log("=========================================================")
 
     skipped = 0
-    email_builders : list[EmailBuilder] = []
+    email_builders: list[EmailBuilder] = []
     print("Building Email Collections...")
     for file in manifests:
         log_summary.log("=========================================================")
@@ -125,18 +125,18 @@ def send_emails(
         else:
             found_builder = None
             for builder in email_builders:
-                if builder.recipient==manifest.email:
+                if builder.recipient == manifest.email:
                     builder.add_attachment(manifest.pdf_location)
-                    found_builder=builder
+                    found_builder = builder
                     break
             if found_builder is None:
                 new_builder = EmailBuilder(
-                                 login=email_login,
-                                 recipient=manifest.email,
-                                 subject=message_template.subject,
-                                 msg=message_template.message,
-                                 file=manifest.pdf_location,
-                                )
+                    login=email_login,
+                    recipient=manifest.email,
+                    subject=message_template.subject,
+                    msg=message_template.message,
+                    file=manifest.pdf_location,
+                )
                 email_builders.append(new_builder)
 
     log_summary.log("=========================================================")
@@ -227,7 +227,6 @@ def send_emails(
     default=False,
     help="set to true to actually send the emails (default=False)",
 )
-
 def run_send_emails(
     output_folder: str,
     email_login: str,
