@@ -71,26 +71,54 @@ class EmailBuilder(BaseModel):
         recipient: (str) the recipient email address
         subject: (str) the email subject line
         msg: (str) the email message text
-        file: (str | None) the attached file if any
+        file: (None | str | list[str]) the attached file(s) if any
     """
 
     login: EmailLogin
     recipient: str
     subject: str
     msg: str
-    file: str | None = Field(default=None)
+    file: None | str | list[str] = Field(default=None)
+
+    def add_attachment(self, file: str):
+        """
+        add an attachment to the current list of attachments
+        :param file: file to attach
+        :return:
+        """
+        if isinstance(self.file, list):
+            self.file.append(file)
+        elif isinstance(self.file, str):
+            self.file = [self.file, file]
+        elif self.file is None:
+            self.file = [file]
+        else:
+            raise TypeError(f"File field for EmailBuilder is of unknown type: {type(self.file)}")
 
     def get_message(self) -> str:
+        """
+        get the message for this email including the file attachment
+        :return: the message as a string
+        """
         msg = EmailMessage()
         msg["Subject"] = self.subject
         msg["From"] = self.login.email
         msg["To"] = self.recipient
         msg.set_content(self.msg)
 
-        if self.file is not None:
-            with open(self.file, "rb") as f:
+        if self.file is None:
+            files = []
+        elif isinstance(self.file, str):
+            files = [self.file]
+        elif isinstance(self.file, list):
+            files = self.file
+        else:
+            raise TypeError(f"Unknown type for 'file': {type(self.file)}")
+
+        for file in files:
+            with open(file, "rb") as f:
                 file_data = f.read()
-                file_mime, _ = mimetypes.guess_type(self.file)
+                file_mime, _ = mimetypes.guess_type(file)
                 if file_mime is None:
                     file_mime = "application/octet-stream"
                 main_type, sub_type = file_mime.split("/", 1)
@@ -98,7 +126,7 @@ class EmailBuilder(BaseModel):
                     file_data,
                     maintype=main_type,
                     subtype=sub_type,
-                    filename=os.path.split(self.file)[-1],
+                    filename=os.path.split(file)[-1],
                 )
 
         return str(msg)

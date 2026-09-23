@@ -55,7 +55,6 @@ def send_emails(
 
     # grab the manifests that indicate which emails to send
     manifests = [f for f in os.listdir(output_folder) if f.endswith(".json")]
-    print(manifests)
 
     # send a test email if "test.json" is present
     if TEST_FILE in manifests:
@@ -105,16 +104,14 @@ def send_emails(
     [print(f) for f in manifests]
     print(f"\nTotal Manifests Found: {len(manifests)}")
 
-    if actually_send_emails:
-        print(f"\nAre you prepared to send up to '{len(manifests)}' emails? ")
-        result = input(f"Enter 'Y' for yes: ")
-        if result != "Y":
-            print("Exiting...")
-            return
+    log_summary.log("=========================================================")
+    log_summary.log("MANIFEST LOGS")
+    log_summary.log("=========================================================")
 
     skipped = 0
-    total_manifests = len(manifests)
-    for index, file in enumerate(manifests):
+    email_builders : list[EmailBuilder] = []
+    print("Building Email Collections...")
+    for file in manifests:
         log_summary.log("=========================================================")
         log_summary.log(f"Found Manifest for: '{file}'")
         with open(os.path.join(output_folder, file), "r") as jf:
@@ -125,37 +122,69 @@ def send_emails(
         if manifest.email is None:
             log_summary.log(f"No Email Address... Skipping")
             skipped += 1
-            continue
+        else:
+            found_builder = None
+            for builder in email_builders:
+                if builder.recipient==manifest.email:
+                    builder.add_attachment(manifest.pdf_location)
+                    found_builder=builder
+                    break
+            if found_builder is None:
+                new_builder = EmailBuilder(
+                                 login=email_login,
+                                 recipient=manifest.email,
+                                 subject=message_template.subject,
+                                 msg=message_template.message,
+                                 file=manifest.pdf_location,
+                                )
+                email_builders.append(new_builder)
 
-        message = EmailBuilder(
-            login=email_login,
-            recipient=manifest.email,
-            subject=message_template.subject,
-            msg=message_template.message,
-            file=manifest.pdf_location,
-        )
+    log_summary.log("=========================================================")
+    log_summary.log("EMAIL LOGS")
+    log_summary.log("=========================================================")
+
+    total_emails = len(email_builders)
+    if actually_send_emails:
+        print(f"\nBuilt '{total_emails}' Emails to send.")
+        print(f"\nAre you prepared to send up to '{total_emails}' emails? ")
+        result = input(f"Enter 'Y' for yes: ")
+        if result != "Y":
+            print("Exiting...")
+            return
+
+    for index, email_builder in enumerate(email_builders):
         # save a record of the message
+        print("=============================================")
+        print("Saving Email Record...")
+        print(os.path.join(log_folder, f"{email_builder.recipient}_message.json"))
         with open(
-            os.path.join(log_folder, file.replace(".json", "_message.json")), "w"
+            os.path.join(log_folder, f"{email_builder.recipient}_message.json"), "w"
         ) as jf:
-            json.dump(message.model_dump(), jf, indent=4)
+            json.dump(email_builder.model_dump(), jf, indent=4)
 
         if actually_send_emails:
-            print("=============================================")
-            print(f"Sending Email '{index} of {total_manifests}'")
-            print(f"Sending Email to: {manifest.email}")
+            print(f"Sending Email '{index+1} of {total_emails}'")
+            print(f"Sending Email to: {email_builder.recipient}")
+            print(f"With the following Attachments: {email_builder.file}")
+            log_summary.log("=========================================================")
+            log_summary.log(f"Sending Email to: {email_builder.recipient}")
+            log_summary.log(f"Sending Files: {email_builder.file}")
             server.sendmail(
-                from_addr=email_login.email,
-                to_addrs=manifest.email,
-                msg=message.get_message(),
+                from_addr=email_builder.login.email,
+                to_addrs=email_builder.recipient,
+                msg=email_builder.get_message(),
             )
             print("Email Sent!")
         else:
-            log_summary.log(f"FROM: {email_login.email}")
-            log_summary.log(f"TO: {manifest.email}")
+            log_summary.log(f"FROM: {email_builder.login.email}")
+            log_summary.log(f"TO: {email_builder.recipient}")
+
+    log_summary.log("=========================================================")
+    log_summary.log("SUMMARY")
+    log_summary.log("=========================================================")
 
     if actually_send_emails:
-        log_summary.log("=============================================")
+        log_summary.log("=========================================================")
         log_summary.log(
             f"Sent '{len(manifests)-skipped}' out of '{len(manifests)}' PDFs"
         )
@@ -198,6 +227,7 @@ def send_emails(
     default=False,
     help="set to true to actually send the emails (default=False)",
 )
+
 def run_send_emails(
     output_folder: str,
     email_login: str,
