@@ -204,6 +204,7 @@ def send_emails(
     "output_folder",
     type=str,
     help="the folder in 'output' to save the output",
+    required=True,
 )
 @click.option(
     "--email_login",
@@ -211,6 +212,7 @@ def send_emails(
     "email_login",
     type=str,
     help="the login information in the 'email_records' folder (as a EmailLogin JSON blob)",
+    required=True,
 )
 @click.option(
     "--email_message_template",
@@ -218,6 +220,7 @@ def send_emails(
     "email_message_template",
     type=str,
     help="the email message template to be sent in the 'email_records' folder (as an EmailMessageTemplate JSON blob)",
+    required=True,
 )
 @click.option(
     "--actually_send",
@@ -226,6 +229,7 @@ def send_emails(
     type=bool,
     default=False,
     help="set to true to actually send the emails (default=False)",
+    is_flag=True,
 )
 def run_send_emails(
     output_folder: str,

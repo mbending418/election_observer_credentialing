@@ -149,7 +149,12 @@ def sign_forms(
 
 @click.command()
 @click.option(
-    "--data", "-d", "data", type=str, help="the CSV of observers in the 'data' folder"
+    "--data",
+    "-d",
+    "data",
+    type=str,
+    help="the CSV of observers in the 'data' folder",
+    required=True,
 )
 @click.option(
     "--config",
@@ -157,8 +162,16 @@ def sign_forms(
     "config",
     type=str,
     help="the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder",
+    required=True,
 )
-@click.option("--form", "-f", "form", type=str, help="which FORM to use. e.g. 214-a")
+@click.option(
+    "--form",
+    "-f",
+    "form",
+    type=str,
+    help="which FORM to use. e.g. 214-a",
+    required=True,
+)
 @click.option(
     "--today_date",
     "-t",
