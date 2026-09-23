@@ -110,6 +110,7 @@ def send_emails(
 
     skipped = 0
     email_builders: list[EmailBuilder] = []
+    print("\n=============================================")
     print("Building Email Collections...")
     for file in manifests:
         log_summary.log("=========================================================")
@@ -139,10 +140,6 @@ def send_emails(
                 )
                 email_builders.append(new_builder)
 
-    log_summary.log("=========================================================")
-    log_summary.log("EMAIL LOGS")
-    log_summary.log("=========================================================")
-
     total_emails = len(email_builders)
     if actually_send_emails:
         print(f"\nBuilt '{total_emails}' Emails to send.")
@@ -151,6 +148,18 @@ def send_emails(
         if result != "Y":
             print("Exiting...")
             return
+
+    print("")
+    print("Email Collections:")
+    for email_builder in email_builders:
+        print("")
+        print(f"Email To: {email_builder.recipient}")
+        print(f"Attachments: {email_builder.file}")
+
+    print("\n=============================================")
+    log_summary.log("=========================================================")
+    log_summary.log("EMAIL LOGS")
+    log_summary.log("=========================================================")
 
     for index, email_builder in enumerate(email_builders):
         # save a record of the message
