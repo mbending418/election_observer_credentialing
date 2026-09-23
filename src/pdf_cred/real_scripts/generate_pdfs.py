@@ -93,10 +93,19 @@ def sign_forms(
                 raise TypeError(
                     f"ERROR: 'CentralCommitteeSignatureRecord' is required not '{type(notice_record.signatures)}'"
                 )
-            name = notice_record.appointment.county
+            name = f"{notice_record.appointment.county}_{notice_record.signature_option}"
+            if notice_record.signature_option == "central_committee":
+                name += f"_{notice_record.signatures.county_or_state_name}"
+
             output_file = os.path.join(
                 path_utils.get_output_folder(), output_folder, f"{name}_{form}.pdf"
             )
+            index = 1
+            while os.path.isfile(output_file):
+                index+=1
+                output_file = os.path.join(
+                    path_utils.get_output_folder(), output_folder, f"{name}_{form}_{index}.pdf"
+                )
 
             form_signer_a = FormASigner(
                 form_locations=form_locations,
