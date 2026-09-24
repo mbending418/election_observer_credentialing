@@ -9,11 +9,11 @@ class CountyEmailRecord(BaseModel):
     CountyEmailRecord
     Attributes:
         county: (str) name of county
-        email: (str) email address of the county
+        email: (str | list[str]) email address of the county
     """
 
     county: str
-    email: str
+    email: str | list[str]
 
 
 class CountyEmailRecordCollection(BaseModel):
@@ -25,7 +25,7 @@ class CountyEmailRecordCollection(BaseModel):
 
     email_records: list[CountyEmailRecord]
 
-    def get_county_email(self, county: str) -> None | str:
+    def get_county_email(self, county: str) -> None | str | list[str]:
         """
         Look in the Collection and find the email associated with the input county
 
@@ -68,14 +68,14 @@ class EmailBuilder(BaseModel):
     EmailBuilder
     Attributes:
         login: (EmailLogin) the login information for the sender
-        recipient: (str) the recipient email address
+        recipient: (str | list[str]) the recipient or recipients email address(s)
         subject: (str) the email subject line
         msg: (str) the email message text
         file: (None | str | list[str]) the attached file(s) if any
     """
 
     login: EmailLogin
-    recipient: str
+    recipient: str | list[str]
     subject: str
     msg: str
     file: None | str | list[str] = Field(default=None)
@@ -105,7 +105,10 @@ class EmailBuilder(BaseModel):
         msg = EmailMessage()
         msg["Subject"] = self.subject
         msg["From"] = self.login.email
-        msg["To"] = self.recipient
+        if isinstance(self.recipient, str):
+            msg["To"] = self.recipient
+        else:
+            msg["To"] = ",".join(self.recipient)
         msg.set_content(self.msg)
 
         if self.file is None:

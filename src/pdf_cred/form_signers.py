@@ -432,11 +432,11 @@ class FormASigner(FormSignerBase):
     Attributes:
         form_locations: (ObserverFormALocations) data model storing locations of different form locations
         form_record: (FormRecord) data model storing the information to include on the form
-        email: (None | str) the optional email address to indicate where this should be emailed to
+        email: (None | str | list[str]) the optional email address or addresses to indicate where this should be emailed to
     """
 
     form_locations: ObserverFormALocations
-    email: None | str = Field(default=None)
+    email: None | str | list[str] = Field(default=None)
 
     def form_slot_generator(
         self,
