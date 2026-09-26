@@ -87,16 +87,16 @@ def sign_forms(
 
     if isinstance(form_locations, ObserverFormALocations):
         for notice_record in notice_record_generator(observer_form_generator):
-            if not isinstance(
-                notice_record.signatures, CentralCommitteeSignaturesRecord
-            ):
-                raise TypeError(
-                    f"ERROR: 'CentralCommitteeSignatureRecord' is required not '{type(notice_record.signatures)}'"
-                )
             name = (
                 f"{notice_record.appointment.county}_{notice_record.signature_option}"
             )
             if notice_record.signature_option == "central_committee":
+                if not isinstance(
+                    notice_record.signatures, CentralCommitteeSignaturesRecord
+                ):
+                    raise TypeError(
+                        f"ERROR: 'CentralCommitteeSignatureRecord' is required not '{type(notice_record.signatures)}'"
+                    )
                 name += f"_{notice_record.signatures.county_or_state_name}"
 
             output_file = os.path.join(
