@@ -132,7 +132,11 @@ def send_emails(
             found_builder = None
             for builder in email_builders:
                 if builder.recipient == manifest.email:
-                    builder.add_attachment(manifest.pdf_location)
+                    if isinstance(manifest.pdf_location, list):
+                        for pdf in manifest.pdf_location:
+                            builder.add_attachment(pdf)
+                    else:
+                        builder.add_attachment(manifest.pdf_location)
                     found_builder = builder
                     break
             if found_builder is None:
