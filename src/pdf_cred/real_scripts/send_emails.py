@@ -9,7 +9,7 @@ import json
 import click
 from smtplib import SMTP_SSL
 from pdf_cred.utils.path import path_utils
-from pdf_cred.utils.logging import log_summary
+from pdf_cred.utils.logging import log_summary, log_error
 from pdf_cred.datatypes.email import EmailLogin, EmailBuilder, EmailMessageTemplate
 from pdf_cred.datatypes.compound_records import FormManifest
 
@@ -51,7 +51,12 @@ def send_emails(
     log_folder = os.path.join(output_folder, "logs")
     os.makedirs(log_folder, exist_ok=True)
 
+    # create output logs
     log_summary.set_log(os.path.join(log_folder, "email_sending_logs.txt"))
+
+    # create output error logs
+    log_error.set_log(os.path.join(log_folder, "email_sending_errors.log"))
+    log_error.log("FAILURES:")
 
     # grab the manifests that indicate which emails to send
     manifests = [f for f in os.listdir(output_folder) if f.endswith(".json")]
@@ -161,32 +166,54 @@ def send_emails(
     log_summary.log("EMAIL LOGS")
     log_summary.log("=========================================================")
 
+    errors = 0
+    error_pdfs = 0
     for index, email_builder in enumerate(email_builders):
-        # save a record of the message
-        print("=============================================")
-        print("Saving Email Record...")
-        print(os.path.join(log_folder, f"{email_builder.recipient}_message.json"))
-        with open(
-            os.path.join(log_folder, f"{email_builder.recipient}_message.json"), "w"
-        ) as jf:
-            json.dump(email_builder.model_dump(), jf, indent=4)
+        try:
+            # save a record of the message
+            print("=============================================")
+            print("Saving Email Record...")
+            print(os.path.join(log_folder, f"{email_builder.recipient}_message.json"))
+            with open(
+                os.path.join(log_folder, f"{email_builder.recipient}_message.json"), "w"
+            ) as jf:
+                json.dump(email_builder.model_dump(), jf, indent=4)
 
-        if actually_send_emails:
-            print(f"Sending Email '{index+1} of {total_emails}'")
-            print(f"Sending Email to: {email_builder.recipient}")
-            print(f"With the following Attachments: {email_builder.file}")
-            log_summary.log("=========================================================")
-            log_summary.log(f"Sending Email to: {email_builder.recipient}")
-            log_summary.log(f"Sending Files: {email_builder.file}")
-            server.sendmail(
-                from_addr=email_builder.login.email,
-                to_addrs=email_builder.recipient,
-                msg=email_builder.get_message(),
+            if actually_send_emails:
+                print(f"Sending Email '{index+1} of {total_emails}'")
+                print(f"Sending Email to: {email_builder.recipient}")
+                print(f"With the following Attachments: {email_builder.file}")
+                log_summary.log(
+                    "========================================================="
+                )
+                log_summary.log(f"Sending Email to: {email_builder.recipient}")
+                log_summary.log(f"Sending Files: {email_builder.file}")
+                server.sendmail(
+                    from_addr=email_builder.login.email,
+                    to_addrs=email_builder.recipient,
+                    msg=email_builder.get_message(),
+                )
+                print("Email Sent!")
+            else:
+                log_summary.log(f"FROM: {email_builder.login.email}")
+                log_summary.log(f"TO: {email_builder.recipient}")
+        except Exception as e:
+            print(
+                f"\nERROR: Failed to Send Email:\n\trecipient='{email_builder.recipient}'\n\tfile(s)='{email_builder.file}'"
             )
-            print("Email Sent!")
-        else:
-            log_summary.log(f"FROM: {email_builder.login.email}")
-            log_summary.log(f"TO: {email_builder.recipient}")
+            log_summary.log(
+                f"ERROR: {e}\nFailed to Send Email: \n\trecipient='{email_builder.recipient}'\n\tfile(s)='{email_builder.file}'"
+            )
+            log_error.log(
+                f"\nFailed to Send Email:\n\trecipient='{email_builder.recipient}'\n\tfile(s)='{email_builder.file}'"
+            )
+            errors += 1
+            if email_builder.file is None:
+                pass
+            elif isinstance(email_builder.file, str):
+                error_pdfs += 1
+            else:
+                error_pdfs += len(email_builder.file)
 
     log_summary.log("=========================================================")
     log_summary.log("SUMMARY")
@@ -195,10 +222,14 @@ def send_emails(
     if actually_send_emails:
         log_summary.log("=========================================================")
         log_summary.log(
-            f"Sent '{len(manifests)-skipped}' out of '{len(manifests)}' PDFs"
+            f"Sent '{len(manifests)-(skipped+error_pdfs)}' out of '{len(manifests)}' PDFs"
         )
+        log_summary.log(f"Got '{errors}' errors")
         print("=============================================")
-        print(f"Sent '{len(manifests)-skipped}' out of '{len(manifests)}' PDFs")
+        print(
+            f"Sent '{len(manifests)-(skipped+error_pdfs)}' out of '{len(manifests)}' PDFs"
+        )
+        print(f"Got '{errors}' errors")
         print("=============================================")
     else:
         print(
