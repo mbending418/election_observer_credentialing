@@ -45,10 +45,12 @@ class EmailLogin(BaseModel):
     Attributes:
         email: (str) email address of the sender
         password: (str) Google App Password
+        reply_to: (None | str) If not None, what to set the "Reply_To" field as when sending emails with this login
     """
 
     email: str
     password: str
+    reply_to: None | str
 
 
 class EmailMessageTemplate(BaseModel):
@@ -105,6 +107,8 @@ class EmailBuilder(BaseModel):
         msg = EmailMessage()
         msg["Subject"] = self.subject
         msg["From"] = self.login.email
+        if self.login.reply_to is not None:
+            msg["Reply-To"] = self.login.reply_to
         if isinstance(self.recipient, str):
             msg["To"] = self.recipient
         else:
