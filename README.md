@@ -97,6 +97,8 @@ The CSV should have the following information for each observer:
 
 #### Precinct Name (only required for Forms 215-A or 215-B)
 
+&emsp;Special Instructions: Some cities have just a single Precinct and thus the Precinct Designations are just the city. In that case put "all" in this field.
+
 &emsp;Description: The precinct designation within the city (e.g. 5A or 3B)
 
 #### Date of Observation (only required for Forms 214-A or 216-A)
