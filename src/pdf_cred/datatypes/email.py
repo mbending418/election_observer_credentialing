@@ -50,7 +50,7 @@ class EmailLogin(BaseModel):
 
     email: str
     password: str
-    reply_to: None | str
+    reply_to: None | str = Field(default=None)
 
 
 class EmailMessageTemplate(BaseModel):
