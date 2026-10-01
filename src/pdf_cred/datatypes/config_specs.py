@@ -43,6 +43,7 @@ class ObserverCSVSpec(BaseModel):
         stance_key: (required only if signature_option='ballot_committee') the column name for the stace of the ballot committee ("Supporting" or "Opposing")
         issue_key: (required only if signature_option='ballot_committee') the column name for the name of the Ballot Issue
         committee_key: (optional) the column name for the Name of the Ballot Committee
+        email_key: (optional) the column name for the email of the observer
     """
 
     date_of_election: str = Field(default=DATE_OF_ELECTION_DEFAULT)
