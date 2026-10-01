@@ -124,17 +124,25 @@ def sign_forms(
             )
     elif isinstance(form_locations, ObserverFormBLocations):
         for observer_record in observer_form_generator:
-            if not isinstance(
-                observer_record.signatures, CentralCommitteeSignaturesRecord
-            ):
-                raise TypeError(
-                    f"ERROR: 'CentralCommitteeSignatureRecord' is required not '{type(observer_record.signatures)}'"
-                )
-            name = observer_record.observers[0].name
+            if observer_record.signature_option == "central_committee":
+                if not isinstance(
+                    observer_record.signatures, CentralCommitteeSignaturesRecord
+                ):
+                    raise TypeError(
+                        f"ERROR: 'CentralCommitteeSignatureRecord' is required not '{type(observer_record.signatures)}'"
+                    )
+            name = observer_record.observers[0].name.replace('"', " ").replace("'", " ")
             output_file = os.path.join(
                 path_utils.get_output_folder(), output_folder, f"{name}_{form}.pdf"
             )
-
+            index = 1
+            while os.path.isfile(output_file):
+                index += 1
+                output_file = os.path.join(
+                    path_utils.get_output_folder(),
+                    output_folder,
+                    f"{name}_{form}_{index}.pdf",
+                )
             form_signer_b = FormBSigner(
                 form_locations=form_locations,
                 form_record=observer_record,
