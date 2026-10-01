@@ -4,6 +4,50 @@
         250,
         119
     ],
+    "candidate_signature_field": {
+        "check_box": [
+            156,
+            290
+        ],
+        "candidate_signatures": [
+            [
+                200,
+                310,
+                324,
+                330
+            ],
+            [
+                370,
+                306,
+                494,
+                326
+            ],
+            [
+                200,
+                335,
+                324,
+                355
+            ],
+            [
+                370,
+                335,
+                494,
+                355
+            ],
+            [
+                200,
+                359,
+                324,
+                379
+            ],
+            [
+                370,
+                359,
+                494,
+                379
+            ]
+        ]
+    },
     "central_committee_signature_field": {
         "check_box": [
             152,
@@ -33,11 +77,11 @@
     "observer_authorization": {
         "name": [
             200,
-            636
+            640
         ],
         "county": [
             100,
-            670
+            674
         ],
         "date_election": [
             115,
