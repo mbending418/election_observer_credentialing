@@ -19,7 +19,7 @@ from pdf_cred.datatypes.field_locations import (
 )
 from pdf_cred.datatypes.email import CountyEmailRecordCollection
 from pdf_cred.datatypes.record_definitions import CentralCommitteeSignaturesRecord
-
+from pdf_cred.datatypes.compound_records import FormRecord
 from pdf_cred.datatypes.typing import FORM_OPTIONS
 from pdf_cred.form_signers import FormASigner, FormBSigner
 from pdf_cred.data_preprocessing import (
@@ -31,7 +31,7 @@ from pdf_cred.utils.path import path_utils
 from pdf_cred.utils.form_configs import get_form_config
 
 
-def sign_forms(
+def sign_forms_using_spec(
     data: str,
     config: str,
     form: FORM_OPTIONS,
@@ -42,7 +42,7 @@ def sign_forms(
 ):
     """
     Load a CSV and then use the notice_form_record_generator data generator
-    to generate a bunch of Form 214A PDFs automatically
+    to generate a bunch of PDFs automatically
 
     :param data: the CSV of observers the CSV of observers in the 'data' folder
     :param config: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
@@ -53,11 +53,6 @@ def sign_forms(
     :param email_record: the email record file in the 'email_records' directory
     :return:
     """
-    log_summary.set_log(
-        os.path.join(path_utils.get_output_folder(), output_folder, f"log.txt")
-    )
-
-    form_locations = get_form_config(form)
 
     output_config_folder = os.path.join(
         path_utils.get_output_folder(), output_folder, "configs"
@@ -78,6 +73,41 @@ def sign_forms(
     observer_form_generator = observer_form_record_generator(
         df=observer_df, csv_spec=csv_spec
     )
+
+    sign_forms(
+        observer_form_generator,
+        form=form,
+        date=date,
+        output_folder=output_folder,
+        signature_folder=signature_folder,
+        email_record=email_record,
+    )
+
+
+def sign_forms(
+    observer_form_generator: typing.Generator[FormRecord, None, None],
+    form: FORM_OPTIONS,
+    date: datetime,
+    output_folder: str = ".",
+    signature_folder: str = ".",
+    email_record: None | str = None,
+):
+    """
+    Create a bunch of PDFs automatically using an observer_form_record_generator
+
+    :param observer_form_generator: a generator yielding the FormRecords to use to create the Form
+    :param form: which FORM to use. e.g. "214-a"
+    :param date: today's date (or the date you want for 'today's date' on the form
+    :param output_folder: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
+    :param signature_folder: the subfolder of "signatures" where the signatures live
+    :param email_record: the email record file in the 'email_records' directory
+    :return:
+    """
+    log_summary.set_log(
+        os.path.join(path_utils.get_output_folder(), output_folder, f"log.txt")
+    )
+
+    form_locations = get_form_config(form)
 
     if email_record is not None:
         with open(path_utils.get_email_record_file(email_record), "r") as jf:
@@ -212,7 +242,7 @@ def sign_forms(
     default=None,
     help="the email record file (who to send PDFs to) in the 'email_records' directory (default=None)",
 )
-def run_sign_forms(
+def run_sign_forms_using_spec(
     data: str,
     config: str,
     form: str,
@@ -229,7 +259,7 @@ def run_sign_forms(
     )
     if form in typing.get_args(FORM_OPTIONS):
         form = typing.cast(FORM_OPTIONS, form)
-        sign_forms(
+        sign_forms_using_spec(
             data=data,
             config=config,
             form=form,
