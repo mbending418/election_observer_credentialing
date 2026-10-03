@@ -226,7 +226,7 @@ def notice_record_generator(
     """
     takes in some generator of form data for individual observers
     and collects them by Notice Form to put them all on the proper forms
-    Used to Generate Form B Series of Forms where you have multiple observers per form
+    Used to Generate Form A Series of Forms where you have multiple observers per form
 
     :param individual_observer_data: a generator which yields the individual form record for each observer
     :return: FormRecord representing the Form information for One Form (B Form)
@@ -313,3 +313,94 @@ def notice_record_generator(
 
     for notice_record in notice_records:
         yield notice_record
+
+
+def certificate_record_generator(
+    individual_observer_data: Generator[FormRecord, None, None],
+) -> Generator[FormRecord, None, None]:
+    """
+    takes in some generator of form data for individual observers
+    and collects them by Certificate Form to put them all on the proper forms
+    Used to Generate Form B Series of Forms where each form is all the County info for One observer
+
+    :param individual_observer_data: a generator which yields the individual form record for each observer
+    :return: FormRecord representing the Form information for One Form (B Form)
+    """
+    certificate_records: list[FormRecord] = []
+    for index, form_record in enumerate(individual_observer_data):
+        if form_record.observers is None or len(form_record.observers) != 1:
+            log_error.log(
+                f"RECORD ERROR at row '{index}' | Required to have exactly one observer per FormRecord: {form_record}",
+            )
+            continue
+        try:
+            # look to see if there's another certificate record that matches
+            # the appointment field and signatures field and has the same observer name/address
+            # for the current form_record
+            # if found, then add this observer's info to the old notice_record
+            # otherwise make a new notice record
+            found_certificate_record: None | FormRecord = None
+            for certificate_record in certificate_records:
+                if (
+                    certificate_record.appointment == form_record.appointment
+                    and certificate_record.signatures == form_record.signatures
+                    and certificate_record.observers[0].name
+                    == form_record.observers[0].name
+                    and certificate_record.observers[0].address
+                    == form_record.observers[0].address
+                    and certificate_record.observers[0].amended
+                    == form_record.observers[0].amended
+                ):
+                    found_certificate_record = certificate_record
+                    break  # break when the certificate record is found
+            if found_certificate_record is None:
+                # if no other certificate records match the info for this observer
+                # make a new certificate record
+                certificate_records.append(
+                    FormRecord(
+                        signature_option=form_record.signature_option,
+                        appointment=form_record.appointment,
+                        signatures=form_record.signatures,
+                        observers=[form_record.observers[0]],
+                    )
+                )
+            else:
+                # for each precinct_record, see if the city matches any
+                # of the precinct_records of the current observer
+                # if so, add their cities/precincts to the current_observer precinct_record
+                # otherwise add the precinct_record wholesale
+                found_observer_record: ObserverRecord = (
+                    found_certificate_record.observers[0]
+                )
+                if form_record.observers[0].precinct_records is None:
+                    pass  # no need to add this precinct record since it adds no new info
+                elif found_observer_record.precinct_records is None:
+                    found_observer_record.precinct_records = form_record.observers[
+                        0
+                    ].precinct_records
+                else:
+                    found_precinct_record: None | ObserverPrecinctRecord = None
+                    if found_observer_record.precinct_records is not None:
+                        for precinct_record in found_observer_record.precinct_records:
+                            if (
+                                precinct_record.city
+                                == form_record.observers[0].precinct_records[0].city
+                            ):
+                                found_precinct_record = precinct_record
+                                break  # break when the precinct_record is found
+
+                    if found_precinct_record is None:
+                        form_record.observers[
+                            0
+                        ].precinct_records += form_record.observers[0].precinct_records
+                    else:
+                        found_precinct_record.precincts += (
+                            form_record.observers[0].precinct_records[0].precincts
+                        )
+        except ValidationError as e:
+            log_error.log(
+                f"PYDANTIC VALIDATION ERROR at row '{index} | {e} \n {traceback.format_exc()}",
+            )
+
+    for certificate_record in certificate_records:
+        yield certificate_record

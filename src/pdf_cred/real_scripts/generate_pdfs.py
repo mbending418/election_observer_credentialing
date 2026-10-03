@@ -24,6 +24,7 @@ from pdf_cred.datatypes.typing import FORM_OPTIONS
 from pdf_cred.form_signers import FormASigner, FormBSigner
 from pdf_cred.data_preprocessing import (
     observer_form_record_generator,
+    certificate_record_generator,
     notice_record_generator,
 )
 from pdf_cred.utils.logging import log_summary
@@ -153,7 +154,7 @@ def sign_forms(
                 date_today=date.date().strftime("%m/%d/%Y"), output_file=output_file
             )
     elif isinstance(form_locations, ObserverFormBLocations):
-        for observer_record in observer_form_generator:
+        for observer_record in certificate_record_generator(observer_form_generator):
             if observer_record.signature_option == "central_committee":
                 if not isinstance(
                     observer_record.signatures, CentralCommitteeSignaturesRecord
