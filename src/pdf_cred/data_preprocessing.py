@@ -390,9 +390,9 @@ def certificate_record_generator(
                                 break  # break when the precinct_record is found
 
                     if found_precinct_record is None:
-                        form_record.observers[
+                        found_observer_record.precinct_records += form_record.observers[
                             0
-                        ].precinct_records += form_record.observers[0].precinct_records
+                        ].precinct_records
                     else:
                         found_precinct_record.precincts += (
                             form_record.observers[0].precinct_records[0].precincts
