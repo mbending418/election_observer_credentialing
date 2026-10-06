@@ -25,8 +25,6 @@ from pdf_cred.datatypes.record_definitions import (
     BallotCommitteeSignatureRecord,
 )
 
-DATE_OF_ELECTION_DEFAULT = "11/03/2026"
-
 
 def observer_form_record_generator(
     df: pd.DataFrame,

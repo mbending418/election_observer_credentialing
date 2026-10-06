@@ -9,6 +9,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+DATE_OF_ELECTION_DEFAULT = "11/03/2026"
+
 
 class ObserverPrecinctRecord(BaseModel):
     """
@@ -47,12 +49,12 @@ class AppointmentRecord(BaseModel):
     AppointmentRecord
     Attributes:
         county: (str) name of county to appoint the observer(s) to
-        date_election: (str) date of the election (MM/DD/YYYY)
+        date_election: (str) date of the election (MM/DD/YYYY) [default = 11/03/2026]
         name_of_contest: (None | str) optional name of contest
     """
 
     county: str
-    date_election: str
+    date_election: None | str = DATE_OF_ELECTION_DEFAULT
     name_of_contest: None | str = Field(default=None)
 
 

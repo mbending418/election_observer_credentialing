@@ -90,7 +90,9 @@ class FormRecord(BaseModel):
             raise TypeError(
                 f"county is too long: actual='{self.appointment.county}', expected len<={spec.county}"
             )
-        if len(self.appointment.date_election) > spec.date_of_election:
+        if (self.appointment.date_election is not None) and (
+            len(self.appointment.date_election) > spec.date_of_election
+        ):
             raise LineLengthExceededError(
                 f"date_election is too long: actual='{self.appointment.date_election}', expected len<={spec.date_of_election}"
             )

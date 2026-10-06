@@ -6,8 +6,6 @@ File for Data Models which load Config Specification Files
 
 from pydantic import BaseModel, Field
 
-DATE_OF_ELECTION_DEFAULT = "11/03/2026"
-
 
 class ObserverCSVSpec(BaseModel):
     """
@@ -46,7 +44,7 @@ class ObserverCSVSpec(BaseModel):
         email_key: (optional) the column name for the email of the observer
     """
 
-    date_of_election: str = Field(default=DATE_OF_ELECTION_DEFAULT)
+    date_of_election: None | str = Field(default=None)
 
     signature_option_key: str
     observer_name_key: str
