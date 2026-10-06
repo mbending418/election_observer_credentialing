@@ -821,16 +821,13 @@ class FormBSigner(FormSignerBase):
                 raise ValueError(
                     f"Form {self.form_locations.form_name} requires 'precinct' but isn't present for observer: {self.form_record.observers[0].name}"
                 )
-            if (
-                len(self.form_record.observers[0].precinct_records) > 1
-                or len(self.form_record.observers[0].precinct_records[0].precincts) > 1
-            ):
-                raise ValueError(
-                    f"Form {self.form_locations.form_name} requires ONE 'precinct' but multiple were found for: {self.form_record.observers[0].name}"
-                )
+            precinct_strings = [
+                f"{precinct_record.city} {', '.join(precinct_record.precincts)}"
+                for precinct_record in self.form_record.observers[0].precinct_records
+            ]
             text_writer.append(
                 pos=self.form_locations.observer_authorization.precinct,
-                text=f"{self.form_record.observers[0].precinct_records[0].city} {self.form_record.observers[0].precinct_records[0].precincts[0]}",
+                text=f"{'| '.join(precinct_strings)}",
                 font=self.font,
             )
         # Add text for "Date of Election"
