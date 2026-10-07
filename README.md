@@ -396,7 +396,7 @@ poetry run send_emails -o output -l login -t template
     "login" is the JSON file you created for Step 2
     "template" is the JSON file you created for Step 3
     
-    By default this script runs as a "dry run". Add "-a True" to actually send emails.
+    By default this script runs as a "dry run". Add "-a" to actually send emails.
 
 Additionally, if you want to do a test email before sending the entire batch.
 Add a file called `test.json` to the output folder 
