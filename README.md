@@ -75,103 +75,133 @@ The CSV should have the following information for each observer:
 
 #### Signature Option
 
-&emsp;Must be one of:  "central_committee", "candidates", "ballot_committee", "single_candidate"
+    Must be one of:  "central_committee", "candidates", "ballot_committee", "single_candidate"
 
-&emsp;Description: Which signature block to use on the form
+    Description: Which signature block to use on the form
 
 #### Observer Name
 
-&emsp;Description: The name of the observer
+    Description: The name of the observer
 
 #### Observer Address
 
-&emsp;Description: The address of the observer
+    Description: The address of the observer
 
-#### Observer Address Line 2 (if needed)
+#### Observer Address Line 2
 
-&emsp;Special Instructions: leaving this blank will put the address on one line 
+    Special Instructions: leaving this blank will put the address on one line 
 
-&emsp;Description: The second line of the address of the observer
+    Description: The second line of the address of the observer
 
 #### County Name
 
-&emsp;Description: The name of the county they are being appointed to observe at
+    Description: The name of the county they are being appointed to observe at
 
-#### Precinct City (only required for Forms 215-A or 215-B)
+#### Precinct City
+    
+    (only required for Forms 215-A or 215-B)
 
-&emsp;Description: The name of the City where the Precinct they're observing is at
+    Description: The name of the City where the Precinct they're observing is at
 
-#### Precinct Name (only required for Forms 215-A or 215-B)
+#### Precinct Name
 
-&emsp;Special Instructions: Some cities have just a single Precinct and thus the Precinct Designations are just the city. In that case put "all" in this field.
+    (only required for Forms 215-A or 215-B)
 
-&emsp;Description: The precinct designation within the city (e.g. 5A or 3B)
+    Special Instructions: Some cities have just a single Precinct and thus the Precinct Designations are just the city. In that case put "all" in this field.
 
-#### Date of Observation (only required for Forms 214-A or 216-A)
+    Description: The precinct designation within the city (e.g. 5A or 3B)
 
-&emsp;Description: The Date the person will be observing
+#### Date of Observation
 
-#### Date of Observation End (only required for Forms 214-A or 216-A and even then only if they're observing for multiple dates)
+    (only required for Forms 214-A or 216-A)
 
-&emsp;Description: The End Date for the person's observation
+    Description: The Date the person will be observing
 
-#### Amended Checkbox (only used on Forms 214-A, 215-A, 216-A, 217-A, 218-A, or 219-A)
+#### Date of Observation End 
 
-&emsp;Special Instructions: Must be one of: "Yes", "No"
+    (only required for Forms 214-A or 216-A and even then only if they're observing for multiple dates)
 
-&emsp;Default if Blank: "No"
+    Description: The End Date for the person's observation
 
-&emsp;Description: Whether to check the "Amended" Checkbox
+#### Amended Checkbox 
 
-#### Name of Contest (only required on Forms 218-A or 218-B )
+    (only used on Forms 214-A, 215-A, 216-A, 217-A, 218-A, or 219-A)
 
-&emsp;Description: The name of the contest (e.g. "Ohio Gubernatorial Race 2026)
+    Special Instructions: Must be one of: "Yes", "No"
 
-#### Central Committee Signatures (only used if "Signature Option"="central_committee")
+    Default if Blank or Unspecified: "No"
 
-&emsp;Special Instructions: Should be two columns, one with the Chair's Signature, one with the Secretary's
+    Description: Whether to check the "Amended" Checkbox
 
-&emsp;Description: The name of the files storing the signatures
+#### Name of Contest
 
-#### County or State Credentialing Body (only used if "Signature Option"="central_committee")
+    (only required on Forms 218-A or 218-B )
 
-&emsp;Description: Which State or County Party is the Credentialing body
+    Description: The name of the contest (e.g. "Ohio Gubernatorial Race 2026)
 
-#### Party Name (only used if "Signature Option"="central_committee")
+#### Central Committee Signatures
 
-&emsp;Description: The Political Party doing the appointing (e.g. Democratic)
+    (only used if "Signature Option"="central_committee")
 
-#### Candidate Signatures (only used if "Signature Option"="candidates" or "single_candidate")
+    Special Instructions: Should be two columns, one with the Chair's Signature, one with the Secretary's
 
-&emsp;Special Instructions: Should be one column per candidate
+    Description: The name of the files storing the signatures
 
-&emsp;Description: The name of the files storing the signatures
+#### County or State Credentialing Body
 
-#### Ballot Committee Signatures (only used if "Signature Option"="ballot_committee")
+    (only used if "Signature Option"="central_committee")
 
-&emsp;Special Instructions: Should be one column per signature
+    Description: Which State or County Party is the Credentialing body
 
-&emsp;Description: The name of the files storing the signatures
+#### Party Name
 
-#### Stance (only used if "Signature Option"="ballot_committee")
+    (only used if "Signature Option"="central_committee")
 
-&emsp;Special Instructions: Must be one of "Supporting" or "Opposing"
+    Description: The Political Party doing the appointing (e.g. Democratic)
 
-&emsp;Description: Whether the Ballot Committee Supports or Opposes the Ballot Issue
+#### Candidate Signatures
 
-#### Ballot Issue Name (only used if "Signature Option"="ballot_committee")
+    (only used if "Signature Option"="candidates" or "single_candidate")
 
-&emsp;Description: Name of the Ballot Issue
+    Special Instructions: Should be one column per candidate
 
-#### Ballot Committee Name (only used if "Signature Option"="ballot_committee")
+    Description: The name of the files storing the signatures
 
-&emsp;Description: Name of the Ballot Committee
+#### Ballot Committee Signatures
 
-#### Observer Email (only used for the "B" series of Forms)
+    (only used if "Signature Option"="ballot_committee")
 
-&emsp;Special Instructions: Optional unless you want to Email the Observer
+    Special Instructions: Should be one column per signature
 
-&emsp;Description: The Email of the Observer
+    Description: The name of the files storing the signatures
+
+#### Stance
+
+    (only used if "Signature Option"="ballot_committee")
+
+    Special Instructions: Must be one of "Supporting" or "Opposing"
+
+    Description: Whether the Ballot Committee Supports or Opposes the Ballot Issue
+
+#### Ballot Issue Name
+
+    (only used if "Signature Option"="ballot_committee")
+
+    Description: Name of the Ballot Issue
+
+#### Ballot Committee Name
+
+    (only used if "Signature Option"="ballot_committee")
+
+    Description: Name of the Ballot Committee
+
+#### Observer Email
+
+    (only used for the "B" series of Forms)
+
+    Special Instructions: Optional unless you want to Email the Observer
+
+    Description: The Email of the Observer
 
 ---
 ### Step 2: Create the Observer CSV Spec JSON config file
@@ -195,6 +225,22 @@ Put all Signatures somewhere in the "resoures/signatures" folder or in a subfold
 Save this JSON file somewhere in the "resources/email_records" folder or in a subfolder.
 
 This file keeps a record of each county and the email for the BOE for that county.
+
+This file should be formated like this:
+```JSON
+{
+  "email_records": [
+    {
+      "county": "Adams",
+      "email": "michael.a.bending@gmail.com"
+    },
+    {
+      "county": "Allen",
+      "email": "michael.a.bending@gmail.com"
+    }
+  ]
+}
+```
 
 See "resources/email_records/dummy_email_addresses.json" for an example. You can copy this file and replace all the placeholder emails with the real emails. Please do not actually use this file. It will send me 88 emails and I will be sad at you.
 
@@ -255,6 +301,22 @@ Where "Candidates/Candidate_i.png" is the path to the ith Candidate to sign the 
 Save this JSON file somewhere in the "resources/email_records" folder or in a subfolder.
 
 This file keeps a record of each county and the email for the BOE for that county.
+
+This file should be formated like this:
+```JSON
+{
+  "email_records": [
+    {
+      "county": "Adams",
+      "email": "michael.a.bending@gmail.com"
+    },
+    {
+      "county": "Allen",
+      "email": "michael.a.bending@gmail.com"
+    }
+  ]
+}
+```
 
 See "resources/email_records/dummy_email_addresses.json" for an example. You can copy this file and replace all the placeholder emails with the real emails. Please do not actually use this file. It will send me 88 emails and I will be sad at you.
 
