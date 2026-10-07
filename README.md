@@ -19,6 +19,8 @@ venv/Scripts/pip install .
 ---
 # Run Demos    
 
+## Demo Making some PDFs using code
+
 Using Poetry
 ```commandline
 poetry run pdf_generation_demo
@@ -33,6 +35,18 @@ venv/Scripts/pdf_generation_demo
 ```commandline
 venv/Scripts/pdf_from_csv_demo
 ```
+
+## Demo Making PDFs from a .CSV
+Using Poetry
+```commandline
+poetry run generate_pdfs -d test_default.csv -f 214-a
+```
+
+Using the venv you set up earlier
+```commandline
+venv/Scripts/generate_pdfs -d test_default.csv -f 214-a
+```
+
 ---
 # Run Scripts
 Use the flag "--help" to get the options for the script
@@ -204,15 +218,15 @@ The CSV should have the following information for each observer:
     Description: The Email of the Observer
 
 ---
-### Step 2: Create the Observer CSV Spec JSON config file
+### Step 2: Create the Observer CSV Spec JSON config file OR use the default (recommended)
 
-Save this JSON file somewhere in the "resources/csv_configs" folder or in a subfolder
+By default, the script will use `resoureces/csv_configs/default.json` as the Observer CSV Spec. If your column names match the names in Step 1, then you can use this spec.
 
-This file tells the python code how to match the headers in the Observer CSV to the internal datastructures used in the code
+If you want to use a different spec save it as a JSON file somewhere in the `resources/csv_configs` folder or in a subfolder.
 
-See "resources/csv_configs/SpecFormADemo.json" as an example
+The Spec is a file that tells the python code how to match the headers in the Observer CSV to the internal datastructures used in the code.
 
-See the ObserverCSVSpec Class in "src/pdf_cred/datatypes/config_specs.py" for a full list of available keys
+See `resources/csv_configs/default.json` as an example.
 
 ---
 ### Step 3: Collect Signatures
