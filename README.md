@@ -42,12 +42,18 @@ Using Poetry
 poetry run generate_pdfs --help
 ```
 ```commandline
+poetry run generate_pdfs_from_lbj --help
+```
+```commandline
 poetry run send_emails --help
 ```
     
 Using the venv you set up earlier
 ```commandline
 venv/Scripts/generate_pdfs --help
+```
+```commandline
+venv/Scripts/generate_pdfs_from_lbj --help
 ```
 ```commandline
 venv/Scripts/send_emails --help
@@ -206,6 +212,66 @@ poetry run generate_pdfs -d data_file -c config -f form -o output -s signatures 
         <email_record> is the JSON file you set up in Step 4
 
 ---
+## Generate PDFs from LBJ Export
+
+### Step 1: Export Election Observers from LBJ
+
+The export button in LBJ is hidden unless you have the right permissions. Once you find the button, export it and download the .CSV file.
+
+---
+### Step 2: Add "Credentialing Authority" and "Amended" columns to LBJ Export
+
+For each observer in the exported .CSV File add the column "Credentialing Authority" to indicate who is Credentialing this observer
+    
+    If it's the state party put: "state_party"
+    If it's the county party put: "central_committee"
+    If it's a selection of 5 candidates put: "candidates"
+
+If you want to check the "Amended" checkbox for a particular observer, add a column called "Amended". Then make sure every observer you want the checkbox checked for has that column set to "Yes" or "True"
+
+---
+### Step 3: Collect Signatures
+
+Put all Signatures somewhere in the "resoures/signatures" folder or in a subfolder. Supported file types: ".jpg" and ".png". Other file types may also be supported but haven't been tested.
+
+If you want to use the Candidates Signature Block for any of these ("Credentialing Authority" = "candidates") put a file called "candidates.json" in the signatures folder/subfolder you are using set up as the following:
+
+```JSON
+{
+    "signatures": [
+        "Candidates/Candidate_1.png",
+        "Candidates/Candidate_2.png",
+        "Candidates/Candidate_3.png",
+        "Candidates/Candidate_4.png",
+        "Candidates/Candidate_5.png"
+    ]
+}
+```
+Where "Candidates/Candidate_i.png" is the path to the ith Candidate to sign the form
+
+---
+### Step 4: Set up the County Email Record JSON Config File
+
+Save this JSON file somewhere in the "resources/email_records" folder or in a subfolder.
+
+This file keeps a record of each county and the email for the BOE for that county.
+
+See "resources/email_records/dummy_email_addresses.json" for an example. You can copy this file and replace all the placeholder emails with the real emails. Please do not actually use this file. It will send me 88 emails and I will be sad at you.
+
+---
+### Step 5: Run the Script
+```commandline
+poetry run generate_pdfs_from_lbj -d lbj_data -f form -o output -s signatures -e email_record
+```
+    where:
+        <lbj_data> is the Augmented LBJ Export you made in Step 2
+        <form> is the name of the form you want to use (e.g. 214-a)
+        <output> is the folder in "output" where the output should be saved
+        <signatures> is the folder in "resources/signatures" where the signatures live (from Step 3)
+        <email_record> is the JSON file you set up in Step 4
+
+---
+
 ## Send Emails
 
 ### Step 1: Set up App Password
