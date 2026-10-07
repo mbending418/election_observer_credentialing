@@ -42,4 +42,5 @@ addopts = [
 pdf_generation_demo = "pdf_cred.demo_scripts.pdf_generation:run_sign_pdf"
 pdf_from_csv_demo = "pdf_cred.demo_scripts.generate_pdf_from_csv:run_csv_sign"
 generate_pdfs = "pdf_cred.real_scripts.generate_pdfs:run_sign_forms_using_spec"
+generate_pdfs_from_lbj = "pdf_cred.real_scripts.generate_pdfs:run_sign_forms_using_lbj"
 send_emails = "pdf_cred.real_scripts.send_emails:run_send_emails"

@@ -20,6 +20,7 @@ from pdf_cred.datatypes.field_locations import (
 from pdf_cred.datatypes.email import CountyEmailRecordCollection
 from pdf_cred.datatypes.record_definitions import CentralCommitteeSignaturesRecord
 from pdf_cred.datatypes.compound_records import FormRecord
+from pdf_cred.datatypes.lbj_records import LBJObserverRecord
 from pdf_cred.datatypes.typing import FORM_OPTIONS
 from pdf_cred.form_signers import FormASigner, FormBSigner
 from pdf_cred.data_preprocessing import (
@@ -42,8 +43,7 @@ def sign_forms_using_spec(
     email_record: None | str = None,
 ):
     """
-    Load a CSV and then use the notice_form_record_generator data generator
-    to generate a bunch of PDFs automatically
+    Load a CSV and then Create a bunch of PDFs automatically using an observer_form_record_generator
 
     :param data: the CSV of observers the CSV of observers in the 'data' folder
     :param config: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
@@ -77,6 +77,50 @@ def sign_forms_using_spec(
 
     sign_forms(
         observer_form_generator,
+        form=form,
+        date=date,
+        output_folder=output_folder,
+        signature_folder=signature_folder,
+        email_record=email_record,
+    )
+
+
+def sign_forms_using_lbj_export(
+    lbj_data: str,
+    form: FORM_OPTIONS,
+    date: datetime,
+    output_folder: str = ".",
+    signature_folder: str = ".",
+    email_record: None | str = None,
+):
+    """
+    Load an LBJ Export and then Create a bunch of PDFs automatically using an observer_form_record_generator
+
+    :param lbj_data:  The LBJ export augmented with "Credential Authority", and "Amended"
+    :param form: which FORM to use. e.g. "214-a"
+    :param date: today's date (or the date you want for 'today's date' on the form
+    :param output_folder: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
+    :param signature_folder: the subfolder of "signatures" where the signatures live
+    :param email_record: the email record file in the 'email_records' directory
+    :return:
+    """
+
+    output_config_folder = os.path.join(
+        path_utils.get_output_folder(), output_folder, "configs"
+    )
+    os.makedirs(output_config_folder, exist_ok=True)
+
+    shutil.copyfile(
+        path_utils.get_data_file(lbj_data),
+        os.path.join(output_config_folder, "lbj_data.csv"),
+    )
+
+    observer_form_generator = LBJObserverRecord.form_generator_from_csv(
+        csv_file=path_utils.get_data_file(lbj_data), signatures_folder=signature_folder
+    )
+
+    sign_forms(
+        observer_form_generator=observer_form_generator,
         form=form,
         date=date,
         output_folder=output_folder,
@@ -263,6 +307,85 @@ def run_sign_forms_using_spec(
         sign_forms_using_spec(
             data=data,
             config=config,
+            form=form,
+            date=date,
+            output_folder=output_folder,
+            signature_folder=signature_folder,
+            email_record=email_record,
+        )
+    else:
+        raise TypeError(f"Unknown Form Type: {form}")
+
+
+@click.command()
+@click.option(
+    "--lbj_data",
+    "-d",
+    "lbj_data",
+    type=str,
+    help='The LBJ export in the "data" folder augmented with "Credential Authority", and "Amended"',
+    required=True,
+)
+@click.option(
+    "--form",
+    "-f",
+    "form",
+    type=str,
+    help="which FORM to use. e.g. 214-a",
+    required=True,
+)
+@click.option(
+    "--today_date",
+    "-t",
+    "date",
+    type=click.DateTime(formats=["%m/%d/%Y"]),
+    default=datetime.today(),
+    help="What you want on the 'Today's Date' Line (default=today's date)",
+)
+@click.option(
+    "--output",
+    "-o",
+    "output_folder",
+    type=str,
+    default=".",
+    help="the folder in 'output' to save the output (default='.')",
+)
+@click.option(
+    "--signatures",
+    "-s",
+    "signature_folder",
+    type=str,
+    default=".",
+    help='the subfolder of "signatures" where the signatures live (default=".")',
+)
+@click.option(
+    "--email_record",
+    "-e",
+    "email_record",
+    type=str,
+    default=None,
+    help="the email record file (who to send PDFs to) in the 'email_records' directory (default=None)",
+)
+def run_sign_forms_using_lbj(
+    lbj_data: str,
+    form: str,
+    date: datetime,
+    output_folder: str,
+    signature_folder: str,
+    email_record: None | str,
+):
+    """
+    click command line utility to sign the form using LBJ export
+
+    The LBJ Export needs to be augmented with "Credential Authority", and "Amended"
+    """
+    os.makedirs(
+        os.path.join(path_utils.get_output_folder(), output_folder), exist_ok=True
+    )
+    if form in typing.get_args(FORM_OPTIONS):
+        form = typing.cast(FORM_OPTIONS, form)
+        sign_forms_using_lbj_export(
+            lbj_data=lbj_data,
             form=form,
             date=date,
             output_folder=output_folder,

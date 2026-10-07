@@ -1,0 +1,120 @@
+import os
+import json
+from pydantic import BaseModel, Field
+from datetime import date
+from typing import Self, Literal, Generator
+import pandas as pd
+
+from pdf_cred.utils.path import path_utils
+from pdf_cred.datatypes.typing import SIGN_OPTIONS
+from pdf_cred.datatypes.record_definitions import (
+    ObserverPrecinctRecord,
+    ObserverRecord,
+    AppointmentRecord,
+    SignatureRecord,
+    CentralCommitteeSignaturesRecord,
+    CandidateSignatureRecord,
+)
+from pdf_cred.datatypes.compound_records import FormRecord
+
+
+def get_precinct_code(precinct_string: str) -> str:
+    return precinct_string.split("(")[1].split(")")[0]
+
+
+class LBJObserverRecord(BaseModel):
+    van_id: int
+    first_name: str
+    last_name: str
+    address: str
+    assignment_county: str
+    precincts: list[str]
+    date: date
+    email: str
+    cred_auth: SIGN_OPTIONS | Literal["state_party"]
+    amended: bool = Field(default=False)
+    candidate_signature_config: None | str = Field(default=None)
+
+    def create_form_record(self) -> FormRecord:
+        signature_option: SIGN_OPTIONS = (
+            "central_committee" if self.cred_auth == "state_party" else self.cred_auth
+        )
+        if self.cred_auth == "state_party":
+            signatures: SignatureRecord = CentralCommitteeSignaturesRecord(
+                signatures=["State/State.chair.png", "State/State.secretary.png"],
+                county_or_state_name="Ohio",
+                party_name="Democratic",
+            )
+        elif self.cred_auth == "central_committee":
+            signatures = CentralCommitteeSignaturesRecord(
+                signatures=[
+                    f"{self.assignment_county}/{self.assignment_county}.chair.png",
+                    f"{self.assignment_county}/{self.assignment_county}.secretary.png",
+                ],
+                county_or_state_name=self.assignment_county,
+                party_name="Democratic",
+            )
+        elif self.cred_auth == "candidates":
+            if self.candidate_signature_config is None:
+                raise ValueError(
+                    "'candidate_signature_config' is required for cred_auth='candidate_signatures'"
+                )
+            with open(self.candidate_signature_config, "r") as jf:
+                signatures = CandidateSignatureRecord(**json.load(jf))
+        elif self.cred_auth == "ballot_committee":
+            raise NotImplementedError("Credential Authority= ballot_committee")
+        elif self.cred_auth == "single_candidate":
+            raise NotImplementedError("Credential Authority= signature_candidate")
+        else:
+            raise ValueError(f"Unknown Credential Authority: {self.cred_auth}")
+
+        appointment = AppointmentRecord(county=self.assignment_county)
+
+        precinct = ObserverPrecinctRecord(
+            city="", precincts=[get_precinct_code(p) for p in self.precincts]
+        )
+        observer = ObserverRecord(
+            name=f"{self.first_name} {self.last_name}",
+            address=self.address,
+            precinct_records=[precinct],
+            date_observation=self.date.strftime("%m/%d/%Y"),
+            amended=self.amended,
+            email=self.email,
+        )
+        form_record = FormRecord(
+            signature_option=signature_option,
+            appointment=appointment,
+            signatures=signatures,
+            observers=[observer],
+        )
+        return form_record
+
+    @classmethod
+    def load_lbj_export(cls, csv_file: str, signatures_folder: str) -> list[Self]:
+        df = pd.read_csv(csv_file)
+        records: list[Self] = []
+        for _, row in df.iterrows():
+            record = cls(
+                van_id=row["VAN ID"],
+                first_name=row["First Name"],
+                last_name=row["Last Name"],
+                address=row["Address"],
+                assignment_county=row["Assignment County"],
+                precincts=row["Precinct"].split(","),
+                date=row["Date"],
+                email=row["Email"],
+                cred_auth=row["Credential Authority"],
+                amended=False if "Amended" not in row else row["Amended"],
+                candidate_signature_config=path_utils.get_signature_file(
+                    os.path.join(signatures_folder, "candidates.json")
+                ),
+            )
+            records.append(record)
+        return records
+
+    @classmethod
+    def form_generator_from_csv(
+        cls, csv_file: str, signatures_folder: str
+    ) -> Generator[FormRecord, None, None]:
+        for record in cls.load_lbj_export(csv_file, signatures_folder):
+            yield record.create_form_record()
