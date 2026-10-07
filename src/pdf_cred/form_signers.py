@@ -484,6 +484,7 @@ class FormASigner(FormSignerBase):
                             name=observer_record.name,
                             address=observer_record.address,
                             precinct_records=[individual_precinct_record],
+                            date_observation=observer_record.date_observation,
                             amended=observer_record.amended,
                         )
 
