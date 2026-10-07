@@ -191,7 +191,7 @@ The CSV should have the following information for each observer:
 
 #### Ballot Committee Name
 
-    (only used if "Signature Option"="ballot_committee")
+    (only used if "Signature Option"="ballot_committee" and even then only if applicable)
 
     Description: Name of the Ballot Committee
 
