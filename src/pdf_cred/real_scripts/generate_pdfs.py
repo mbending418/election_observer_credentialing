@@ -35,9 +35,9 @@ from pdf_cred.utils.form_configs import get_form_config
 
 def sign_forms_using_spec(
     data: str,
-    config: str,
-    form: FORM_OPTIONS,
-    date: datetime,
+    config: str = "default.json",
+    form: FORM_OPTIONS = "214-a",
+    date: datetime = datetime.today(),
     output_folder: str = ".",
     signature_folder: str = ".",
     email_record: None | str = None,
@@ -46,12 +46,12 @@ def sign_forms_using_spec(
     Load a CSV and then Create a bunch of PDFs automatically using an observer_form_record_generator
 
     :param data: the CSV of observers the CSV of observers in the 'data' folder
-    :param config: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
-    :param form: which FORM to use. e.g. "214-a"
-    :param date: today's date (or the date you want for 'today's date' on the form
-    :param output_folder: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
-    :param signature_folder: the subfolder of "signatures" where the signatures live
-    :param email_record: the email record file in the 'email_records' directory
+    :param config: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder (default: default.json)
+    :param form: which FORM to use. e.g. "214-a" (default: 214-a)
+    :param date: The date you want for 'today's date' on the form (default: today's date)
+    :param output_folder: the folder in 'output' to save the output (default='.')
+    :param signature_folder: the subfolder of "signatures" where the signatures live (default=".")
+    :param email_record: the email record file in the 'email_records' directory (default=None)
     :return:
     """
 
@@ -87,8 +87,8 @@ def sign_forms_using_spec(
 
 def sign_forms_using_lbj_export(
     lbj_data: str,
-    form: FORM_OPTIONS,
-    date: datetime,
+    form: FORM_OPTIONS = "214-a",
+    date: datetime = datetime.today(),
     output_folder: str = ".",
     signature_folder: str = ".",
     email_record: None | str = None,
@@ -97,11 +97,11 @@ def sign_forms_using_lbj_export(
     Load an LBJ Export and then Create a bunch of PDFs automatically using an observer_form_record_generator
 
     :param lbj_data:  The LBJ export augmented with "Credential Authority", and "Amended"
-    :param form: which FORM to use. e.g. "214-a"
-    :param date: today's date (or the date you want for 'today's date' on the form
-    :param output_folder: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
-    :param signature_folder: the subfolder of "signatures" where the signatures live
-    :param email_record: the email record file in the 'email_records' directory
+    :param form: which FORM to use. e.g. "214-a" (default: 214-a)
+    :param date: The date you want for 'today's date' on the form (default: today's date)
+    :param output_folder: the folder in 'output' to save the output (default='.')
+    :param signature_folder: the subfolder of "signatures" where the signatures live (default=".")
+    :param email_record: the email record file in the 'email_records' directory (default=None)
     :return:
     """
 
@@ -131,8 +131,8 @@ def sign_forms_using_lbj_export(
 
 def sign_forms(
     observer_form_generator: typing.Generator[FormRecord, None, None],
-    form: FORM_OPTIONS,
-    date: datetime,
+    form: FORM_OPTIONS = "214-a",
+    date: datetime = datetime.today(),
     output_folder: str = ".",
     signature_folder: str = ".",
     email_record: None | str = None,
@@ -141,11 +141,11 @@ def sign_forms(
     Create a bunch of PDFs automatically using an observer_form_record_generator
 
     :param observer_form_generator: a generator yielding the FormRecords to use to create the Form
-    :param form: which FORM to use. e.g. "214-a"
-    :param date: today's date (or the date you want for 'today's date' on the form
-    :param output_folder: the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder
-    :param signature_folder: the subfolder of "signatures" where the signatures live
-    :param email_record: the email record file in the 'email_records' directory
+    :param form: which FORM to use. e.g. "214-a" (default: 214-a)
+    :param date: The date you want for 'today's date' on the form (default: today's date)
+    :param output_folder: the folder in 'output' to save the output (default='.')
+    :param signature_folder: the subfolder of "signatures" where the signatures live (default=".")
+    :param email_record: the email record file in the 'email_records' directory (default=None)
     :return:
     """
     log_summary.set_log(
@@ -244,8 +244,8 @@ def sign_forms(
     "-c",
     "config",
     type=str,
-    help="the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder",
-    required=True,
+    help="the JSON representing the 'ObserverCSVSpec' in the 'csv_configs' folder (default= default.json)",
+    default="default.json",
 )
 @click.option(
     "--form",
@@ -253,7 +253,7 @@ def sign_forms(
     "form",
     type=str,
     help="which FORM to use. e.g. 214-a",
-    required=True,
+    default="214-a",
 )
 @click.option(
     "--today_date",
@@ -332,7 +332,7 @@ def run_sign_forms_using_spec(
     "form",
     type=str,
     help="which FORM to use. e.g. 214-a",
-    required=True,
+    default="214-a",
 )
 @click.option(
     "--today_date",
