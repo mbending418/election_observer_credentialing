@@ -73,6 +73,19 @@ venv/Scripts/generate_pdfs_from_lbj --help
 venv/Scripts/send_emails --help
 ```
 ---
+# Warning about Line Lengths while Generating PDFs
+
+In order to account for the Line Lengths on the forms, before generating a PDF the code checks the string lengths of various fields.
+
+If it thinks there may be a field that is too big it throws a `LineLengthExceededError`.
+
+The code is somewhat conservative, so if you encounter this kind of error, you can manually change the allowed lengths by changing fields in `resources/line_length_configs/default.json` but be warned: This may cause stuff to go off the edge of the page so be careful and check to make sure you didn't generate any bad PDFs.
+
+You can also split the address into two lines if it's the address that is going long, or manually create the offending PDFs if there's a small number.
+
+The Name of the Observer and the Address of the Observer are the most likely culprits for going over the line length. In fact, I would be surprised if any of the other fields exceed the maximum length.
+
+---
 # In depth How To Run Main Scripts
 
 ---
