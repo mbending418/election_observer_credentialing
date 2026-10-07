@@ -49,7 +49,7 @@ venv/Scripts/generate_pdfs -d test_default.csv -f 214-a
 
 ---
 # Run Scripts
-Use the flag "--help" to get the options for the script
+Use the flag `--help` to get the options for the script
 
 Using Poetry
 ```commandline
@@ -81,7 +81,7 @@ venv/Scripts/send_emails --help
 ---
 ### Step 1: Create CSV file of Election Observers
 
-Save this CSV somewhere in the "/resources/data" folder or in a subfolder
+Save this CSV somewhere in the `/resources/data` folder or in a subfolder
 
 Each row of the CSV file should be a single observer at a single precinct (or all)
 
@@ -231,12 +231,12 @@ See `resources/csv_configs/default.json` as an example.
 ---
 ### Step 3: Collect Signatures
 
-Put all Signatures somewhere in the "resoures/signatures" folder or in a subfolder. Supported file types: ".jpg" and ".png". Other file types may also be supported but haven't been tested.
+Put all Signatures somewhere in the `resoures/signatures` folder or in a subfolder. Supported file types: `.jpg` and `.png`. Other file types may also be supported but haven't been tested.
 
 ---
 ### Step 4: Set up the County Email Record JSON Config File
 
-Save this JSON file somewhere in the "resources/email_records" folder or in a subfolder.
+Save this JSON file somewhere in the `resources/email_records` folder or in a subfolder.
 
 This file keeps a record of each county and the email for the BOE for that county.
 
@@ -256,7 +256,7 @@ This file should be formated like this:
 }
 ```
 
-See "resources/email_records/dummy_email_addresses.json" for an example. You can copy this file and replace all the placeholder emails with the real emails. Please do not actually use this file. It will send me 88 emails and I will be sad at you.
+See `resources/email_records/dummy_email_addresses.json` for an example. You can copy this file and replace all the placeholder emails with the real emails. Please do not actually use this file. It will send me 88 emails and I will be sad at you.
 
 ---
 ### Step 5: Run the Script
@@ -276,25 +276,25 @@ poetry run generate_pdfs -d data_file -c config -f form -o output -s signatures 
 
 ### Step 1: Export Election Observers from LBJ
 
-The export button in LBJ is hidden unless you have the right permissions. Once you find the button, export it and download the .CSV file.
+The export button in LBJ is hidden unless you have the right permissions. Once you find the button, export it and download the `.CSV` file.
 
 ---
 ### Step 2: Add "Credentialing Authority" and "Amended" columns to LBJ Export
 
-For each observer in the exported .CSV File add the column "Credentialing Authority" to indicate who is Credentialing this observer
+For each observer in the exported `.CSV` File add the column `Credentialing Authority` to indicate who is Credentialing this observer
     
     If it's the state party put: "state_party"
     If it's the county party put: "central_committee"
     If it's a selection of 5 candidates put: "candidates"
 
-If you want to check the "Amended" checkbox for a particular observer, add a column called "Amended". Then make sure every observer you want the checkbox checked for has that column set to "Yes" or "True"
+If you want to check the `Amended` checkbox for a particular observer, add a column called `Amended`. Then make sure every observer you want the checkbox checked for has that column set to `Yes` or `True`
 
 ---
 ### Step 3: Collect Signatures
 
-Put all Signatures somewhere in the "resoures/signatures" folder or in a subfolder. Supported file types: ".jpg" and ".png". Other file types may also be supported but haven't been tested.
+Put all Signatures somewhere in the `resoures/signatures` folder or in a subfolder. Supported file types: `.jpg` and `.png`. Other file types may also be supported but haven't been tested.
 
-If you want to use the Candidates Signature Block for any of these ("Credentialing Authority" = "candidates") put a file called "candidates.json" in the signatures folder/subfolder you are using set up as the following:
+If you want to use the Candidates Signature Block for any of these (`Credentialing Authority` = `candidates`) put a file called `candidates.json` in the signatures folder/subfolder you are using set up as the following:
 
 ```JSON
 {
@@ -307,12 +307,12 @@ If you want to use the Candidates Signature Block for any of these ("Credentiali
     ]
 }
 ```
-Where "Candidates/Candidate_i.png" is the path to the ith Candidate to sign the form
+Where `Candidates/Candidate_i.png` is the path to the ith Candidate to sign the form
 
 ---
 ### Step 4: Set up the County Email Record JSON Config File
 
-Save this JSON file somewhere in the "resources/email_records" folder or in a subfolder.
+Save this JSON file somewhere in the `resources/email_records` folder or in a subfolder.
 
 This file keeps a record of each county and the email for the BOE for that county.
 
@@ -332,7 +332,7 @@ This file should be formated like this:
 }
 ```
 
-See "resources/email_records/dummy_email_addresses.json" for an example. You can copy this file and replace all the placeholder emails with the real emails. Please do not actually use this file. It will send me 88 emails and I will be sad at you.
+See `resources/email_records/dummy_email_addresses.json` for an example. You can copy this file and replace all the placeholder emails with the real emails. Please do not actually use this file. It will send me 88 emails and I will be sad at you.
 
 ---
 ### Step 5: Run the Script
@@ -353,11 +353,12 @@ poetry run generate_pdfs_from_lbj -d lbj_data -f form -o output -s signatures -e
 ### Step 1: Set up App Password
 
 Set up your Gmail App Password using this tutorial:
-https://support.google.com/mail/answer/185833?hl=en#zippy=%2Cwhy-you-may-need-an-app-password%2Capp-passwords-revoked-after-password-change%2Cforgot-your-app-password%2Cremove-app-passwords
+
+    https://support.google.com/mail/answer/185833?hl=en#zippy=%2Cwhy-you-may-need-an-app-password%2Capp-passwords-revoked-after-password-change%2Cforgot-your-app-password%2Cremove-app-passwords
 
 ### Step 2: Set up Email Login JSON File
 
-Save this JSON File somewhere in the "resources/email_records" folder or in a subfolder.
+Save this JSON File somewhere in the `resources/email_records` folder or in a subfolder.
 
 This file should include the email and password you created in Step 1.
 
@@ -372,10 +373,10 @@ The file should be structured like this:
 
 ### Step 3: Create the Email Message Template JSON File
 
-Save this JSON File somewhere in the "resources/email_records" folder or in a subfolder.
+Save this JSON File somewhere in the `resources/email_records` folder or in a subfolder.
 
 The File should include the Subject and Message in the Email you want to send.
-See "resources/email_records/example_template.json" for an example
+See `resources/email_records/example_template.json` for an example
 
 The file should be structured like this:
 
@@ -398,6 +399,6 @@ poetry run send_emails -o output -l login -t template
     By default this script runs as a "dry run". Add "-a True" to actually send emails.
 
 Additionally, if you want to do a test email before sending the entire batch.
-Add a file called "test.json" to the output folder 
-that is structured identically to one of the other .json files in that folder.
-But you replace the "email" field with the email you want to send the test email to.
+Add a file called `test.json` to the output folder 
+that is structured identically to one of the other `.json` files in that folder.
+But you replace the `email` field with the email you want to send the test email to.
