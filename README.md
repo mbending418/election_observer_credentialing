@@ -244,7 +244,11 @@ See `resources/csv_configs/default.json` as an example.
 ---
 ### Step 3: Collect Signatures
 
-Put all Signatures somewhere in the `resoures/signatures` folder or in a subfolder. Supported file types: `.jpg` and `.png`. Other file types may also be supported but haven't been tested.
+Choose a folder to put all the signatures in. This folder should be `resources/signatures` or a subfolder. Supported file types: `.jpg` and `.png`. Other file types may also be supported but haven't been tested.
+
+This folder is the folder you will give to the script as the `--signatures` option
+
+The Spreadsheet you made in Step 1 should reference these signatures files by relative path from the folder you choose.
 
 ---
 ### Step 4: Set up the County Email Record JSON Config File
@@ -305,9 +309,26 @@ If you want to check the `Amended` checkbox for a particular observer, add a col
 ---
 ### Step 3: Collect Signatures
 
-Put all Signatures somewhere in the `resoures/signatures` folder or in a subfolder. Supported file types: `.jpg` and `.png`. Other file types may also be supported but haven't been tested.
+Choose a folder to put all the signatures in. This folder should be `resources/signatures` or a subfolder. Supported file types: `.jpg` and `.png`. Other file types may also be supported but haven't been tested.
 
-If you want to use the Candidates Signature Block for any of these (`Credentialing Authority` = `candidates`) put a file called `candidates.json` in the signatures folder/subfolder you are using set up as the following:
+This folder is the folder you will give to the script as the `--signatures` option
+
+For an LBJ Export, the code makes some assumption on where signature are stored. After you choose what folder to store the signatures in,
+you should structure the signatures in subfolders like this:
+
+    /root
+        /State
+            State.chair.png
+            State.secretary.png
+        /Cuyahoga
+            Cuyahoga.chair.png
+            Cuyahoga.secretary.png
+        etc.
+
+Where `root` is the name of the folder you put all your signatures in. The state party chair and secretary signatures should be in a folder named `State` and each county chair and secretary
+signatures should be in a folder named after the county they are chair and secretary for. e.g. `Cuyahoga`
+
+Then, if you want to use the Candidates Signature Block for any of these (`Credentialing Authority` = `candidates`) put a file called `candidates.json` in the signatures folder/subfolder you are using set up as the following:
 
 ```JSON
 {
@@ -321,6 +342,18 @@ If you want to use the Candidates Signature Block for any of these (`Credentiali
 }
 ```
 Where `Candidates/Candidate_i.png` is the path to the ith Candidate to sign the form
+
+`resources/signatures` is set up as a signatures folder to use for the demo case `lbj_demo_export.csv`
+
+If you want to run this script with this folder to see how it works, run the following command:
+
+```commandline
+poetry run generate_pdfs_from_lbj -d lbj_demo_export.csv
+```
+OR
+```commandline
+venv/Scripts/generate_pdfs_from_lbj -d lbj_demo_export.csv
+```
 
 ---
 ### Step 4: Set up the County Email Record JSON Config File
