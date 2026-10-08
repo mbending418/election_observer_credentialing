@@ -468,7 +468,10 @@ class FormASigner(FormSignerBase):
         :return: ObserverRecord representing a record of information for One Observer
         """
         for observer_record in self.form_record.observers:
-            if observer_record.precinct_records is None:
+            if (
+                observer_record.precinct_records is None
+                or self.form_locations.form_name != "215-a"
+            ):
                 yield observer_record
             else:
                 for precinct_record in observer_record.precinct_records:
