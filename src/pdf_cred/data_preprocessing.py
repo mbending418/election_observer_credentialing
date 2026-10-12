@@ -49,8 +49,8 @@ def observer_form_record_generator(
             if (
                 csv_spec.precinct_city_key is not None
                 and csv_spec.precinct_name_key is not None
-                and row[csv_spec.precinct_city_key] is not None
-                and row[csv_spec.precinct_name_key] is not None
+                and row.get(csv_spec.precinct_city_key) is not None
+                and row.get(csv_spec.precinct_name_key) is not None
             ):
                 precinct_record = ObserverPrecinctRecord(
                     city=row[csv_spec.precinct_city_key],
@@ -63,14 +63,17 @@ def observer_form_record_generator(
             if (
                 csv_spec.date_observation_key is not None
                 and csv_spec.date_observation_end_key is not None
-                and row[csv_spec.date_observation_key] is not None
-                and row[csv_spec.date_observation_end_key] is not None
+                and row.get(csv_spec.date_observation_key) is not None
+                and row.get(csv_spec.date_observation_end_key) is not None
             ):
                 date_observation = (
                     row[csv_spec.date_observation_key],
                     row[csv_spec.date_observation_end_key],
                 )
-            elif csv_spec.date_observation_key is not None:
+            elif (
+                csv_spec.date_observation_key is not None
+                and row.get(csv_spec.date_observation_key) is not None
+            ):
                 date_observation = row[csv_spec.date_observation_key]
             else:
                 date_observation = None
@@ -87,14 +90,19 @@ def observer_form_record_generator(
                     amended=(
                         None
                         if csv_spec.amended_key is None
-                        else row[csv_spec.amended_key]
+                        else row.get(csv_spec.amended_key)
                     ),
                     email=(
-                        None if csv_spec.email_key is None else row[csv_spec.email_key]
+                        None
+                        if csv_spec.email_key is None
+                        else row.get(csv_spec.email_key)
                     ),
                 )
             elif isinstance(csv_spec.observer_address_key, tuple):
-                if csv_spec.observer_address_key[1] is None:
+                if (
+                    csv_spec.observer_address_key[1] is None
+                    or row.get(csv_spec.observer_address_key[1]) is None
+                ):
                     address = row[csv_spec.observer_address_key[0]]
                 else:
                     address = (
@@ -111,10 +119,12 @@ def observer_form_record_generator(
                     amended=(
                         None
                         if csv_spec.amended_key is None
-                        else row[csv_spec.amended_key]
+                        else row.get(csv_spec.amended_key)
                     ),
                     email=(
-                        None if csv_spec.email_key is None else row[csv_spec.email_key]
+                        None
+                        if csv_spec.email_key is None
+                        else row.get(csv_spec.email_key)
                     ),
                 )
             else:
@@ -129,7 +139,7 @@ def observer_form_record_generator(
                 name_of_contest=(
                     None
                     if csv_spec.name_of_contest_key is None
-                    else row[csv_spec.name_of_contest_key]
+                    else row.get(csv_spec.name_of_contest_key)
                 ),
             )
 
@@ -190,7 +200,7 @@ def observer_form_record_generator(
                     committee=(
                         None
                         if csv_spec.committee_key is None
-                        else row[csv_spec.committee_key]
+                        else row.get(csv_spec.committee_key)
                     ),
                 )
             else:
