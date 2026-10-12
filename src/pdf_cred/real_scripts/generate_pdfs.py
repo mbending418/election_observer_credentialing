@@ -18,7 +18,10 @@ from pdf_cred.datatypes.field_locations import (
     ObserverFormBLocations,
 )
 from pdf_cred.datatypes.email import CountyEmailRecordCollection
-from pdf_cred.datatypes.record_definitions import CentralCommitteeSignaturesRecord, SingleCandidateSignatureRecord
+from pdf_cred.datatypes.record_definitions import (
+    CentralCommitteeSignaturesRecord,
+    SingleCandidateSignatureRecord,
+)
 from pdf_cred.datatypes.compound_records import FormRecord
 from pdf_cred.datatypes.lbj_records import LBJObserverRecord
 from pdf_cred.datatypes.typing import FORM_OPTIONS
@@ -229,7 +232,7 @@ def sign_forms(
             name = observer_record.observers[0].name.replace('"', " ").replace("'", " ")
             if observer_record.signature_option == "central_committee":
                 if not isinstance(
-                        observer_record.signatures, CentralCommitteeSignaturesRecord
+                    observer_record.signatures, CentralCommitteeSignaturesRecord
                 ):
                     raise TypeError(
                         f"ERROR: 'CentralCommitteeSignatureRecord' is required not '{type(observer_record.signatures)}'"
@@ -247,7 +250,7 @@ def sign_forms(
                     continue
             elif observer_record.signature_option == "single_candidate":
                 if not isinstance(
-                        observer_record.signatures, SingleCandidateSignatureRecord
+                    observer_record.signatures, SingleCandidateSignatureRecord
                 ):
                     raise TypeError(
                         f"ERROR: 'SingleCandidateSignatureRecord' is required not '{type(observer_record.signatures)}'"
