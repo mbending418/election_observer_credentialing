@@ -38,5 +38,8 @@
     "issue_key" : "Ballot Issue Name",
     "committee_key": "Ballot Committee Name",
 
+    "single_candidate_signature_key" : "Single Candidate Signature",
+    "candidate_name_key" : "Candidate Name",
+
     "email_key" : "Observer Email"
 }

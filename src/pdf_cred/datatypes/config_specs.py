@@ -41,6 +41,8 @@ class ObserverCSVSpec(BaseModel):
         stance_key: (required only if signature_option='ballot_committee') the column name for the stace of the ballot committee ("Supporting" or "Opposing")
         issue_key: (required only if signature_option='ballot_committee') the column name for the name of the Ballot Issue
         committee_key: (optional) the column name for the Name of the Ballot Committee
+        single_candidate_signature_key: (required only if signature_option='single_candidate') the column name for the signatures file for the candidate
+        candidate_name_key: (required only if signature_option='single_candidate') the column name for the name of the candidate
         email_key: (optional) the column name for the email of the observer
     """
 
@@ -64,6 +66,8 @@ class ObserverCSVSpec(BaseModel):
     stance_key: None | str = Field(default=None)
     issue_key: None | str = Field(default=None)
     committee_key: None | str = Field(default=None)
+    single_candidate_signature_key: None | str = Field(default=None)
+    candidate_name_key: None | str = Field(default=None)
     email_key: None | str = Field(default=None)
 
     def get_used_keys(self) -> list[str]:

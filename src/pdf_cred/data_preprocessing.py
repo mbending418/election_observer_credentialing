@@ -23,6 +23,7 @@ from pdf_cred.datatypes.record_definitions import (
     CentralCommitteeSignaturesRecord,
     CandidateSignatureRecord,
     BallotCommitteeSignatureRecord,
+    SingleCandidateSignatureRecord,
 )
 
 
@@ -202,6 +203,19 @@ def observer_form_record_generator(
                         if csv_spec.committee_key is None
                         else row.get(csv_spec.committee_key)
                     ),
+                )
+            elif signature_option == "single_candidate":
+                if csv_spec.candidate_name_key is None:
+                    raise ValueError(
+                        "signature option 'single_candidate' requires column 'candidate_name'"
+                    )
+                if csv_spec.single_candidate_signature_key is None:
+                    raise ValueError(
+                        "signature option 'single_candidate' requires column 'single_candidate_signature_key'"
+                    )
+                signatures = SingleCandidateSignatureRecord(
+                    signatures=[row[csv_spec.single_candidate_signature_key]],
+                    candidate_name=row[csv_spec.candidate_name_key],
                 )
             else:
                 raise TypeError(

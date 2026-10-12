@@ -18,7 +18,7 @@ from pdf_cred.datatypes.field_locations import (
     ObserverFormBLocations,
 )
 from pdf_cred.datatypes.email import CountyEmailRecordCollection
-from pdf_cred.datatypes.record_definitions import CentralCommitteeSignaturesRecord
+from pdf_cred.datatypes.record_definitions import CentralCommitteeSignaturesRecord, SingleCandidateSignatureRecord
 from pdf_cred.datatypes.compound_records import FormRecord
 from pdf_cred.datatypes.lbj_records import LBJObserverRecord
 from pdf_cred.datatypes.typing import FORM_OPTIONS
@@ -173,7 +173,34 @@ def sign_forms(
                         f"ERROR: 'CentralCommitteeSignatureRecord' is required not '{type(notice_record.signatures)}'"
                     )
                 name += f"_{notice_record.signatures.county_or_state_name}"
-
+                if form_locations.central_committee_signature_field is None:
+                    msg = f"WARNING: '{form_locations.form_name}' has no field 'central_committee_signature_field'. Cannot use option 'central_committee'. Skipping '{name}'"
+                    print(msg)
+                    log_summary.log(msg=msg)
+                    continue
+            elif notice_record.signature_option == "candidates":
+                if form_locations.candidate_signature_field is None:
+                    msg = f"WARNING: '{form_locations.form_name}' has no field 'candidate_signature_field'. Cannot use option 'candidates'. Skipping '{name}'"
+                    print(msg)
+                    log_summary.log(msg=msg)
+                    continue
+            elif notice_record.signature_option == "single_candidate":
+                if not isinstance(
+                    notice_record.signatures, SingleCandidateSignatureRecord
+                ):
+                    raise TypeError(
+                        f"ERROR: 'SingleCandidateSignatureRecord' is required not '{type(notice_record.signatures)}'"
+                    )
+                name += f"_{notice_record.signatures.candidate_name}"
+                if form_locations.single_candidate_signature_field is None:
+                    msg = f"WARNING: '{form_locations.form_name}' has no field 'single_candidate_signature_field'. Cannot use option 'single_candidate'. Skipping '{name}'"
+                    print(msg)
+                    log_summary.log(msg=msg)
+                    continue
+            else:
+                raise TypeError(
+                    f"unknown 'signature_option' detected: {notice_record.signature_option}"
+                )
             output_file = os.path.join(
                 path_utils.get_output_folder(), output_folder, f"{name}_{form}.pdf"
             )
@@ -199,14 +226,41 @@ def sign_forms(
             )
     elif isinstance(form_locations, ObserverFormBLocations):
         for observer_record in certificate_record_generator(observer_form_generator):
+            name = observer_record.observers[0].name.replace('"', " ").replace("'", " ")
             if observer_record.signature_option == "central_committee":
                 if not isinstance(
-                    observer_record.signatures, CentralCommitteeSignaturesRecord
+                        observer_record.signatures, CentralCommitteeSignaturesRecord
                 ):
                     raise TypeError(
                         f"ERROR: 'CentralCommitteeSignatureRecord' is required not '{type(observer_record.signatures)}'"
                     )
-            name = observer_record.observers[0].name.replace('"', " ").replace("'", " ")
+                if form_locations.central_committee_signature_field is None:
+                    msg = f"WARNING: '{form_locations.form_name}' has no field 'central_committee_signature_field'. Cannot use option 'central_committee'. Skipping '{name}'"
+                    print(msg)
+                    log_summary.log(msg=msg)
+                    continue
+            elif observer_record.signature_option == "candidates":
+                if form_locations.candidate_signature_field is None:
+                    msg = f"WARNING: '{form_locations.form_name}' has no field 'candidate_signature_field'. Cannot use option 'candidates'. Skipping '{name}'"
+                    print(msg)
+                    log_summary.log(msg=msg)
+                    continue
+            elif observer_record.signature_option == "single_candidate":
+                if not isinstance(
+                        observer_record.signatures, SingleCandidateSignatureRecord
+                ):
+                    raise TypeError(
+                        f"ERROR: 'SingleCandidateSignatureRecord' is required not '{type(observer_record.signatures)}'"
+                    )
+                if form_locations.single_candidate_signature_field is None:
+                    msg = f"WARNING: '{form_locations.form_name}' has no field 'single_candidate_signature_field'. Cannot use option 'single_candidate'. Skipping '{name}'"
+                    print(msg)
+                    log_summary.log(msg=msg)
+                    continue
+            else:
+                raise TypeError(
+                    f"unknown 'signature_option' detected: {observer_record.signature_option}"
+                )
             output_file = os.path.join(
                 path_utils.get_output_folder(), output_folder, f"{name}_{form}.pdf"
             )
