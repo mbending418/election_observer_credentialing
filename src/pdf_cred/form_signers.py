@@ -302,6 +302,102 @@ class FormSignerBase(BaseModel):
                 ),
             )
 
+    def add_ballot_committee_text(self):
+        """
+        Fill out text for the Signature Block in the "Ballot Committee" Block
+
+        Fills in the Following Fields::
+
+            "'Supporting' or 'Opposing'"
+            "Name of Ballot Issue"
+            "Name of Committee if Applicable"
+
+        :return:
+        """
+        if not isinstance(self.form_record.signatures, BallotCommitteeSignatureRecord):
+            raise TypeError(
+                f"Cannot use option 'ballot_committee'. signatures field needs to be of type SingleCandidateSignatureRecord not: {type(self.form_record.signatures)}"
+            )
+        if self.form_locations.ballot_committee_signature_field is None:
+            raise ValueError(
+                f"Cannot use option 'single_candidate'. Form Definition is missing SingleCandidateSignatureField: {self.form_locations.form_name}"
+            )
+        ballot_committee_signature_field = (
+            self.form_locations.ballot_committee_signature_field
+        )
+        text_writer = pymupdf.TextWriter(
+            self.pdf_document[0].rect, color=self.text_color
+        )
+        # add X for "Check Box" of this section
+        text_writer.append(
+            pos=ballot_committee_signature_field.check_box,
+            text="X",
+            font=self.font,
+        )
+
+        # add text for "'Supporting' or 'Opposing'"
+        text_writer.append(
+            pos=ballot_committee_signature_field.committee_stance,
+            text=self.form_record.signatures.stance,
+            font=self.font,
+        )
+
+        # add text for "Name of Ballot Issue"
+        text_writer.append(
+            pos=ballot_committee_signature_field.committee_issue,
+            text=self.form_record.signatures.issue,
+            font=self.font,
+        )
+
+        # add text for "Name of Committee if Applicable", if present in SignatureRecord
+        if self.form_record.signatures.committee is not None:
+            text_writer.append(
+                pos=ballot_committee_signature_field.committee_name,
+                text=self.form_record.signatures.committee,
+                font=self.font,
+            )
+        text_writer.write_text(self.pdf_document[0])
+
+    def add_ballot_committee_signatures(self):
+        """
+        Fill out Signatures to the Signature Block in the "Ballot Committee" Block
+
+        Fills in the Following Fields::
+
+            "Committee Member 1"
+
+            "Committee Member 2"
+
+            etc.
+
+        :return:
+        """
+        if self.form_locations.ballot_committee_signature_field is None:
+            raise ValueError(
+                f"Cannot use option 'ballot_committee'. Form Definition is missing BallotCommitteeSignaturesField: {self.form_locations.form_name}"
+            )
+        ballot_committee_signature_field = (
+            self.form_locations.ballot_committee_signature_field
+        )
+        page = self.pdf_document[0]
+        if len(self.form_record.signatures.signatures) > len(
+            ballot_committee_signature_field.committee_signatures
+        ):
+            raise ValueError(
+                f"More Signatures found ({len(self.form_record.signatures.signatures)}) than there are slots in the Ballot Committee Signatures Block: ({len(self.form_locations.ballot_committee_signature_field.committee_signatures)})"
+            )
+
+        # add signatures for each committee member slot
+        for index, ballot_committee_signature in enumerate(
+            self.form_record.signatures.signatures
+        ):
+            page.insert_image(
+                ballot_committee_signature_field.committee_signatures[index],
+                filename=path_utils.get_signature_file(
+                    os.path.join(self.signature_folder, ballot_committee_signature)
+                ),
+            )
+
     def add_single_candidate_text(self):
         """
         Fill out text for the Signature Block in the "Single Candidate" Block
@@ -411,7 +507,8 @@ class FormSignerBase(BaseModel):
             self.add_candidate_text()
             self.add_candidate_signatures()
         elif self.form_record.signature_option == "ballot_committee":
-            raise NotImplementedError("'ballot_committee' option not implemented")
+            self.add_ballot_committee_text()
+            self.add_ballot_committee_signatures()
         elif self.form_record.signature_option == "single_candidate":
             self.add_single_candidate_text()
             self.add_single_candidate_signatures()

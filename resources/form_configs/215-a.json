@@ -74,6 +74,62 @@
             ]
         ]
     },
+    "ballot_committee_signature_field": {
+        "check_box": [
+            154,
+            470
+        ],
+        "committee_stance": [
+            395,
+            470
+        ],
+        "committee_issue" : [
+            300,
+            503
+        ],
+        "committee_name" : [
+            180,
+            533
+        ],
+        "committee_signatures": [
+            [
+                200,
+                592,
+                324,
+                612
+            ],
+            [
+                370,
+                592,
+                494,
+                612
+            ],
+            [
+                200,
+                616,
+                324,
+                636
+            ],
+            [
+                370,
+                616,
+                494,
+                636
+            ],
+            [
+                200,
+                640,
+                324,
+                660
+            ],
+            [
+                370,
+                640,
+                494,
+                660
+            ]
+        ]
+    },
     "specify_appointment": {
         "county": [
             415,

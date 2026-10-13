@@ -187,6 +187,12 @@ def sign_forms(
                     print(msg)
                     log_summary.log(msg=msg)
                     continue
+            elif notice_record.signature_option == "ballot_committee":
+                if form_locations.ballot_committee_signature_field is None:
+                    msg = f"WARNING: '{form_locations.form_name}' has no field 'ballot_committee_signature_field'. Cannot use option 'ballot_committee'. Skipping '{name}'"
+                    print(msg)
+                    log_summary.log(msg=msg)
+                    continue
             elif notice_record.signature_option == "single_candidate":
                 if not isinstance(
                     notice_record.signatures, SingleCandidateSignatureRecord
@@ -245,6 +251,12 @@ def sign_forms(
             elif observer_record.signature_option == "candidates":
                 if form_locations.candidate_signature_field is None:
                     msg = f"WARNING: '{form_locations.form_name}' has no field 'candidate_signature_field'. Cannot use option 'candidates'. Skipping '{name}'"
+                    print(msg)
+                    log_summary.log(msg=msg)
+                    continue
+            elif observer_record.signature_option == "ballot_committee":
+                if form_locations.ballot_committee_signature_field is None:
+                    msg = f"WARNING: '{form_locations.form_name}' has no field 'ballot_committee_signature_field'. Cannot use option 'ballot_committee'. Skipping '{name}'"
                     print(msg)
                     log_summary.log(msg=msg)
                     continue

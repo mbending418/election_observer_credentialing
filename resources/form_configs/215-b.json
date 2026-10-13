@@ -74,6 +74,62 @@
             ]
         ]
     },
+    "ballot_committee_signature_field": {
+        "check_box": [
+            154,
+            400
+        ],
+        "committee_stance": [
+            384,
+            400
+        ],
+        "committee_issue" : [
+            290,
+            433
+        ],
+        "committee_name" : [
+            175,
+            463
+        ],
+        "committee_signatures": [
+            [
+                200,
+                525,
+                324,
+                545
+            ],
+            [
+                370,
+                525,
+                494,
+                545
+            ],
+            [
+                200,
+                559,
+                324,
+                579
+            ],
+            [
+                370,
+                559,
+                494,
+                579
+            ],
+            [
+                200,
+                590,
+                324,
+                610
+            ],
+            [
+                370,
+                590,
+                494,
+                610
+            ]
+        ]
+    },
     "observer_authorization": {
         "name": [
             200,
