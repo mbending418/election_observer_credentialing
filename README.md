@@ -306,6 +306,8 @@ For each observer in the exported `.CSV` File add the column `Credentialing Auth
 
 If you want to check the `Amended` checkbox for a particular observer, add a column called `Amended`. Then make sure every observer you want the checkbox checked for has that column set to `Yes` or `True`
 
+If the form you want to use requires "Name of Contest" (Form 218-A and 218-B), add a column called `Name of Contest`. Then make sure to fill out this column for each Observer.
+
 ---
 ### Step 3: Collect Signatures
 
@@ -328,20 +330,53 @@ you should structure the signatures in subfolders like this:
 Where `root` is the name of the folder you put all your signatures in. The state party chair and secretary signatures should be in a folder named `State` and each county chair and secretary
 signatures should be in a folder named after the county they are chair and secretary for. e.g. `Cuyahoga`
 
-Then, if you want to use the Candidates Signature Block for any of these (`Credentialing Authority` = `candidates`) put a file called `candidates.json` in the signatures folder/subfolder you are using set up as the following:
+If you want to use the Candidates Signature Block for any of these (`Credentialing Authority` = `candidates`) put a file called `candidates.json` in the signatures folder/subfolder you are using set up as the following:
 
 ```JSON
 {
     "signatures": [
-        "Candidates/Candidate_1.png",
-        "Candidates/Candidate_2.png",
-        "Candidates/Candidate_3.png",
-        "Candidates/Candidate_4.png",
-        "Candidates/Candidate_5.png"
+        "Candidates/Test1.png",
+        "Candidates/Test2.png",
+        "Candidates/Test3.png",
+        "Candidates/Test4.png",
+        "Candidates/Test5.png"
     ]
 }
 ```
-Where `Candidates/Candidate_i.png` is the path to the ith Candidate to sign the form
+Where `Candidates/Testi.png` is the path to the ith Candidate to sign the form
+
+If you want to use the Ballot Committee Signature Block for any of these (`Credentialing Authority` = `ballot_committee`) put a file called `ballot_committee.json` in the signatures folder/subfolder you are using set up as the following:
+
+```JSON
+{
+    "signatures": [
+        "Candidates/Test1.png",
+        "Candidates/Test2.png",
+        "Candidates/Test3.png",
+        "Candidates/Test4.png",
+        "Candidates/Test5.png"
+    ],
+    "stance" : "Supporting",
+    "issue" : "Puppies for All",
+    "committee" : "Ohioans for Puppies",
+    "chair_signature" : "TestSignature.jpg"
+}
+```
+Where `Candidates/Testi.png` is the path to the ith member of the ballot committee to sign the form
+
+Generally you will only need to include "signatures" or "chair_signature" (depending on the form) and can leave the other one off.
+
+If you want to use the Single Candidate Signature Block for any of these (`Credentialing Authority` = `single_candidate`) put a file called `single_candidate.json` in the signatures folder/subfolder you are using set up as the following:
+
+```JSON
+{
+    "signatures": [
+        "Candidates/Test1.png"
+    ],
+    "candidate_name" : "Fancy Signature"
+}
+```
+Where `Candidates/Test1.png` is the path to the candidate's signature.
 
 `resources/signatures` is set up as a signatures folder to use for the demo case `lbj_demo_export.csv`
 

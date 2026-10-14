@@ -35,6 +35,7 @@ class LBJObserverRecord(BaseModel):
     email: str
     cred_auth: SIGN_OPTIONS | Literal["state_party"]
     amended: bool = Field(default=False)
+    name_of_contest: None | str = Field(default=None)
     signature_config: None | str = Field(default=None)
 
     def create_form_record(self) -> FormRecord:
@@ -80,7 +81,9 @@ class LBJObserverRecord(BaseModel):
         else:
             raise ValueError(f"Unknown Credential Authority: {self.cred_auth}")
 
-        appointment = AppointmentRecord(county=self.assignment_county)
+        appointment = AppointmentRecord(
+            county=self.assignment_county, name_of_contest=self.name_of_contest
+        )
 
         precinct = ObserverPrecinctRecord(
             city="", precincts=[get_precinct_code(p) for p in self.precincts]
@@ -133,7 +136,6 @@ class LBJObserverRecord(BaseModel):
                     )
             else:
                 signature_config = None
-
             record = cls(
                 van_id=row["VAN ID"],
                 first_name=row["First Name"],
@@ -145,6 +147,9 @@ class LBJObserverRecord(BaseModel):
                 email=row["Email"],
                 cred_auth=cred_auth,
                 amended=False if "Amended" not in row else row["Amended"],
+                name_of_contest=(
+                    None if "Name of Contest" not in row else row["Name of Contest"]
+                ),
                 signature_config=signature_config,
             )
             records.append(record)
