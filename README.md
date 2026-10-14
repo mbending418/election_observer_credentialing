@@ -56,12 +56,12 @@ venv/Scripts/generate_pdfs -d test_default.csv -f 214-a
 
 ## Demo Making PDFs from an LBJ Export (as a .CSV)
 ```commandline
-poetry run generate_pdfs_from_lbj -d test_default.csv -f 214-a
+poetry run generate_pdfs_from_lbj -d lbj_demo_export.csv -f 214-a
 ```
 
 Using the venv you set up earlier
 ```commandline
-venv/Scripts/generate_pdfs_from_lbj -d test_default.csv -f 214-a
+venv/Scripts/generate_pdfs_from_lbj -d lbj_demo_export.csv -f 214-a
 ```
 
 ---
