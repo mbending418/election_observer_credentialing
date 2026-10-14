@@ -19,6 +19,13 @@ venv/Scripts/pip install .
 ---
 # Run Demos    
 
+## Quick Warning about Demos:
+
+Some of the Demos include rows in the demo data which cannot be used for every form type. As such you may get a warning indicating it is skipping a row. This is to be expected.
+
+    example warning: 
+    WARNING: '214-a' has no field 'single_candidate_signature_field'. Cannot use option 'single_candidate'. Skipping 'Greene_single_candidate_Fancy Signature'
+
 ## Demo Making some PDFs using code
 
 Using Poetry
@@ -45,6 +52,16 @@ poetry run generate_pdfs -d test_default.csv -f 214-a
 Using the venv you set up earlier
 ```commandline
 venv/Scripts/generate_pdfs -d test_default.csv -f 214-a
+```
+
+## Demo Making PDFs from an LBJ Export (as a .CSV)
+```commandline
+poetry run generate_pdfs_from_lbj -d test_default.csv -f 214-a
+```
+
+Using the venv you set up earlier
+```commandline
+venv/Scripts/generate_pdfs_from_lbj -d test_default.csv -f 214-a
 ```
 
 ---
@@ -86,7 +103,7 @@ You can also split the address into two lines if it's the address that is going 
 The Name of the Observer and the Address of the Observer are the most likely culprits for going over the line length. In fact, I would be surprised if any of the other fields exceed the maximum length.
 
 ---
-# In depth How To Run Main Scripts
+# In Depth How To Run Main Scripts
 
 ---
 ## Generate PDFs
@@ -202,6 +219,12 @@ The CSV should have the following information for each observer:
 
     Description: The name of the files storing the signatures
 
+#### Ballot Committee Chair Signatures
+    
+    (only used if "Signature Option"="ballot_committee" AND Form 218-A)
+
+    Description: The name of the file storing the signature for the Chairperson of the Committee
+
 #### Stance
 
     (only used if "Signature Option"="ballot_committee")
@@ -221,6 +244,22 @@ The CSV should have the following information for each observer:
     (only used if "Signature Option"="ballot_committee" and even then only if applicable)
 
     Description: Name of the Ballot Committee
+
+#### Single Candidate Signature
+
+    (only used if "Signature Option"="single_candidate")
+
+    Special Instructions: only valid option for Form 218-A and 218-B
+
+    Description: The name of the file storing the signature for the Candidate
+
+#### Candidate name
+
+    (only used if "Signature Option"="single_candidate")
+
+    Special Instructions: only valid option for Form 218-A and 218-B
+
+    Description: The name of the Candidate
 
 #### Observer Email
 
