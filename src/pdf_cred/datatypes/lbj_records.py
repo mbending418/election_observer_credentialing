@@ -14,6 +14,8 @@ from pdf_cred.datatypes.record_definitions import (
     SignatureRecord,
     CentralCommitteeSignaturesRecord,
     CandidateSignatureRecord,
+    BallotCommitteeSignatureRecord,
+    SingleCandidateSignatureRecord,
 )
 from pdf_cred.datatypes.compound_records import FormRecord
 
@@ -33,7 +35,7 @@ class LBJObserverRecord(BaseModel):
     email: str
     cred_auth: SIGN_OPTIONS | Literal["state_party"]
     amended: bool = Field(default=False)
-    candidate_signature_config: None | str = Field(default=None)
+    signature_config: None | str = Field(default=None)
 
     def create_form_record(self) -> FormRecord:
         signature_option: SIGN_OPTIONS = (
@@ -55,16 +57,26 @@ class LBJObserverRecord(BaseModel):
                 party_name="Democratic",
             )
         elif self.cred_auth == "candidates":
-            if self.candidate_signature_config is None:
+            if self.signature_config is None:
                 raise ValueError(
-                    "'candidate_signature_config' is required for cred_auth='candidate_signatures'"
+                    f"'signature_config' is required for cred_auth='{self.cred_auth}'"
                 )
-            with open(self.candidate_signature_config, "r") as jf:
+            with open(self.signature_config, "r") as jf:
                 signatures = CandidateSignatureRecord(**json.load(jf))
         elif self.cred_auth == "ballot_committee":
-            raise NotImplementedError("Credential Authority= ballot_committee")
+            if self.signature_config is None:
+                raise ValueError(
+                    f"'signature_config' is required for cred_auth='{self.cred_auth}'"
+                )
+            with open(self.signature_config, "r") as jf:
+                signatures = BallotCommitteeSignatureRecord(**json.load(jf))
         elif self.cred_auth == "single_candidate":
-            raise NotImplementedError("Credential Authority= signature_candidate")
+            if self.signature_config is None:
+                raise ValueError(
+                    f"'signature_config' is required for cred_auth='{self.cred_auth}'"
+                )
+            with open(self.signature_config, "r") as jf:
+                signatures = SingleCandidateSignatureRecord(**json.load(jf))
         else:
             raise ValueError(f"Unknown Credential Authority: {self.cred_auth}")
 
@@ -94,6 +106,34 @@ class LBJObserverRecord(BaseModel):
         df = pd.read_csv(csv_file)
         records: list[Self] = []
         for _, row in df.iterrows():
+            cred_auth = row["Credential Authority"]
+            if cred_auth == "candidates":
+                signature_config = path_utils.get_signature_file(
+                    os.path.join(signatures_folder, "candidates.json")
+                )
+                if not os.path.isfile(signature_config):
+                    raise FileNotFoundError(
+                        f"Credential Authority = 'candidates' requires a 'candidates.json' file. File not found at: {signature_config}"
+                    )
+            elif cred_auth == "ballot_committee":
+                signature_config = path_utils.get_signature_file(
+                    os.path.join(signatures_folder, "ballot_committee.json")
+                )
+                if not os.path.isfile(signature_config):
+                    raise FileNotFoundError(
+                        f"Credential Authority = 'ballot_committee' requires a 'ballot_committee.json' file. File not found at: {signature_config}"
+                    )
+            elif cred_auth == "single_candidate":
+                signature_config = path_utils.get_signature_file(
+                    os.path.join(signatures_folder, "single_candidate.json")
+                )
+                if not os.path.isfile(signature_config):
+                    raise FileNotFoundError(
+                        f"Credential Authority = 'single_candidate' requires a 'single_candidate.json' file. File not found at: {signature_config}"
+                    )
+            else:
+                signature_config = None
+
             record = cls(
                 van_id=row["VAN ID"],
                 first_name=row["First Name"],
@@ -103,11 +143,9 @@ class LBJObserverRecord(BaseModel):
                 precincts=row["Precinct"].split(","),
                 date=row["Date"],
                 email=row["Email"],
-                cred_auth=row["Credential Authority"],
+                cred_auth=cred_auth,
                 amended=False if "Amended" not in row else row["Amended"],
-                candidate_signature_config=path_utils.get_signature_file(
-                    os.path.join(signatures_folder, "candidates.json")
-                ),
+                signature_config=signature_config,
             )
             records.append(record)
         return records
