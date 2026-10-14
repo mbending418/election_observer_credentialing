@@ -106,7 +106,7 @@ class BallotCommitteeSignatureRecord(SignatureRecord):
     stance: Literal["Supporting", "Opposing"]
     issue: str
     committee: None | str = Field(default=None)
-    chair_signature: None | str = Field(default=None)
+    chair_signature: None | str = Field(default=None)  # only used for 218A
 
 
 class SingleCandidateSignatureRecord(SignatureRecord):

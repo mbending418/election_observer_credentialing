@@ -195,9 +195,7 @@ def observer_form_record_generator(
                     chair_signature=row.get(
                         csv_spec.ballot_committee_chair_signature_key
                     ),
-                    signatures=[
-                        row[signature_key] for signature_key in signature_keys
-                    ],
+                    signatures=[row[signature_key] for signature_key in signature_keys],
                     stance=row[csv_spec.stance_key],
                     issue=row[csv_spec.issue_key],
                     committee=(

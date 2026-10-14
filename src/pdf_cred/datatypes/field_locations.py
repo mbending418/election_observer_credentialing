@@ -101,7 +101,9 @@ class BallotCommitteeSignaturesField(BaseModel):
     committee_issue: tuple[int, int]
     committee_name: tuple[int, int]
     committee_signatures: None | list[tuple[int, int, int, int]] = Field(default=None)
-    chair_signature: None | tuple[int, int, int, int] = Field(default=None)
+    chair_signature: None | tuple[int, int, int, int] = Field(
+        default=None
+    )  # used only for 218A
 
 
 class SingleCandidateSignatureField(BaseModel):
