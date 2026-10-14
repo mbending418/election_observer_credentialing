@@ -25,14 +25,14 @@ def get_precinct_code(precinct_string: str) -> str:
 
 
 class LBJObserverRecord(BaseModel):
-    van_id: int
+    van_id: None | int = Field(default=None)
     first_name: str
     last_name: str
     address: str
     assignment_county: str
-    precincts: list[str]
-    date: date
-    email: str
+    precincts: None | list[str] = Field(default=None)
+    date_field: date | None = Field(default=None)
+    email: None | str = Field(default=None)
     cred_auth: SIGN_OPTIONS | Literal["state_party"]
     amended: bool = Field(default=False)
     name_of_contest: None | str = Field(default=None)
@@ -84,15 +84,22 @@ class LBJObserverRecord(BaseModel):
         appointment = AppointmentRecord(
             county=self.assignment_county, name_of_contest=self.name_of_contest
         )
-
-        precinct = ObserverPrecinctRecord(
-            city="", precincts=[get_precinct_code(p) for p in self.precincts]
-        )
+        if self.precincts is None:
+            precincts = []
+        else:
+            precincts = [
+                "all" if p == "all" else get_precinct_code(p) for p in self.precincts
+            ]
+        precinct = ObserverPrecinctRecord(city="", precincts=precincts)
+        if self.date_field is None:
+            date_observation = None
+        else:
+            date_observation = self.date_field.strftime("%m/%d/%Y")
         observer = ObserverRecord(
             name=f"{self.first_name} {self.last_name}",
             address=self.address,
             precinct_records=[precinct],
-            date_observation=self.date.strftime("%m/%d/%Y"),
+            date_observation=date_observation,
             amended=self.amended,
             email=self.email,
         )
@@ -138,19 +145,19 @@ class LBJObserverRecord(BaseModel):
             else:
                 signature_config = None
             record = cls(
-                van_id=row["VAN ID"],
+                van_id=row.get("VAN ID"),
                 first_name=row["First Name"],
                 last_name=row["Last Name"],
                 address=row["Address"],
                 assignment_county=row["Assignment County"],
-                precincts=row["Precinct"].split(","),
-                date=row["Date"],
-                email=row["Email"],
-                cred_auth=cred_auth,
-                amended=False if "Amended" not in row else row["Amended"],
-                name_of_contest=(
-                    None if "Name of Contest" not in row else row["Name of Contest"]
+                precincts=(
+                    None if row.get("Precinct") is None else row["Precinct"].split(",")
                 ),
+                date_field=row.get("Date"),
+                email=row.get("Email"),
+                cred_auth=cred_auth,
+                amended=False if row.get("Amended") is None else row["Amended"],
+                name_of_contest=(row.get("Name of Contest")),
                 signature_config=signature_config,
             )
             records.append(record)
