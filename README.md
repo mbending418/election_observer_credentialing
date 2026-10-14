@@ -272,13 +272,15 @@ The CSV should have the following information for each observer:
 ---
 ### Step 2: Create the Observer CSV Spec JSON config file OR use the default (recommended)
 
-By default, the script will use `resoureces/csv_configs/default.json` as the Observer CSV Spec. If your column names match the names in Step 1, then you can use this spec.
+By default, the script will use `resources/csv_configs/default.json` as the Observer CSV Spec.
+
+If you match the columns in `resources/test_default.csv` then you can use this Observer CSV Spec
 
 If you want to use a different spec save it as a JSON file somewhere in the `resources/csv_configs` folder or in a subfolder.
 
 The Spec is a file that tells the python code how to match the headers in the Observer CSV to the internal datastructures used in the code.
 
-See `resources/csv_configs/default.json` as an example.
+See `resources/csv_configs/default.json` as an example Observer CSV Spec.
 
 ---
 ### Step 3: Collect Signatures
