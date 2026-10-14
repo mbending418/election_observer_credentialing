@@ -20,6 +20,30 @@
             255
         ]
     },
+    "ballot_committee_signature_field": {
+        "check_box": [
+            154,
+            310
+        ],
+        "committee_stance": [
+            460,
+            310
+        ],
+        "committee_issue" : [
+            290,
+            343
+        ],
+        "committee_name" : [
+            175,
+            383
+        ],
+        "chair_signature": [
+            200,
+            450,
+            324,
+            470
+        ]
+    },
     "specify_appointment": {
         "county": [
             415,
