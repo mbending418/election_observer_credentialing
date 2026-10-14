@@ -337,13 +337,15 @@ poetry run generate_pdfs -d data_file -c config -f form -o output -s signatures 
 The export button in LBJ is hidden unless you have the right permissions. Once you find the button, export it and download the `.CSV` file.
 
 ---
-### Step 2: Add "Credentialing Authority" and "Amended" columns to LBJ Export
+### Step 2: Add "Credentialing Authority" and optionally "Amended" and "Name of Contest" columns to LBJ Export
 
 For each observer in the exported `.CSV` File add the column `Credentialing Authority` to indicate who is Credentialing this observer
     
     If it's the state party put: "state_party"
     If it's the county party put: "central_committee"
     If it's a selection of 5 candidates put: "candidates"
+    If it's a ballot issue committee put: "ballot_committee"
+    If it's a single candidate put: "single_candidate"
 
 If you want to check the `Amended` checkbox for a particular observer, add a column called `Amended`. Then make sure every observer you want the checkbox checked for has that column set to `Yes` or `True`
 
