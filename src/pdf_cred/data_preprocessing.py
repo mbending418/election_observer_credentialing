@@ -187,46 +187,25 @@ def observer_form_record_generator(
                     raise ValueError(
                         "signature option 'ballot_committee' requires column 'issue'"
                     )
-
-                if (
-                    csv_spec.ballot_committee_signature_keys is None
-                    and csv_spec.ballot_committee_chair_signature_key is None
-                ):
-                    raise ValueError(
-                        "signature option 'ballot_committee' requires column 'ballot_committee_signature_keys' or 'ballot_committee_chair_signature_key"
-                    )
-                elif csv_spec.ballot_committee_signature_keys is not None:
-                    signatures = BallotCommitteeSignatureRecord(
-                        signatures=[
-                            row[signature_key]
-                            for signature_key in csv_spec.ballot_committee_signature_keys
-                        ],
-                        stance=row[csv_spec.stance_key],
-                        issue=row[csv_spec.issue_key],
-                        committee=(
-                            None
-                            if csv_spec.committee_key is None
-                            else row.get(csv_spec.committee_key)
-                        ),
-                    )
-                elif csv_spec.ballot_committee_chair_signature_key is not None:
-                    signatures = BallotCommitteeSignatureRecord(
-                        chair_signature=row[
-                            csv_spec.ballot_committee_chair_signature_key
-                        ],
-                        signatures=[],
-                        stance=row[csv_spec.stance_key],
-                        issue=row[csv_spec.issue_key],
-                        committee=(
-                            None
-                            if csv_spec.committee_key is None
-                            else row.get(csv_spec.committee_key)
-                        ),
-                    )
+                if csv_spec.ballot_committee_signature_keys is not None:
+                    signature_keys = csv_spec.ballot_committee_signature_keys
                 else:
-                    raise ValueError(
-                        "signature option 'ballot_committee' requires only one of: 'ballot_committee_signature_keys' or 'ballot_committee_chair_signature_key"
-                    )
+                    signature_keys = []
+                signatures = BallotCommitteeSignatureRecord(
+                    chair_signature=row.get(
+                        csv_spec.ballot_committee_chair_signature_key
+                    ),
+                    signatures=[
+                        row[signature_key] for signature_key in signature_keys
+                    ],
+                    stance=row[csv_spec.stance_key],
+                    issue=row[csv_spec.issue_key],
+                    committee=(
+                        None
+                        if csv_spec.committee_key is None
+                        else row.get(csv_spec.committee_key)
+                    ),
+                )
             elif signature_option == "single_candidate":
                 if csv_spec.candidate_name_key is None:
                     raise ValueError(
