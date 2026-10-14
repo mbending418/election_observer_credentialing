@@ -38,6 +38,7 @@ class ObserverCSVSpec(BaseModel):
         party_name_key: (required only if signature_option='central_committee') the column name for the party name (presumably Democratic)
         candidate_signature_keys: the column names for location of the signature files for the candidates
         ballot_committee_signature_keys: the column names for location of the signature files for the members of the ballot committee
+        ballot_committee_chair_signature_key: (required only if signature_option='ballot_committee' for Form 218A/B) the column name for the Chairperson of the Ballot Committee
         stance_key: (required only if signature_option='ballot_committee') the column name for the stace of the ballot committee ("Supporting" or "Opposing")
         issue_key: (required only if signature_option='ballot_committee') the column name for the name of the Ballot Issue
         committee_key: (optional) the column name for the Name of the Ballot Committee
@@ -63,6 +64,7 @@ class ObserverCSVSpec(BaseModel):
     party_name_key: None | str = Field(default=None)
     candidate_signature_keys: None | list[str] = Field(default=None)
     ballot_committee_signature_keys: None | list[str] = Field(default=None)
+    ballot_committee_chair_signature_key: None | str = Field(default=None)
     stance_key: None | str = Field(default=None)
     issue_key: None | str = Field(default=None)
     committee_key: None | str = Field(default=None)

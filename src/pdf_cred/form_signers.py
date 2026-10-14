@@ -364,6 +364,10 @@ class FormSignerBase(BaseModel):
 
         Fills in the Following Fields::
 
+            "Chairperson"
+
+            OR
+
             "Committee Member 1"
 
             "Committee Member 2"
@@ -372,6 +376,10 @@ class FormSignerBase(BaseModel):
 
         :return:
         """
+        if not isinstance(self.form_record.signatures, BallotCommitteeSignatureRecord):
+            raise TypeError(
+                f"Cannot use option 'ballot_committee'. signatures field needs to be of type BallotCommitteeSignaturesRecord not: {type(self.form_record.signatures)}"
+            )
         if self.form_locations.ballot_committee_signature_field is None:
             raise ValueError(
                 f"Cannot use option 'ballot_committee'. Form Definition is missing BallotCommitteeSignaturesField: {self.form_locations.form_name}"
@@ -380,22 +388,57 @@ class FormSignerBase(BaseModel):
             self.form_locations.ballot_committee_signature_field
         )
         page = self.pdf_document[0]
-        if len(self.form_record.signatures.signatures) > len(
-            ballot_committee_signature_field.committee_signatures
+
+        if (
+            ballot_committee_signature_field.committee_signatures is None
+            and ballot_committee_signature_field.chair_signature is None
         ):
             raise ValueError(
-                f"More Signatures found ({len(self.form_record.signatures.signatures)}) than there are slots in the Ballot Committee Signatures Block: ({len(self.form_locations.ballot_committee_signature_field.committee_signatures)})"
+                f"Form Config '{self.form_locations.form_name}' is Misconfigured. Need to include exactly one of: 'committee_signatures' | 'chair_signatures'"
             )
+        elif ballot_committee_signature_field.committee_signatures is not None:
+            if (
+                self.form_record.signatures.signatures is None
+                or len(self.form_record.signatures.signatures) == 0
+            ):
+                raise ValueError(
+                    f"No Signatures found for the Ballot Committee Signatures Block"
+                )
+            if len(self.form_record.signatures.signatures) > len(
+                ballot_committee_signature_field.committee_signatures
+            ):
+                raise ValueError(
+                    f"More Signatures found ({len(self.form_record.signatures.signatures)}) than there are slots in the Ballot Committee Signatures Block: ({len(ballot_committee_signature_field.committee_signatures)})"
+                )
 
-        # add signatures for each committee member slot
-        for index, ballot_committee_signature in enumerate(
-            self.form_record.signatures.signatures
-        ):
+            # add signatures for each committee member slot
+            for index, ballot_committee_signature in enumerate(
+                self.form_record.signatures.signatures
+            ):
+                page.insert_image(
+                    ballot_committee_signature_field.committee_signatures[index],
+                    filename=path_utils.get_signature_file(
+                        os.path.join(self.signature_folder, ballot_committee_signature)
+                    ),
+                )
+        elif ballot_committee_signature_field.chair_signature is not None:
+            if self.form_record.signatures.chair_signature is None:
+                raise ValueError(
+                    f"Form '{self.form_locations.form_name}' with option 'ballot_committee' missing required field in BallotCommitteeSignatureRecord: 'Chair Signature'"
+                )
+            # add Chairperson Signature
             page.insert_image(
-                ballot_committee_signature_field.committee_signatures[index],
+                ballot_committee_signature_field.chair_signature,
                 filename=path_utils.get_signature_file(
-                    os.path.join(self.signature_folder, ballot_committee_signature)
+                    os.path.join(
+                        self.signature_folder,
+                        self.form_record.signatures.chair_signature,
+                    )
                 ),
+            )
+        else:
+            raise ValueError(
+                f"Form Config '{self.form_locations.form_name}' is Misconfigured. Need to include exactly one of: 'committee_signatures' | 'chair_signatures'"
             )
 
     def add_single_candidate_text(self):

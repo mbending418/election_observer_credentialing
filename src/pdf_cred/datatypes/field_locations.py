@@ -83,19 +83,25 @@ class BallotCommitteeSignaturesField(BaseModel):
     BallotCommitteeSignaturesField:
     Dataclass for locations of the Signature Block for Ballot Committee
 
+    Include EXACTLY one of:
+        committee_signatures
+        chair_signature
+
     Attributes:
         check_box: (tuple[int, int]) Location of the checkbox indicating to use this block
         committee_stance: (tuple[int, int]) Location of the blank for "Supporting" or "Opposing"
         committee_issue: (tuple[int, int]) Location of the blank for "Name of Ballot Issue"
         committee_name: (tuple[int, int]) Location of the blank for "Name of Committee if Applicable"
-        committee_signatures: (list[tuple[int, int, int, int]]) Location of the blanks for the Committee Member signatures
+        committee_signatures: (None | list[tuple[int, int, int, int]]) Location of the blanks for the Committee Member signatures
+        chair_signature: (None | tuple[int, int, int, int]) Location of the blank for "Chair Person" if applicable
     """
 
     check_box: tuple[int, int]
     committee_stance: tuple[int, int]
     committee_issue: tuple[int, int]
     committee_name: tuple[int, int]
-    committee_signatures: list[tuple[int, int, int, int]]
+    committee_signatures: None | list[tuple[int, int, int, int]] = Field(default=None)
+    chair_signature: None | tuple[int, int, int, int] = Field(default=None)
 
 
 class SingleCandidateSignatureField(BaseModel):

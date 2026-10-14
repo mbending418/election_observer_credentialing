@@ -99,12 +99,14 @@ class BallotCommitteeSignatureRecord(SignatureRecord):
         signatures: (list[str]) signatures of the ballot committee
         stance: (Literal["Supporting","Opposing"]) whether they support oppose the measure
         issue: (str) name of ballot issue
-        committee: (str) name of committee (if applicable)
+        committee: (None | str) name of committee (if applicable)
+        chair_signature: (None | str) chair of committee (if needed)
     """
 
     stance: Literal["Supporting", "Opposing"]
     issue: str
     committee: None | str = Field(default=None)
+    chair_signature: None | str = Field(default=None)
 
 
 class SingleCandidateSignatureRecord(SignatureRecord):

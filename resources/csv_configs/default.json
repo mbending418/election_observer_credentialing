@@ -34,6 +34,7 @@
 	"Ballot Committee Signature 4",
 	"Ballot Committee Signature 5"
     ],
+    "ballot_committee_chair_signature_key" : "Ballot Committee Chair Signature",
     "stance_key" : "Stance",
     "issue_key" : "Ballot Issue Name",
     "committee_key": "Ballot Committee Name",
