@@ -109,6 +109,7 @@ class LBJObserverRecord(BaseModel):
         df = pd.read_csv(csv_file)
         records: list[Self] = []
         for _, row in df.iterrows():
+            row = row.replace({float("NaN"): None})  # type: ignore
             cred_auth = row["Credential Authority"]
             if cred_auth == "candidates":
                 signature_config = path_utils.get_signature_file(
