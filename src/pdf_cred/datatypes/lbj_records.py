@@ -1,9 +1,10 @@
 import os
 import json
 from pydantic import BaseModel, Field
-from datetime import date
+from typing import Self, Literal, Generator
 from typing import Self, Literal, Generator
 import pandas as pd
+import datetime
 
 from pdf_cred.utils.path import path_utils
 from pdf_cred.datatypes.typing import SIGN_OPTIONS
@@ -31,7 +32,8 @@ class LBJObserverRecord(BaseModel):
     address: str
     assignment_county: str
     precincts: None | list[str] = Field(default=None)
-    date_field: date | None = Field(default=None)
+    date_field: datetime.date | None = Field(default=None)
+    date_field_end: datetime.date | None = Field(default=None)
     email: None | str = Field(default=None)
     cred_auth: SIGN_OPTIONS | Literal["state_party"]
     amended: bool = Field(default=False)
@@ -93,8 +95,10 @@ class LBJObserverRecord(BaseModel):
         precinct = ObserverPrecinctRecord(city="", precincts=precincts)
         if self.date_field is None:
             date_observation = None
-        else:
+        elif self.date_field_end is None:
             date_observation = self.date_field.strftime("%m/%d/%Y")
+        else:
+            date_observation = self.date_field.strftime("%m/%d/%Y"), self.date_field_end.strftime("%m/%d/%Y")
         observer = ObserverRecord(
             name=f"{self.first_name} {self.last_name}",
             address=self.address,
@@ -153,7 +157,8 @@ class LBJObserverRecord(BaseModel):
                 precincts=(
                     None if row.get("Precinct") is None else row["Precinct"].split(",")
                 ),
-                date_field=row.get("Date"),
+                date_field=datetime.datetime.strptime(row.get("Date"), "%m/%d/%Y").date(),
+                date_field_end=datetime.datetime.strptime(row.get("Date End"), "%m/%d/%Y").date(),
                 email=row.get("Email"),
                 cred_auth=cred_auth,
                 amended=False if row.get("Amended") is None else row["Amended"],
