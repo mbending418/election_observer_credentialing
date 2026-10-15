@@ -98,7 +98,9 @@ class LBJObserverRecord(BaseModel):
         elif self.date_field_end is None:
             date_observation = self.date_field.strftime("%m/%d/%Y")
         else:
-            date_observation = self.date_field.strftime("%m/%d/%Y"), self.date_field_end.strftime("%m/%d/%Y")
+            date_observation = self.date_field.strftime(
+                "%m/%d/%Y"
+            ), self.date_field_end.strftime("%m/%d/%Y")
         observer = ObserverRecord(
             name=f"{self.first_name} {self.last_name}",
             address=self.address,
@@ -157,8 +159,12 @@ class LBJObserverRecord(BaseModel):
                 precincts=(
                     None if row.get("Precinct") is None else row["Precinct"].split(",")
                 ),
-                date_field=datetime.datetime.strptime(row.get("Date"), "%m/%d/%Y").date(),
-                date_field_end=datetime.datetime.strptime(row.get("Date End"), "%m/%d/%Y").date(),
+                date_field=datetime.datetime.strptime(
+                    row.get("Date"), "%m/%d/%Y"
+                ).date(),
+                date_field_end=datetime.datetime.strptime(
+                    row.get("Date End"), "%m/%d/%Y"
+                ).date(),
                 email=row.get("Email"),
                 cred_auth=cred_auth,
                 amended=False if row.get("Amended") is None else row["Amended"],
