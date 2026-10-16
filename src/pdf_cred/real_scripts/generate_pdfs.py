@@ -44,6 +44,7 @@ def sign_forms_using_spec(
     output_folder: str = ".",
     signature_folder: str = ".",
     email_record: None | str = None,
+    skip_unamended_forms: bool = False,
 ):
     """
     Load a CSV and then Create a bunch of PDFs automatically using an observer_form_record_generator
@@ -55,6 +56,7 @@ def sign_forms_using_spec(
     :param output_folder: the folder in 'output' to save the output (default='.')
     :param signature_folder: the subfolder of "signatures" where the signatures live (default=".")
     :param email_record: the email record file in the 'email_records' directory (default=None)
+    :param skip_unamended_forms: set this to True to skip making forms that don't have any "Amended" boxes checked
     :return:
     """
 
@@ -85,6 +87,7 @@ def sign_forms_using_spec(
         output_folder=output_folder,
         signature_folder=signature_folder,
         email_record=email_record,
+        skip_unamended_forms=skip_unamended_forms,
     )
 
 
@@ -95,6 +98,7 @@ def sign_forms_using_lbj_export(
     output_folder: str = ".",
     signature_folder: str = ".",
     email_record: None | str = None,
+    skip_unamended_forms: bool = False,
 ):
     """
     Load an LBJ Export and then Create a bunch of PDFs automatically using an observer_form_record_generator
@@ -105,6 +109,7 @@ def sign_forms_using_lbj_export(
     :param output_folder: the folder in 'output' to save the output (default='.')
     :param signature_folder: the subfolder of "signatures" where the signatures live (default=".")
     :param email_record: the email record file in the 'email_records' directory (default=None)
+    :param skip_unamended_forms: set this to True to skip making forms that don't have any "Amended" boxes checked
     :return:
     """
 
@@ -129,6 +134,7 @@ def sign_forms_using_lbj_export(
         output_folder=output_folder,
         signature_folder=signature_folder,
         email_record=email_record,
+        skip_unamended_forms=skip_unamended_forms,
     )
 
 
@@ -139,6 +145,7 @@ def sign_forms(
     output_folder: str = ".",
     signature_folder: str = ".",
     email_record: None | str = None,
+    skip_unamended_forms: bool = False,
 ):
     """
     Create a bunch of PDFs automatically using an observer_form_record_generator
@@ -149,6 +156,7 @@ def sign_forms(
     :param output_folder: the folder in 'output' to save the output (default='.')
     :param signature_folder: the subfolder of "signatures" where the signatures live (default=".")
     :param email_record: the email record file in the 'email_records' directory (default=None)
+    :param skip_unamended_forms: set this to True to skip making forms that don't have any "Amended" boxes checked
     :return:
     """
     log_summary.set_log(
@@ -210,6 +218,12 @@ def sign_forms(
                 raise TypeError(
                     f"unknown 'signature_option' detected: {notice_record.signature_option}"
                 )
+            if skip_unamended_forms and not is_amended(notice_record):
+                msg = f"WARNING: No Amended Checkboxes Checked. Skipping '{name}'"
+                print(msg)
+                log_summary.log(msg=msg)
+                continue
+
             output_file = os.path.join(
                 path_utils.get_output_folder(), output_folder, f"{name}_{form}.pdf"
             )
@@ -301,6 +315,18 @@ def sign_forms(
         raise TypeError(f"Unknown Form Type: {form}")
 
 
+def is_amended(form_record: FormRecord) -> bool:
+    """
+    return True if any of the observers have "amended" checked
+    :param form_record: the FormRecord
+    :return: whether this form has any "amended" checkboxes checked
+    """
+    for observer_record in form_record.observers:
+        if observer_record.amended:
+            return True
+    return False
+
+
 @click.command()
 @click.option(
     "--data",
@@ -358,6 +384,15 @@ def sign_forms(
     default=None,
     help="the email record file (who to send PDFs to) in the 'email_records' directory (default=None)",
 )
+@click.option(
+    "--skip_unamended_forms",
+    "-a",
+    "skip_unamended_forms",
+    type=bool,
+    default=False,
+    help="set this flag to skip making forms that don't have any 'Amended' boxes checked",
+    is_flag=True,
+)
 def run_sign_forms_using_spec(
     data: str,
     config: str,
@@ -366,6 +401,7 @@ def run_sign_forms_using_spec(
     output_folder: str,
     signature_folder: str,
     email_record: None | str,
+    skip_unamended_forms: bool,
 ):
     """
     click command line utility to sign the form
@@ -383,6 +419,7 @@ def run_sign_forms_using_spec(
             output_folder=output_folder,
             signature_folder=signature_folder,
             email_record=email_record,
+            skip_unamended_forms=skip_unamended_forms,
         )
     else:
         raise TypeError(f"Unknown Form Type: {form}")
@@ -437,6 +474,15 @@ def run_sign_forms_using_spec(
     default=None,
     help="the email record file (who to send PDFs to) in the 'email_records' directory (default=None)",
 )
+@click.option(
+    "--skip_unamended_forms",
+    "-a",
+    "skip_unamended_forms",
+    type=bool,
+    default=False,
+    help="set this flag to skip making forms that don't have any 'Amended' boxes checked",
+    is_flag=True,
+)
 def run_sign_forms_using_lbj(
     lbj_data: str,
     form: str,
@@ -444,6 +490,7 @@ def run_sign_forms_using_lbj(
     output_folder: str,
     signature_folder: str,
     email_record: None | str,
+    skip_unamended_forms: bool,
 ):
     """
     click command line utility to sign the form using LBJ export
@@ -462,6 +509,7 @@ def run_sign_forms_using_lbj(
             output_folder=output_folder,
             signature_folder=signature_folder,
             email_record=email_record,
+            skip_unamended_forms=skip_unamended_forms,
         )
     else:
         raise TypeError(f"Unknown Form Type: {form}")
