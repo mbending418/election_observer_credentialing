@@ -7,6 +7,7 @@ Script for sending out PDFs generated previously as Email Attachments
 import os
 import json
 import click
+import shutil
 from smtplib import SMTP_SSL
 from pdf_cred.utils.path import path_utils
 from pdf_cred.utils.logging import log_summary, log_error
@@ -212,12 +213,35 @@ def send_emails(
                 f"\nFailed to Send Email:\n\trecipient='{email_builder.recipient}'\n\tfile(s)='{email_builder.file}'"
             )
             errors += 1
+            failed_emails_folder = os.path.join(output_folder, "failed_emails")
+            os.makedirs(failed_emails_folder, exist_ok=True)
             if email_builder.file is None:
                 pass
             elif isinstance(email_builder.file, str):
                 error_pdfs += 1
+                pdf_file = email_builder.file
+                json_file = email_builder.file.replace(".pdf", ".json")
+                shutil.copy(
+                    pdf_file,
+                    os.path.join(failed_emails_folder, os.path.split(pdf_file)[1]),
+                )
+                shutil.copy(
+                    json_file,
+                    os.path.join(failed_emails_folder, os.path.split(json_file)[1]),
+                )
             else:
                 error_pdfs += len(email_builder.file)
+                for file in email_builder.file:
+                    pdf_file = file
+                    json_file = file.replace(".pdf", ".json")
+                    shutil.copy(
+                        pdf_file,
+                        os.path.join(failed_emails_folder, os.path.split(pdf_file)[1]),
+                    )
+                    shutil.copy(
+                        json_file,
+                        os.path.join(failed_emails_folder, os.path.split(json_file)[1]),
+                    )
 
     log_summary.log("=========================================================")
     log_summary.log("SUMMARY")
