@@ -94,7 +94,7 @@ class LBJObserverRecord(BaseModel):
             ]
         precinct = ObserverPrecinctRecord(city="", precincts=precincts)
         if self.date_field is None:
-            date_observation = None
+            date_observation: None | str | tuple[str, str] = None
         elif self.date_field_end is None:
             date_observation = self.date_field.strftime("%m/%d/%Y")
         else:
@@ -150,6 +150,16 @@ class LBJObserverRecord(BaseModel):
                     )
             else:
                 signature_config = None
+            if row.get("Date") is None:
+                date_field = None
+            else:
+                date_field = datetime.datetime.strptime(row["Date"], "%m/%d/%Y").date()
+            if row.get("Date End") is None:
+                date_field_end = None
+            else:
+                date_field_end = datetime.datetime.strptime(
+                    row["Date End"], "%m/%d/%Y"
+                ).date()
             record = cls(
                 van_id=row.get("VAN ID"),
                 first_name=row["First Name"],
@@ -159,12 +169,8 @@ class LBJObserverRecord(BaseModel):
                 precincts=(
                     None if row.get("Precinct") is None else row["Precinct"].split(",")
                 ),
-                date_field=datetime.datetime.strptime(
-                    row.get("Date"), "%m/%d/%Y"
-                ).date(),
-                date_field_end=datetime.datetime.strptime(
-                    row.get("Date End"), "%m/%d/%Y"
-                ).date(),
+                date_field=date_field,
+                date_field_end=date_field_end,
                 email=row.get("Email"),
                 cred_auth=cred_auth,
                 amended=False if row.get("Amended") is None else row["Amended"],
