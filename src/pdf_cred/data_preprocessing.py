@@ -433,11 +433,14 @@ def certificate_record_generator(
         ):
             yield certificate_record
         else:
+            # For Form 215-B, only about 32 characters can fit on the line for precinct
+            # If the length of the precinct field is likely to be longer than this,
+            # chop it up so that this person gets multiple certificates
             for precinct_record in certificate_record.observers[0].precinct_records:
                 longest_precinct = max(
                     [len(precinct) for precinct in precinct_record.precincts]
                 )
-                k = max([30 // longest_precinct, 1])  # how big each grouping is
+                k = max([(32-len(precinct_record.city)) // longest_precinct, 1])  # how big each grouping is
                 for precinct_groups in [
                     precinct_record.precincts[i : i + k]
                     for i in range(0, len(precinct_record.precincts), k)
