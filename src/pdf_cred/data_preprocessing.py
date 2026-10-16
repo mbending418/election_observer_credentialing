@@ -427,7 +427,10 @@ def certificate_record_generator(
             )
 
     for certificate_record in certificate_records:
-        if form_name != "215-b" or certificate_record.observers[0].precinct_records is None:
+        if (
+            form_name != "215-b"
+            or certificate_record.observers[0].precinct_records is None
+        ):
             yield certificate_record
         else:
             for precinct_record in certificate_record.observers[0].precinct_records:
@@ -436,18 +439,19 @@ def certificate_record_generator(
                 )
                 k = max([30 // longest_precinct, 1])  # how big each grouping is
                 for precinct_groups in [
-                    precinct_record.precincts[i: i + k]
+                    precinct_record.precincts[i : i + k]
                     for i in range(0, len(precinct_record.precincts), k)
                 ]:
                     individual_precinct_record = ObserverPrecinctRecord(
-                        city=precinct_record.city,
-                        precincts=precinct_groups
+                        city=precinct_record.city, precincts=precinct_groups
                     )
                     observer_record = ObserverRecord(
                         name=certificate_record.observers[0].name,
                         address=certificate_record.observers[0].address,
                         precinct_records=[individual_precinct_record],
-                        date_observation=certificate_record.observers[0].date_observation,
+                        date_observation=certificate_record.observers[
+                            0
+                        ].date_observation,
                         amended=certificate_record.observers[0].amended,
                     )
                     yield FormRecord(
