@@ -234,7 +234,7 @@ def sign_forms(
                 date_today=date.date().strftime("%m/%d/%Y"), output_file=output_file
             )
     elif isinstance(form_locations, ObserverFormBLocations):
-        for observer_record in certificate_record_generator(observer_form_generator):
+        for observer_record in certificate_record_generator(observer_form_generator, form_name=form_locations.form_name):
             name = observer_record.observers[0].name.replace('"', " ").replace("'", " ")
             if observer_record.signature_option == "central_committee":
                 if not isinstance(

@@ -339,6 +339,7 @@ def notice_record_generator(
 
 def certificate_record_generator(
     individual_observer_data: Generator[FormRecord, None, None],
+    form_name: str | None = None,
 ) -> Generator[FormRecord, None, None]:
     """
     takes in some generator of form data for individual observers
@@ -346,6 +347,7 @@ def certificate_record_generator(
     Used to Generate Form B Series of Forms where each form is all the County info for One observer
 
     :param individual_observer_data: a generator which yields the individual form record for each observer
+    :param form_name: the name of the form for the certificate
     :return: FormRecord representing the Form information for One Form (B Form)
     """
     certificate_records: list[FormRecord] = []
@@ -425,4 +427,32 @@ def certificate_record_generator(
             )
 
     for certificate_record in certificate_records:
-        yield certificate_record
+        if form_name != "215-b" or certificate_record.observers[0].precinct_records is None:
+            yield certificate_record
+        else:
+            for precinct_record in certificate_record.observers[0].precinct_records:
+                longest_precinct = max(
+                    [len(precinct) for precinct in precinct_record.precincts]
+                )
+                k = max([30 // longest_precinct, 1])  # how big each grouping is
+                for precinct_groups in [
+                    precinct_record.precincts[i: i + k]
+                    for i in range(0, len(precinct_record.precincts), k)
+                ]:
+                    individual_precinct_record = ObserverPrecinctRecord(
+                        city=precinct_record.city,
+                        precincts=precinct_groups
+                    )
+                    observer_record = ObserverRecord(
+                        name=certificate_record.observers[0].name,
+                        address=certificate_record.observers[0].address,
+                        precinct_records=[individual_precinct_record],
+                        date_observation=certificate_record.observers[0].date_observation,
+                        amended=certificate_record.observers[0].amended,
+                    )
+                    yield FormRecord(
+                        signature_option=certificate_record.signature_option,
+                        appointment=certificate_record.appointment,
+                        signatures=certificate_record.signatures,
+                        observers=[observer_record],
+                    )
