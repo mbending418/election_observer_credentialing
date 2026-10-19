@@ -221,27 +221,35 @@ def send_emails(
                 error_pdfs += 1
                 pdf_file = email_builder.file
                 json_file = email_builder.file.replace(".pdf", ".json")
-                shutil.copy(
-                    pdf_file,
-                    os.path.join(failed_emails_folder, os.path.split(pdf_file)[1]),
-                )
-                shutil.copy(
-                    json_file,
-                    os.path.join(failed_emails_folder, os.path.split(json_file)[1]),
-                )
+                pdf_dest_file = os.path.join(failed_emails_folder, os.path.split(pdf_file)[1])
+                json_dest_file =os.path.join(failed_emails_folder, os.path.split(json_file)[1])
+
+                # copy over PDF
+                shutil.copy(pdf_file,pdf_dest_file)
+
+                # load the old manifest, and then save a new manifest with the new PDF
+                with open(json_file, 'r') as jf:
+                    form_manifest_dict = json.load(jf)
+                form_manifest_dict["pdf_location"]=pdf_dest_file
+                with open(json_dest_file, 'w') as jf:
+                    json.dump(form_manifest_dict, jf, indent=4)
             else:
                 error_pdfs += len(email_builder.file)
                 for file in email_builder.file:
                     pdf_file = file
                     json_file = file.replace(".pdf", ".json")
-                    shutil.copy(
-                        pdf_file,
-                        os.path.join(failed_emails_folder, os.path.split(pdf_file)[1]),
-                    )
-                    shutil.copy(
-                        json_file,
-                        os.path.join(failed_emails_folder, os.path.split(json_file)[1]),
-                    )
+                    pdf_dest_file = os.path.join(failed_emails_folder, os.path.split(pdf_file)[1])
+                    json_dest_file = os.path.join(failed_emails_folder, os.path.split(json_file)[1])
+
+                    # copy over PDF
+                    shutil.copy(pdf_file, pdf_dest_file)
+
+                    # load the old manifest, and then save a new manifest with the new PDF
+                    with open(json_file, 'r') as jf:
+                        form_manifest_dict = json.load(jf)
+                    form_manifest_dict["pdf_location"] = pdf_dest_file
+                    with open(json_dest_file, 'w') as jf:
+                        json.dump(form_manifest_dict, jf, indent=4)
 
     log_summary.log("=========================================================")
     log_summary.log("SUMMARY")

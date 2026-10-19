@@ -102,6 +102,11 @@ You can also split the address into two lines if it's the address that is going 
 
 The Name of the Observer and the Address of the Observer are the most likely culprits for going over the line length. In fact, I would be surprised if any of the other fields exceed the maximum length.
 
+In addition, for Form 215-A and 215-B the config file `resources/line_length_configs/default.json` has two fields
+`form215A_precinct_line` and `form215B_precinct_line`. For both Forms, the code automatically will break up the precincts
+for a single observer so the precincts fit on the line, you can increase or decrease these to try and fit more or less characters on the line
+but be warned, making it too big could let the precinct run off the side of the form.
+
 ---
 # In Depth How To Run Main Scripts
 
@@ -328,6 +333,16 @@ poetry run generate_pdfs -d data_file -c config -f form -o output -s signatures 
         <output> is the folder in "output" where the output should be saved
         <signatures> is the folder in "resources/signatures" where the signatures live (from Step 3)
         <email_record> is the JSON file you set up in Step 4
+
+### Step 6: Error Handling
+
+Any emails that fail to be sent will be saved to a subfolder in the output folder named `failed_emails`.
+You can see the cause(s) of the failures by checking the file `logs/email_sending_logs.txt` which should have a log of the reason for the error.
+
+The most common reasons for errors are for sending an email that is too big (i.e. the PDFs are too many or too large)
+or a connectivity issue. If the emails are too big, it is recommended to shrink the size of the Signature Files to bring
+down the overall PDF size. You can also try sending the PDFs one at a time. If it's a connectivity issue, it is recommended
+to just try resending, *but be careful not to resend the previously sent emails*. You can retry sending just the failures by pointing the `output_folder` argument to the folder `failed_emails`.
 
 ---
 ## Generate PDFs from LBJ Export
