@@ -1,7 +1,12 @@
+"""
+lbj_records.py
+
+File for Data Model which load an LBJ Export
+"""
+
 import os
 import json
 from pydantic import BaseModel, Field
-from typing import Self, Literal, Generator
 from typing import Self, Literal, Generator
 import pandas as pd
 import datetime
@@ -22,10 +27,36 @@ from pdf_cred.datatypes.compound_records import FormRecord
 
 
 def get_precinct_code(precinct_string: str) -> str:
+    """
+    parse the precinct code from the raw precinct name
+
+    e.g 'Cleveland Heights-03-B (18-P-Bkw)' will return '18-P-Bkw'
+
+    :param precinct_string: the raw precinct name
+    :return: the precinct code
+    """
     return precinct_string.split("(")[1].split(")")[0]
 
 
 class LBJObserverRecord(BaseModel):
+    """
+    LBJObserverRecord
+    A record of a single Observer from a line of an LBJ Export CSV
+
+    Attributes:
+        van_id: (str) the VAN ID for the observer
+        first_name: (str) the first name of the observer
+        last_name: (str) the last name of the observer
+        address: (str) the address of the observer
+        assignment_county: (str) which county the observer is assigned to
+        precincts: (None | list[str]) which precinct(s) the observer is assigned to (only needed for forms 215A and 215B)
+        date_field: (None | datetime.date) the date the observer will be observing (only needed for forms 214A and 216A)
+        date_field_end: (None | datetime.date) the end date for the observers observing (only used for forms 214A and 216A and optional even then)
+        email: (None | str) the observers email (only needed if you want to email them the form)
+        cred_auth: (SIGN_OPTIONS | Literal["state_party"]) the credentialing authority
+        amended: (bool) whether to check the "amended" checkbox
+        name_of_contest: (None | str) the optional name of contest (only used for forms 218A and 218B)
+    """
     van_id: None | int = Field(default=None)
     first_name: str
     last_name: str
@@ -41,6 +72,10 @@ class LBJObserverRecord(BaseModel):
     signature_config: None | str = Field(default=None)
 
     def create_form_record(self) -> FormRecord:
+        """
+        Turn the LBJ Record into a FormRecord for use with the FormRunners
+        :return: the FormRecord
+        """
         signature_option: SIGN_OPTIONS = (
             "central_committee" if self.cred_auth == "state_party" else self.cred_auth
         )
@@ -119,6 +154,13 @@ class LBJObserverRecord(BaseModel):
 
     @classmethod
     def load_lbj_export(cls, csv_file: str, signatures_folder: str) -> list[Self]:
+        """
+        Load the LBJ CSV Export so that each line is an LBJObserverRecord
+
+        :param csv_file: the LBJ CSV file
+        :param signatures_folder: the folder where the signatures live
+        :return: List of LBJObserverRecords
+        """
         df = pd.read_csv(csv_file)
         records: list[Self] = []
         for _, row in df.iterrows():
@@ -184,5 +226,12 @@ class LBJObserverRecord(BaseModel):
     def form_generator_from_csv(
         cls, csv_file: str, signatures_folder: str
     ) -> Generator[FormRecord, None, None]:
+        """
+        Read in the LBJ Export CSV and return a generator of FormRecords built from the rows of the CSV
+
+        :param csv_file: the LBJ CSV file
+        :param signatures_folder: the folder where the signatures live
+        :return: Generator of FormRecords
+        """
         for record in cls.load_lbj_export(csv_file, signatures_folder):
             yield record.create_form_record()
