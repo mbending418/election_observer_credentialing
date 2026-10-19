@@ -12,7 +12,7 @@ import typing
 import pandas as pd
 from datetime import datetime
 
-from pdf_cred.datatypes.config_specs import ObserverCSVSpec
+from pdf_cred.datatypes.config_specs import ObserverCSVSpec, FormLineLengthSpec
 from pdf_cred.datatypes.field_locations import (
     ObserverFormALocations,
     ObserverFormBLocations,
@@ -159,6 +159,8 @@ def sign_forms(
     :param skip_unamended_forms: set this to True to skip making forms that don't have any "Amended" boxes checked
     :return:
     """
+    line_length_config = "default.json" # TODO this could be configurable in the future
+
     log_summary.set_log(
         os.path.join(path_utils.get_output_folder(), output_folder, f"log.txt")
     )
@@ -243,13 +245,20 @@ def sign_forms(
                 email=county_emails.get_county_email(
                     county=notice_record.appointment.county
                 ),
+                line_length_config=line_length_config
             )
             form_signer_a.sign_form(
                 date_today=date.date().strftime("%m/%d/%Y"), output_file=output_file
             )
     elif isinstance(form_locations, ObserverFormBLocations):
+        with open(os.path.join(path_utils.get_line_length_config(line_length_config)), "r") as jf:
+            spec = FormLineLengthSpec(**json.load(jf))
+        precinct_line_length = spec.large_precinct_line
+
         for observer_record in certificate_record_generator(
-            observer_form_generator, form_name=form_locations.form_name
+            observer_form_generator,
+            form_name=form_locations.form_name,
+            precinct_line_length=precinct_line_length,
         ):
             name = observer_record.observers[0].name.replace('"', " ").replace("'", " ")
             if observer_record.signature_option == "central_committee":

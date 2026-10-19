@@ -340,6 +340,7 @@ def notice_record_generator(
 def certificate_record_generator(
     individual_observer_data: Generator[FormRecord, None, None],
     form_name: str | None = None,
+    precinct_line_length: int = 31,
 ) -> Generator[FormRecord, None, None]:
     """
     takes in some generator of form data for individual observers
@@ -348,6 +349,8 @@ def certificate_record_generator(
 
     :param individual_observer_data: a generator which yields the individual form record for each observer
     :param form_name: the name of the form for the certificate
+    :param precinct_line_length: if you're on Form215B this lets you specify how much space you have on the precinct line.
+                                 The generator will split an observer up so there aren't too many precincts on a line
     :return: FormRecord representing the Form information for One Form (B Form)
     """
     certificate_records: list[FormRecord] = []

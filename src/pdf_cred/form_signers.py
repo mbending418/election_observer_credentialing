@@ -18,10 +18,12 @@ by loading the data from CSV then signing the PDFS
 
 import traceback
 import os
+import json
 import pymupdf
 from typing import Generator
 from functools import cached_property
 from pydantic import BaseModel, Field
+from pdf_cred.datatypes.config_specs import FormLineLengthSpec
 from pdf_cred.datatypes.field_locations import (
     ObserverFormBase,
     ObserverFormALocations,
@@ -54,12 +56,14 @@ class FormSignerBase(BaseModel):
     Attributes:
         form_locations: (ObserverFormBase) data model storing locations of different form locations
         form_record: (FormRecord) data model storing the information to include on the form
-        signature_folder: (str) Optional signature folder to indicate what subfolder of "signatures" the files are in
+        signature_folder: (str) [default='.'] Optional signature folder to indicate what subfolder of "signatures" the files are in
+        line_length_config: (str) [default='default.json'] the JSON file in line_length_configs to load the FormLineLengthSpec
     """
 
     form_locations: ObserverFormBase
     form_record: FormRecord
     signature_folder: str = Field(default=".")
+    line_length_config: str = Field(default="default.json")
 
     @cached_property
     def font(self) -> pymupdf.Font:
@@ -521,7 +525,7 @@ class FormSignerBase(BaseModel):
         """
         self._validate_options(self.form_record.signature_option)
         try:
-            self.form_record.validate_line_length()
+            self.form_record.validate_line_length(self.line_length_config)
         except LineLengthExceededError as e:
             if exit_on_warning:
                 raise e
@@ -607,6 +611,9 @@ class FormASigner(FormSignerBase):
         in groups of 3 so that the precincts don't run off the edge of the line
         :return: ObserverRecord representing a record of information for One Observer
         """
+        with open(os.path.join(path_utils.get_line_length_config(self.line_length_config)), "r") as jf:
+            spec = FormLineLengthSpec(**json.load(jf))
+
         for observer_record in self.form_record.observers:
             if (
                 observer_record.precinct_records is None
@@ -618,7 +625,7 @@ class FormASigner(FormSignerBase):
                     longest_precinct = max(
                         [len(precinct) for precinct in precinct_record.precincts]
                     )
-                    k = max([6 // longest_precinct, 1])  # how big each grouping is
+                    k = max([spec.small_precinct_line // longest_precinct, 1])  # how big each grouping is
                     for precinct_groups in [
                         precinct_record.precincts[i : i + k]
                         for i in range(0, len(precinct_record.precincts), k)
@@ -988,7 +995,7 @@ class FormBSigner(FormSignerBase):
             if self.form_record.appointment.name_of_contest is None:
                 raise ValueError(
                     f"Form {self.form_locations.form_name} requires 'name of contest' but isn't present for appointment record for {self.form_record.appointment}"
-                )
+                 )
             text_writer.append(
                 pos=self.form_locations.observer_authorization.name_of_contest,
                 text=self.form_record.appointment.name_of_contest,

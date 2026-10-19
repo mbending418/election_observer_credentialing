@@ -120,6 +120,9 @@ class FormLineLengthSpec(BaseModel):
         precinct_city: length of second line of "Precinct(s)"
         precinct_name: length of Precinct code (1A, 2B, e.t.c.)
 
+        small_precinct_line: length of the Precinct line on Form215A
+        large_precinct_line: length of the Precinct line on Form215B
+
     """
 
     # central committee signature box
@@ -141,3 +144,9 @@ class FormLineLengthSpec(BaseModel):
     date_of_appointment: int = Field(default=10)
     precinct_city: int
     precinct_name: int = Field(default=2)
+
+    # Form 215 specific lengths
+    # these are used by the form_runner
+    # to decide how many precincts to put on one line
+    small_precinct_line: int
+    large_precinct_line: int
