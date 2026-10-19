@@ -120,8 +120,8 @@ class FormLineLengthSpec(BaseModel):
         precinct_city: length of second line of "Precinct(s)"
         precinct_name: length of Precinct code (1A, 2B, e.t.c.)
 
-        small_precinct_line: length of the Precinct line on Form215A
-        large_precinct_line: length of the Precinct line on Form215B
+        form215A_precinct_line: length of the Precinct line on Form215A
+        form215B_precinct_line: length of the Precinct line on Form215B
 
     """
 
@@ -148,5 +148,5 @@ class FormLineLengthSpec(BaseModel):
     # Form 215 specific lengths
     # these are used by the form_runner
     # to decide how many precincts to put on one line
-    small_precinct_line: int
-    large_precinct_line: int
+    form215A_precinct_line: int
+    form215B_precinct_line: int

@@ -625,7 +625,7 @@ class FormASigner(FormSignerBase):
                     longest_precinct = max(
                         [len(precinct) for precinct in precinct_record.precincts]
                     )
-                    k = max([spec.small_precinct_line // longest_precinct, 1])  # how big each grouping is
+                    k = max([spec.form215A_precinct_line // longest_precinct, 1])  # how big each grouping is
                     for precinct_groups in [
                         precinct_record.precincts[i : i + k]
                         for i in range(0, len(precinct_record.precincts), k)

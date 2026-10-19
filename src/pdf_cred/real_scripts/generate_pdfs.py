@@ -253,7 +253,7 @@ def sign_forms(
     elif isinstance(form_locations, ObserverFormBLocations):
         with open(os.path.join(path_utils.get_line_length_config(line_length_config)), "r") as jf:
             spec = FormLineLengthSpec(**json.load(jf))
-        precinct_line_length = spec.large_precinct_line
+        precinct_line_length = spec.form215B_precinct_line
 
         for observer_record in certificate_record_generator(
             observer_form_generator,
