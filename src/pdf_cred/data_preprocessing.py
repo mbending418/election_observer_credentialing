@@ -444,7 +444,7 @@ def certificate_record_generator(
                     [len(precinct) for precinct in precinct_record.precincts]
                 )
                 k = max(
-                    [(32 - len(precinct_record.city)) // longest_precinct, 1]
+                    [(precinct_line_length - len(precinct_record.city)) // longest_precinct, 1]
                 )  # how big each grouping is
                 for precinct_groups in [
                     precinct_record.precincts[i : i + k]
