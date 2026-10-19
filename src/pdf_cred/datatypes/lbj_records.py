@@ -57,6 +57,7 @@ class LBJObserverRecord(BaseModel):
         amended: (bool) whether to check the "amended" checkbox
         name_of_contest: (None | str) the optional name of contest (only used for forms 218A and 218B)
     """
+
     van_id: None | int = Field(default=None)
     first_name: str
     last_name: str
