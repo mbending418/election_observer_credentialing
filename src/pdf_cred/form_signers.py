@@ -611,7 +611,10 @@ class FormASigner(FormSignerBase):
         in groups of 3 so that the precincts don't run off the edge of the line
         :return: ObserverRecord representing a record of information for One Observer
         """
-        with open(os.path.join(path_utils.get_line_length_config(self.line_length_config)), "r") as jf:
+        with open(
+            os.path.join(path_utils.get_line_length_config(self.line_length_config)),
+            "r",
+        ) as jf:
             spec = FormLineLengthSpec(**json.load(jf))
 
         for observer_record in self.form_record.observers:
@@ -625,7 +628,9 @@ class FormASigner(FormSignerBase):
                     longest_precinct = max(
                         [len(precinct) for precinct in precinct_record.precincts]
                     )
-                    k = max([spec.form215A_precinct_line // longest_precinct, 1])  # how big each grouping is
+                    k = max(
+                        [spec.form215A_precinct_line // longest_precinct, 1]
+                    )  # how big each grouping is
                     for precinct_groups in [
                         precinct_record.precincts[i : i + k]
                         for i in range(0, len(precinct_record.precincts), k)
@@ -995,7 +1000,7 @@ class FormBSigner(FormSignerBase):
             if self.form_record.appointment.name_of_contest is None:
                 raise ValueError(
                     f"Form {self.form_locations.form_name} requires 'name of contest' but isn't present for appointment record for {self.form_record.appointment}"
-                 )
+                )
             text_writer.append(
                 pos=self.form_locations.observer_authorization.name_of_contest,
                 text=self.form_record.appointment.name_of_contest,
