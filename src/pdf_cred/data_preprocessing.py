@@ -5,14 +5,12 @@ functions and generators for parsing CSV files into data structures
 and for otherwise presenting data in a useful format to the signing code
 """
 
-import os
-import sys
 import traceback
 
 import pandas as pd
-from typing import Generator, IO
+from typing import Generator
 from pydantic import ValidationError
-from pdf_cred.utils.logging import log_error, log_summary
+from pdf_cred.utils.logging import log_error
 from pdf_cred.datatypes.compound_records import FormRecord
 from pdf_cred.datatypes.config_specs import ObserverCSVSpec
 from pdf_cred.datatypes.record_definitions import (

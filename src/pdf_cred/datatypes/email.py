@@ -1,3 +1,9 @@
+"""
+email.py
+
+File for Data Models related to Sending Emails
+"""
+
 import os
 import mimetypes
 from pydantic import BaseModel, Field
