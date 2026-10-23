@@ -314,6 +314,11 @@ def sign_forms(
                     output_folder,
                     f"{name}_{form}_{index}.pdf",
                 )
+            if skip_unamended_forms and not is_amended(observer_record):
+                msg = f"WARNING: Observer is not Amended. Skipping '{name}'"
+                print(msg)
+                log_summary.log(msg=msg)
+                continue
             form_signer_b = FormBSigner(
                 form_locations=form_locations,
                 form_record=observer_record,
@@ -491,7 +496,7 @@ def run_sign_forms_using_spec(
     "skip_unamended_forms",
     type=bool,
     default=False,
-    help="set this flag to skip making forms that don't have any 'Amended' boxes checked",
+    help="set this flag to skip making forms that don't have any 'Amended' boxes checked or observers without the 'Amended' Flag",
     is_flag=True,
 )
 def run_sign_forms_using_lbj(
