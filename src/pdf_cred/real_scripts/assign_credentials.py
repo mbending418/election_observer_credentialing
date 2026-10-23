@@ -4,7 +4,7 @@ import pandas as pd
 from pdf_cred.utils.path import path_utils
 
 # Credentialing Authorities
-AUTHORITIES = ["state_party"] #, "candidates", "central_committee"]
+AUTHORITIES = ["state_party"]  # , "candidates", "central_committee"]
 
 # LBJ Schema
 FIRST_NAME_COLUMN = "First Name"
@@ -53,6 +53,7 @@ MASTER_SCHEMA = [CREDENTIAL_COLUMN, CURRENT_COLUMN] + LBJ_SCHEMA + [AMENDED_COLU
 
 PRINT_SCHEMA = [FIRST_NAME_COLUMN, LAST_NAME_COLUMN, POLLING_LOCATION_COLUMN]
 
+
 def validate_dataframe_schema(df: pd.DataFrame, schema: list[str], name: str = None):
     """
     raise Exception if the DataFrame has columns corresponding to the Schema
@@ -68,7 +69,10 @@ def validate_dataframe_schema(df: pd.DataFrame, schema: list[str], name: str = N
         if column not in df.columns:
             missing.append(column)
     if len(missing) > 0:
-        raise ValueError(f"ERROR: Spreadsheet is missing columns: {missing if name is None else name + ' | ' + str(missing)}")
+        raise ValueError(
+            f"ERROR: Spreadsheet is missing columns: {missing if name is None else name + ' | ' + str(missing)}"
+        )
+
 
 def merge_in_rover_flag(
     observer_df: pd.DataFrame, flag_df: pd.DataFrame
@@ -76,16 +80,20 @@ def merge_in_rover_flag(
     flag_df = flag_df[ROVER_SCHEMA]
     # merge in rover status
     merged_df = pd.merge(
-        observer_df, flag_df, how="left", left_on=VAN_ID_COLUMN, right_on=VAN_ID_ROVER_COLUMN
+        observer_df,
+        flag_df,
+        how="left",
+        left_on=VAN_ID_COLUMN,
+        right_on=VAN_ID_ROVER_COLUMN,
     )
 
     # sort so the rovers are first
     sorted_df = merged_df.sort_values(by=ROVER_COLUMN, na_position="last")
 
     # find all entries that are duplicated AND don't have a Precinct Assigned
-    duplicated_df = sorted_df[sorted_df.duplicated(subset=VAN_ID_COLUMN, keep=False)].dropna(
-        subset=POLLING_LOCATION_COLUMN
-    )
+    duplicated_df = sorted_df[
+        sorted_df.duplicated(subset=VAN_ID_COLUMN, keep=False)
+    ].dropna(subset=POLLING_LOCATION_COLUMN)
 
     # if 'rover' is  NA then add it to the validation dataframe and print them out (this should be empty in theory)
     validation_df = duplicated_df[duplicated_df[ROVER_COLUMN].isna()]
@@ -108,7 +116,7 @@ def merge_in_rover_flag(
 
 
 def find_location_matches(
-        lbj_df: pd.DataFrame, master_df: pd.DataFrame
+    lbj_df: pd.DataFrame, master_df: pd.DataFrame
 ) -> pd.DataFrame:
     """
     Find the rows in the master dataframe which are the same location as the lbj export
@@ -134,6 +142,7 @@ def find_location_matches(
     return location_matches_df
     """
 
+
 def rebuild_assignment_map(master_df: pd.DataFrame) -> dict[str, list[str]]:
     """
     use the master dataframe to rebuild the map of the assignments
@@ -145,7 +154,9 @@ def rebuild_assignment_map(master_df: pd.DataFrame) -> dict[str, list[str]]:
     for _, row in master_df.iterrows():
         row = row.replace({float("NaN"): None})  # type: ignore
         precinct = row.get(POLLING_LOCATION_COLUMN)
-        amended = row.get(AMENDED_COLUMN) # all (and only) the Placeholders are marked Amended=False
+        amended = row.get(
+            AMENDED_COLUMN
+        )  # all (and only) the Placeholders are marked Amended=False
         assignment = row.get(CREDENTIAL_COLUMN)
         if amended and precinct is not None:
             assignment_map[precinct] = assignment_map.get(precinct, []) + [assignment]
@@ -160,7 +171,7 @@ def add_credentials(
     if assignment_map is None:
         assignment_map = {}
     else:
-        with open("resources/data/lbj_data/pre_dump.json", 'w') as jf:
+        with open("resources/data/lbj_data/pre_dump.json", "w") as jf:
             json.dump(assignment_map, jf, indent=4)
     new_col = []
     for _, row in df.iterrows():
@@ -175,7 +186,9 @@ def add_credentials(
                     assignment = authority
                     break
             if assignment is None:
-                print(f"WARNING: Insufficient Credentials. Cannot create assignment for:\n{row[PRINT_SCHEMA]}")
+                print(
+                    f"WARNING: Insufficient Credentials. Cannot create assignment for:\n{row[PRINT_SCHEMA]}"
+                )
             else:
                 assignment_map[precinct] = assignment_map.get(precinct, []) + [
                     assignment
@@ -183,11 +196,14 @@ def add_credentials(
             new_col.append(assignment)
     new_df = df.copy()
     new_df[CREDENTIAL_COLUMN] = new_col
-    with open("resources/data/lbj_data/post_dump.json", 'w') as jf:
+    with open("resources/data/lbj_data/post_dump.json", "w") as jf:
         json.dump(assignment_map, jf, indent=4)
     return new_df
 
-def grab_placeholders(lbj_cred_df: pd.DataFrame, master_df: pd.DataFrame) -> pd.DataFrame:
+
+def grab_placeholders(
+    lbj_cred_df: pd.DataFrame, master_df: pd.DataFrame
+) -> pd.DataFrame:
     """
     grab the placeholders from the master dataframe
 
@@ -197,11 +213,17 @@ def grab_placeholders(lbj_cred_df: pd.DataFrame, master_df: pd.DataFrame) -> pd.
     """
     # find the placeholders
     placeholders_df = master_df[master_df[AMENDED_COLUMN] == False].copy()
-    relevant_placeholders_df = placeholders_df.merge(lbj_cred_df[[ASSIGNMENT_COUNTY_COLUMN, CREDENTIAL_COLUMN]],
-                                                     how="inner", on=[ASSIGNMENT_COUNTY_COLUMN, CREDENTIAL_COLUMN])
+    relevant_placeholders_df = placeholders_df.merge(
+        lbj_cred_df[[ASSIGNMENT_COUNTY_COLUMN, CREDENTIAL_COLUMN]],
+        how="inner",
+        on=[ASSIGNMENT_COUNTY_COLUMN, CREDENTIAL_COLUMN],
+    )
     return relevant_placeholders_df.drop_duplicates()
 
-def grab_current_assignees(lbj_cred_df: pd.DataFrame, master_df: pd.DataFrame) -> pd.DataFrame:
+
+def grab_current_assignees(
+    lbj_cred_df: pd.DataFrame, master_df: pd.DataFrame
+) -> pd.DataFrame:
     """
     grab the people assigned to places/credentials in master dataframe that overlap with the LBJ Export
 
@@ -216,12 +238,17 @@ def grab_current_assignees(lbj_cred_df: pd.DataFrame, master_df: pd.DataFrame) -
 
     # find the current assignees
     current_df = master_df[master_df[CURRENT_COLUMN]].copy()
-    current_matches_df = current_df.merge(lbj_cred_df[[POLLING_LOCATION_COLUMN, CREDENTIAL_COLUMN]],
-                                          how="inner",
-                                          on=[POLLING_LOCATION_COLUMN, CREDENTIAL_COLUMN])
+    current_matches_df = current_df.merge(
+        lbj_cred_df[[POLLING_LOCATION_COLUMN, CREDENTIAL_COLUMN]],
+        how="inner",
+        on=[POLLING_LOCATION_COLUMN, CREDENTIAL_COLUMN],
+    )
     return current_matches_df
 
-def uncurrent_old_assignees(master_df: pd.DataFrame, current_df: pd.DataFrame) -> pd.DataFrame:
+
+def uncurrent_old_assignees(
+    master_df: pd.DataFrame, current_df: pd.DataFrame
+) -> pd.DataFrame:
     """
     Go into the master dataframe and mark the 'Current' column as False if they match any new observers assignments
 
@@ -234,9 +261,15 @@ def uncurrent_old_assignees(master_df: pd.DataFrame, current_df: pd.DataFrame) -
     for _, row in current_df.iterrows():
         polling_location = row[POLLING_LOCATION_COLUMN]
         credential = row[CREDENTIAL_COLUMN]
-        output_df.loc[output_df[POLLING_LOCATION_COLUMN] == polling_location & output_df[CREDENTIAL_COLUMN] == credential, CURRENT_COLUMN] = False
+        output_df.loc[
+            output_df[POLLING_LOCATION_COLUMN]
+            == polling_location & output_df[CREDENTIAL_COLUMN]
+            == credential,
+            CURRENT_COLUMN,
+        ] = False
 
     return output_df
+
 
 def add_column_based_on_match(
     df1: pd.DataFrame, df2: pd.DataFrame, match_on: str, to_add: str
@@ -335,7 +368,9 @@ def update_credentials(
 @click.argument("lbj_data", type=click.Path())
 @click.argument("rover_flags", type=click.Path())
 @click.argument("master_data", type=click.Path(), required=False, default=None)
-def run_add_credentials(lbj_data: str, rover_flags: str, master_data: None | str = None):
+def run_add_credentials(
+    lbj_data: str, rover_flags: str, master_data: None | str = None
+):
     lbj_data = path_utils.get_data_file(lbj_data)
     rover_flags = path_utils.get_data_file(rover_flags)
     assignment_map = None
@@ -351,7 +386,9 @@ def run_add_credentials(lbj_data: str, rover_flags: str, master_data: None | str
 
     # build dict of previous credentials
     if master_df is not None:
-        validate_dataframe_schema(df=master_df, schema=MASTER_SCHEMA, name="Master Data")
+        validate_dataframe_schema(
+            df=master_df, schema=MASTER_SCHEMA, name="Master Data"
+        )
         assignment_map = rebuild_assignment_map(master_df=master_df)
 
     # merge in rover flag
@@ -365,7 +402,9 @@ def run_add_credentials(lbj_data: str, rover_flags: str, master_data: None | str
     output_df[AMENDED_COLUMN] = True
 
     # save out credentials spreadsheet
-    output_df[MASTER_SCHEMA].to_csv(lbj_data.replace(".csv", "_with_cred.csv"), index=False)
+    output_df[MASTER_SCHEMA].to_csv(
+        lbj_data.replace(".csv", "_with_cred.csv"), index=False
+    )
 
     if master_df is not None:
         # find all assignees currently marked current that match one of the new observers
@@ -373,17 +412,25 @@ def run_add_credentials(lbj_data: str, rover_flags: str, master_data: None | str
 
         # no longer doing this, ambiguous
         # update master so the old assignees are marked Current=False
-        update_master_df = uncurrent_old_assignees(master_df=master_df, current_df=current_df)
+        update_master_df = uncurrent_old_assignees(
+            master_df=master_df, current_df=current_df
+        )
 
         # add the output to the master spreadsheet and save out the result
-        update_master_df = pd.concat(objs=[master_df, output_df], join="outer", ignore_index=True)[MASTER_SCHEMA]
-        update_master_df.to_csv(master_data.replace(".csv", "_updated.csv"), index=False)
+        update_master_df = pd.concat(
+            objs=[master_df, output_df], join="outer", ignore_index=True
+        )[MASTER_SCHEMA]
+        update_master_df.to_csv(
+            master_data.replace(".csv", "_updated.csv"), index=False
+        )
 
         # find all relevant placeholders
         placeholders_df = grab_placeholders(lbj_cred_df=output_df, master_df=master_df)
 
         # compile the spreadsheet for generating PDFs for the Boards of Election and save out the result
-        boe_df = pd.concat(objs=[placeholders_df, output_df], join="outer", ignore_index=True)[MASTER_SCHEMA]
+        boe_df = pd.concat(
+            objs=[placeholders_df, output_df], join="outer", ignore_index=True
+        )[MASTER_SCHEMA]
         boe_df.to_csv(lbj_data.replace(".csv", "_for_boe.csv"), index=False)
 
 
