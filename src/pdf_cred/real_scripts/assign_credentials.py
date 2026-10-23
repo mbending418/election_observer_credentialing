@@ -131,17 +131,6 @@ def find_location_matches(
 
     return master_df[master_df[POLLING_LOCATION_COLUMN].isin(locations)].copy()
 
-    """OLD:
-    # find all the rows in master that match the locations in the lbj export, aren't rovers, and are current
-    current_df = master_df[master_df["rover"].isna() & master_df["Current"]].copy()
-    location_matches_df = current_df[current_df["Polling Location"].isin(locations)].copy()
-
-    if len(location_matches_df) != len(lbj_df):
-        print("WARNING: size of location matches doesn't match size of LBJ export")
-
-    return location_matches_df
-    """
-
 
 def rebuild_assignment_map(master_df: pd.DataFrame) -> dict[str, list[str]]:
     """
@@ -221,149 +210,6 @@ def grab_placeholders(
     return relevant_placeholders_df.drop_duplicates()
 
 
-def grab_current_assignees(
-    lbj_cred_df: pd.DataFrame, master_df: pd.DataFrame
-) -> pd.DataFrame:
-    """
-    grab the people assigned to places/credentials in master dataframe that overlap with the LBJ Export
-
-    :param lbj_cred_df: LBJ Export
-    :param master_df:  Master Dataframe
-    :return:
-    """
-
-    locations = lbj_cred_df[POLLING_LOCATION_COLUMN].tolist()
-    if len(locations) != len(set(locations)):
-        print(f"WARNING: Some duplicate locations amongst new assignments: {locations}")
-
-    # find the current assignees
-    current_df = master_df[master_df[CURRENT_COLUMN]].copy()
-    current_matches_df = current_df.merge(
-        lbj_cred_df[[POLLING_LOCATION_COLUMN, CREDENTIAL_COLUMN]],
-        how="inner",
-        on=[POLLING_LOCATION_COLUMN, CREDENTIAL_COLUMN],
-    )
-    return current_matches_df
-
-
-def uncurrent_old_assignees(
-    master_df: pd.DataFrame, current_df: pd.DataFrame
-) -> pd.DataFrame:
-    """
-    Go into the master dataframe and mark the 'Current' column as False if they match any new observers assignments
-
-    :param master_df: the master dataframe
-    :param current_df: the dataframe of current assignments matching observers
-    :return:
-    """
-
-    output_df = master_df.copy()
-    for _, row in current_df.iterrows():
-        polling_location = row[POLLING_LOCATION_COLUMN]
-        credential = row[CREDENTIAL_COLUMN]
-        output_df.loc[
-            output_df[POLLING_LOCATION_COLUMN]
-            == polling_location & output_df[CREDENTIAL_COLUMN]
-            == credential,
-            CURRENT_COLUMN,
-        ] = False
-
-    return output_df
-
-
-def add_column_based_on_match(
-    df1: pd.DataFrame, df2: pd.DataFrame, match_on: str, to_add: str
-) -> pd.DataFrame:
-    """
-    Add a column from the first dataframe to the second dataframe
-
-    :param df1: first dataframe
-    :param df2: second dataframe
-    :param match_on: which column to match on
-    :param to_add: which column in the second column to add
-    :return:
-    """
-
-    return pd.merge(df1, df2[[match_on, to_add]], how="left", on=match_on)
-
-
-def update_credentials(
-    lbj_df: pd.DataFrame, master_df: pd.DataFrame, not_placeholder: bool = False
-) -> pd.DataFrame:
-    # find the placeholders
-    placeholders_df = master_df[master_df["Amended"] == False]
-
-    # find the non placeholders
-    # observers_df = master_df[master_df["Amended"]==True]
-
-    # find everyone (including rovers) assigned to any of the new assignment locations
-    location_matches_df = find_location_matches(lbj_df=lbj_df, master_df=master_df)
-
-    # add Credentialing Authority to LBJ data based on the location matches
-    lbj_cred_df = add_column_based_on_match(
-        lbj_df,
-        location_matches_df,
-        match_on="Polling Location",
-        to_add="Credential Authority",
-    )
-
-    # grab the lbj_cred for the rows where we were able to match 'Current' and 'Polling Location'
-    lbj_cred_loc_df = lbj_cred_df.dropna(subset=["Credential Authority"])
-
-    # set the lbj_cred with the placeholders for the rows where we could not match on 'Current' and 'Polling Location'
-    lbj_cred_place_df = lbj_cred_df[lbj_cred_df["Credential Authority"].isna()].drop(
-        columns="Credential Authority"
-    )
-    lbj_cred_place_df = add_column_based_on_match(
-        lbj_cred_place_df,
-        placeholders_df,
-        match_on="Polling Location",
-        to_add="Credential Authority",
-    )
-
-    # combine the lbj records credentialed by placeholder and credentialed by and old submission
-    lbj_cred_df = pd.concat(
-        objs=[lbj_cred_loc_df, lbj_cred_place_df], join="outer", ignore_index=True
-    )
-
-    # find the placeholders for the new entries
-    relevant_placeholders_df = placeholders_df.merge(
-        lbj_cred_df[["Assignment County", "Credential Authority"]], how="inner"
-    )
-
-    # set 'Amended' and 'Current' to FALSE for old entries
-    location_matches_df.loc[:, "Amended"] = False
-    location_matches_df.loc[:, "Current"] = False
-
-    # set 'Amended' and 'Current' to TRUE for new entries
-    lbj_cred_df.loc[:, "Amended"] = True
-    lbj_cred_df.loc[:, "Current"] = True
-
-    schema = [
-        "Credential Authority",
-        "First Name",
-        "Last Name",
-        "Address",
-        "Assignment County",
-        "Precinct",
-        "Amended",
-        "Polling Location",
-        "rover",
-        "Current",
-    ]
-
-    if not_placeholder:
-        return pd.concat(
-            objs=[location_matches_df, lbj_cred_df], join="outer", ignore_index=True
-        )[schema]
-    else:
-        return pd.concat(
-            objs=[relevant_placeholders_df, lbj_cred_df],
-            join="outer",
-            ignore_index=True,
-        )[schema]
-
-
 @click.command()
 @click.argument("lbj_data", type=click.Path())
 @click.argument("rover_flags", type=click.Path())
@@ -407,15 +253,6 @@ def run_add_credentials(
     )
 
     if master_df is not None:
-        # find all assignees currently marked current that match one of the new observers
-        current_df = grab_current_assignees(lbj_cred_df=output_df, master_df=master_df)
-
-        # no longer doing this, ambiguous
-        # update master so the old assignees are marked Current=False
-        update_master_df = uncurrent_old_assignees(
-            master_df=master_df, current_df=current_df
-        )
-
         # add the output to the master spreadsheet and save out the result
         update_master_df = pd.concat(
             objs=[master_df, output_df], join="outer", ignore_index=True
@@ -432,28 +269,3 @@ def run_add_credentials(
             objs=[placeholders_df, output_df], join="outer", ignore_index=True
         )[MASTER_SCHEMA]
         boe_df.to_csv(lbj_data.replace(".csv", "_for_boe.csv"), index=False)
-
-
-@click.command()
-@click.argument("lbj_data", type=click.Path())
-@click.argument("master", type=click.Path())
-@click.option(
-    "--not_placeholder",
-    "-n",
-    "not_placeholder",
-    type=bool,
-    default=False,
-    help="set this flag to use the old observer and not the placeholder observer",
-    is_flag=True,
-)
-def run_assign_amended(lbj_data: str, master: str, not_placeholder: bool):
-    lbj_data = path_utils.get_data_file(lbj_data)
-    master = path_utils.get_data_file(master)
-
-    lbj_df = pd.read_csv(lbj_data)
-    master_df = pd.read_csv(master)
-
-    output_df = update_credentials(
-        lbj_df=lbj_df, master_df=master_df, not_placeholder=not_placeholder
-    )
-    output_df.to_csv(lbj_data.replace(".csv", "_new.csv"), index=False)
