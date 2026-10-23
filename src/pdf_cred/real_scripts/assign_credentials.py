@@ -1,5 +1,4 @@
 import click
-import json
 import pandas as pd
 from pdf_cred.utils.path import path_utils
 
@@ -159,9 +158,6 @@ def add_credentials(
     # otherwise use the dict keeping track of who's already been assigned
     if assignment_map is None:
         assignment_map = {}
-    else:
-        with open("resources/data/lbj_data/pre_dump.json", "w") as jf:
-            json.dump(assignment_map, jf, indent=4)
     new_col = []
     for _, row in df.iterrows():
         row = row.replace({float("NaN"): None})  # type: ignore
@@ -185,8 +181,6 @@ def add_credentials(
             new_col.append(assignment)
     new_df = df.copy()
     new_df[CREDENTIAL_COLUMN] = new_col
-    with open("resources/data/lbj_data/post_dump.json", "w") as jf:
-        json.dump(assignment_map, jf, indent=4)
     return new_df
 
 
