@@ -196,7 +196,7 @@ class LBJObserverRecord(BaseModel):
             if row.get("Date") is None:
                 date_field = None
             else:
-                date_field = datetime.datetime.strptime(row["Date"], "%m/%d/%Y").date()
+                date_field = datetime.datetime.strptime(row["Date"], "%Y-%m-%d").date()
             if row.get("Date End") is None:
                 date_field_end = None
             else:
