@@ -4,7 +4,7 @@ import pandas as pd
 from pdf_cred.utils.path import path_utils
 
 # Credentialing Authorities
-AUTHORITIES = ["state_party"]  # , "candidates", "central_committee"]
+AUTHORITIES = ["state_party", "candidates", "central_committee"]
 
 # LBJ Schema
 FIRST_NAME_COLUMN = "First Name"
