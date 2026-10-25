@@ -10,6 +10,7 @@ FIRST_NAME_COLUMN = "First Name"
 LAST_NAME_COLUMN = "Last Name"
 VAN_ID_COLUMN = "VAN ID"
 POLLING_LOCATION_COLUMN = "Polling Location"
+POLLING_LOCATION_ADDRESS_COLUMN = "Polling Location Address"
 PRECINCT_COLUMN = "Precinct"
 ASSIGNMENT_COUNTY_COLUMN = "Assignment County"
 
@@ -27,7 +28,7 @@ LBJ_SCHEMA = [
     "End Time",
     "Role",
     POLLING_LOCATION_COLUMN,
-    "Polling Location Address",
+    POLLING_LOCATION_ADDRESS_COLUMN,
     "Polling Location LBJ ID",
     "Polling Location Phoenix ID",
     PRECINCT_COLUMN,
@@ -50,7 +51,7 @@ CURRENT_COLUMN = "Current"
 
 MASTER_SCHEMA = [CREDENTIAL_COLUMN, CURRENT_COLUMN, ROVER_COLUMN] + LBJ_SCHEMA + [AMENDED_COLUMN]
 
-PRINT_SCHEMA = [FIRST_NAME_COLUMN, LAST_NAME_COLUMN, POLLING_LOCATION_COLUMN]
+PRINT_SCHEMA = [FIRST_NAME_COLUMN, LAST_NAME_COLUMN, POLLING_LOCATION_COLUMN, POLLING_LOCATION_ADDRESS_COLUMN]
 
 
 def validate_dataframe_schema(df: pd.DataFrame, schema: list[str], name: str = None):
@@ -92,7 +93,7 @@ def merge_in_rover_flag(
     # find all entries that are duplicated AND don't have a Precinct Assigned
     duplicated_df = sorted_df[
         sorted_df.duplicated(subset=VAN_ID_COLUMN, keep=False)
-    ].dropna(subset=POLLING_LOCATION_COLUMN)
+    ].dropna(subset=POLLING_LOCATION_ADDRESS_COLUMN)
 
     # if 'rover' is  NA then add it to the validation dataframe and print them out (this should be empty in theory)
     validation_df = duplicated_df[duplicated_df[ROVER_COLUMN].isna()]
@@ -103,7 +104,7 @@ def merge_in_rover_flag(
 
     # if 'rover' is True AND Polling Location matches print out the double covered Polling Location
     validation_df = duplicated_df[
-        duplicated_df.duplicated(subset=POLLING_LOCATION_COLUMN, keep=False)
+        duplicated_df.duplicated(subset=POLLING_LOCATION_ADDRESS_COLUMN, keep=False)
     ]
     if not validation_df.empty:
         print(
@@ -124,11 +125,11 @@ def find_location_matches(
     :param master_df: Master Dataframe
     :return:
     """
-    locations = lbj_df[POLLING_LOCATION_COLUMN].tolist()
+    locations = lbj_df[POLLING_LOCATION_ADDRESS_COLUMN].tolist()
     if len(locations) != len(set(locations)):
         print(f"WARNING: Some duplicate locations amongst new assignments: {locations}")
 
-    return master_df[master_df[POLLING_LOCATION_COLUMN].isin(locations)].copy()
+    return master_df[master_df[POLLING_LOCATION_ADDRESS_COLUMN].isin(locations)].copy()
 
 
 def rebuild_assignment_map(master_df: pd.DataFrame) -> dict[str, list[str]]:
@@ -141,7 +142,7 @@ def rebuild_assignment_map(master_df: pd.DataFrame) -> dict[str, list[str]]:
     assignment_map = {}
     for _, row in master_df.iterrows():
         row = row.replace({float("NaN"): None})  # type: ignore
-        precinct = row.get(POLLING_LOCATION_COLUMN)
+        precinct = row.get(POLLING_LOCATION_ADDRESS_COLUMN)
         amended = row.get(
             AMENDED_COLUMN
         )  # all (and only) the Placeholders are marked Amended=False
@@ -161,7 +162,7 @@ def add_credentials(
     new_col = []
     for _, row in df.iterrows():
         row = row.replace({float("NaN"): None})  # type: ignore
-        precinct = row.get(POLLING_LOCATION_COLUMN)
+        precinct = row.get(POLLING_LOCATION_ADDRESS_COLUMN)
         if precinct is None:
             new_col.append(None)
         else:
