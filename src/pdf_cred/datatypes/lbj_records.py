@@ -35,7 +35,8 @@ def get_precinct_code(precinct_string: str) -> str:
     :param precinct_string: the raw precinct name
     :return: the precinct code
     """
-    return precinct_string.split("(")[1].split(")")[0]
+    # return precinct_string.split("(")[1].split(")")[0]
+    return precinct_string
 
 
 class LBJObserverRecord(BaseModel):
