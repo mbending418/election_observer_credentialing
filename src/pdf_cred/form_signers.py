@@ -813,12 +813,13 @@ class FormASigner(FormSignerBase):
                         f"Form {self.form_locations.form_name} requires 'precinct' but isn't present for observer record for '{observer.name}'"
                     )
                 text_writer.append(
-                    pos=observer_appointee_field.precinct_or_date_line_1,
+                    pos=observer_appointee_field.precinct_or_date_line_2,
                     text=", ".join(observer.precinct_records[0].precincts),
                     font=self.font,
+                    fontsize=6
                 )
                 text_writer.append(
-                    pos=observer_appointee_field.precinct_or_date_line_2,
+                    pos=observer_appointee_field.precinct_or_date_line_1,
                     text=observer.precinct_records[0].city,
                     font=self.font,
                 )
