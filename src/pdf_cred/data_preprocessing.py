@@ -463,6 +463,7 @@ def certificate_record_generator(
                             0
                         ].date_observation,
                         amended=certificate_record.observers[0].amended,
+                        email=certificate_record.observers[0].email
                     )
                     yield FormRecord(
                         signature_option=certificate_record.signature_option,
