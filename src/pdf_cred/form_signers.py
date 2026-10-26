@@ -989,6 +989,7 @@ class FormBSigner(FormSignerBase):
                 pos=self.form_locations.observer_authorization.precinct,
                 text=f"{'| '.join(precinct_strings)}",
                 font=self.font,
+                fontsize=6.5
             )
         # Add text for "Date of Election"
         text_writer.append(

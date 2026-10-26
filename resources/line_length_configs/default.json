@@ -12,5 +12,5 @@
     "precinct_city": 26,
     "precinct_name": 50,
     "form215A_precinct_line" : 32,
-    "form215B_precinct_line" : 32
+    "form215B_precinct_line" : 80
 }
