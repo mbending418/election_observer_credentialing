@@ -985,12 +985,28 @@ class FormBSigner(FormSignerBase):
                 f"{precinct_record.city} {', '.join(precinct_record.precincts)}"
                 for precinct_record in self.form_record.observers[0].precinct_records
             ]
+            precinct_strings = precinct_strings[0].split(",") # hackery should remove or refactor. will only work for 215B from LBJ
+            font_size=6
+            split = len(precinct_strings)//2
+            first_precincts = precinct_strings[:split]
+            second_precincts = precinct_strings[split:]
+            # line 1
             text_writer.append(
-                pos=self.form_locations.observer_authorization.precinct,
-                text=f"{'| '.join(precinct_strings)}",
+                pos=(self.form_locations.observer_authorization.precinct[0], self.form_locations.observer_authorization.precinct[1]-font_size),
+                text=f"{'|'.join(first_precincts)}",
                 font=self.font,
-                fontsize=6.5
+                fontsize=font_size
             )
+            # line 2
+            if len(second_precincts)>0:
+                text_writer.append(
+                    pos=self.form_locations.observer_authorization.precinct,
+                    text=f"{'|'.join(second_precincts)}",
+                    font=self.font,
+                    fontsize=font_size
+                )
+            else:
+                print(self.form_record.observers[0])
         # Add text for "Date of Election"
         text_writer.append(
             pos=self.form_locations.observer_authorization.date_election,
