@@ -5,12 +5,12 @@
     "county": 17,
     "date_of_election": 10,
     "name_of_contest": 24,
-    "name_of_observer": 27,
+    "name_of_observer": 35,
     "address_of_observer_line_1": 50,
-    "address_of_observer_line_2": 55,
+    "address_of_observer_line_2": 60,
     "date_of_appointment": 10,
     "precinct_city": 26,
-    "precinct_name": 10,
-    "form215A_precinct_line" : 10,
+    "precinct_name": 50,
+    "form215A_precinct_line" : 32,
     "form215B_precinct_line" : 32
 }
