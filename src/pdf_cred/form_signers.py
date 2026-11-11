@@ -816,12 +816,13 @@ class FormASigner(FormSignerBase):
                     pos=observer_appointee_field.precinct_or_date_line_2,
                     text=", ".join(observer.precinct_records[0].precincts),
                     font=self.font,
-                    fontsize=6
+                    fontsize=6,
                 )
                 text_writer.append(
                     pos=observer_appointee_field.precinct_or_date_line_1,
                     text=observer.precinct_records[0].city,
                     font=self.font,
+                    fontsize=6,
                 )
             if self.form_locations.form_name in ["214-a", "216-a"]:
                 # Add text for "Date(s)"
@@ -981,32 +982,43 @@ class FormBSigner(FormSignerBase):
                 raise ValueError(
                     f"Form {self.form_locations.form_name} requires 'precinct' but isn't present for observer: {self.form_record.observers[0].name}"
                 )
-            precinct_strings = [
-                f"{precinct_record.city} {', '.join(precinct_record.precincts)}"
-                for precinct_record in self.form_record.observers[0].precinct_records
-            ]
-            precinct_strings = precinct_strings[0].split(",") # hackery should remove or refactor. will only work for 215B from LBJ
-            font_size=6
-            split = len(precinct_strings)//2
-            first_precincts = precinct_strings[:split]
-            second_precincts = precinct_strings[split:]
-            # line 1
-            text_writer.append(
-                pos=(self.form_locations.observer_authorization.precinct[0], self.form_locations.observer_authorization.precinct[1]-font_size),
-                text=f"{'|'.join(first_precincts)}",
-                font=self.font,
-                fontsize=font_size
+            if len(self.form_record.observers[0].precinct_records) > 1:
+                raise ValueError(
+                    f"Form Record for '{self.form_locations.form_name}' requires a single precinct record: {self.form_record.observers[0].precinct_records}'"
+                )
+            precinct_record_city = (
+                self.form_record.observers[0].precinct_records[0].city
             )
+            precincts = [
+                precinct
+                for precinct in self.form_record.observers[0]
+                .precinct_records[0]
+                .precincts
+            ]
+            font_size = 6
+            split = len(precincts) // 2
+            first_precincts = precincts[:split]
+            second_precincts = precincts[split:]
+            # line 1
+            if len(first_precincts) > 0:
+                text_writer.append(
+                    pos=(
+                        self.form_locations.observer_authorization.precinct[0],
+                        self.form_locations.observer_authorization.precinct[1]
+                        - font_size,
+                    ),
+                    text=f"{precinct_record_city} {','.join(first_precincts)}",
+                    font=self.font,
+                    fontsize=font_size,
+                )
             # line 2
-            if len(second_precincts)>0:
+            if len(second_precincts) > 0:
                 text_writer.append(
                     pos=self.form_locations.observer_authorization.precinct,
-                    text=f"{'|'.join(second_precincts)}",
+                    text=f"{precinct_record_city} {','.join(second_precincts)}",
                     font=self.font,
-                    fontsize=font_size
+                    fontsize=font_size,
                 )
-            else:
-                print(self.form_record.observers[0])
         # Add text for "Date of Election"
         text_writer.append(
             pos=self.form_locations.observer_authorization.date_election,
