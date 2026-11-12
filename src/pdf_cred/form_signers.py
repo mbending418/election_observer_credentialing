@@ -877,6 +877,7 @@ class FormASigner(FormSignerBase):
         :return:
         """
         try:
+            os.makedirs(os.path.split(output_file)[0], exist_ok=True)
             self.validate_signer(exit_on_warning=exit_on_warning)
             self.add_common_fields(date_today=date_today)
 
@@ -1050,6 +1051,7 @@ class FormBSigner(FormSignerBase):
         :return:
         """
         try:
+            os.makedirs(os.path.split(output_file)[0], exist_ok=True)
             if len(self.form_record.observers) != 1:
                 raise ValueError(
                     f"Form B Requires one observer. Got: {len(self.form_record.observers)}"
