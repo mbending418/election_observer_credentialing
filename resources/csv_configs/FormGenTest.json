@@ -1,0 +1,15 @@
+{
+    "date_of_election": "11/03/2026",
+    "signature_option_key": "Signature Block",
+    "observer_name_key": "EnvName",
+    "observer_address_key": ["Address", "Address 2"],
+    "county_name_key": "County",
+    "central_committee_signature_keys": [
+        "Chair Signature",
+        "Secretary Signature"
+    ],
+    "county_or_state_key": "Credentialling State or County",
+    "party_name_key": "Party",
+    "date_observation_key": "Date Start",
+    "date_observation_end_key": "Date Stop"
+}

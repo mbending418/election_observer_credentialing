@@ -1,0 +1,97 @@
+{
+    "form_name": "218-b",
+    "date_today": [
+        250,
+        125
+    ],
+    "single_candidate_signature_field": {
+        "check_box": [
+            157,
+            165
+        ],
+        "candidate_name": [
+            305,
+            165
+        ],
+        "candidate_signature": [
+            200,
+            205,
+            324,
+            225
+        ]
+    },
+    "ballot_committee_signature_field": {
+        "check_box": [
+            154,
+            300
+        ],
+        "committee_stance": [
+            460,
+            300
+        ],
+        "committee_issue" : [
+            290,
+            336
+        ],
+        "committee_name" : [
+            175,
+            373
+        ],
+        "committee_signatures" : [
+            [
+                200,
+                440,
+                324,
+                460
+            ],
+            [
+                370,
+                440,
+                494,
+                460
+            ],
+            [
+                200,
+                474,
+                324,
+                494
+            ],
+            [
+                370,
+                474,
+                494,
+                494
+            ],
+            [
+                200,
+                505,
+                324,
+                525
+            ],
+            [
+                370,
+                505,
+                494,
+                525
+            ]
+        ]
+    },
+    "observer_authorization": {
+        "name": [
+            200,
+            575
+        ],
+        "county": [
+            100,
+            617
+        ],
+        "date_election": [
+            115,
+            725
+        ],
+        "name_of_contest": [
+            50,
+            655
+        ]
+    }
+}

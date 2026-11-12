@@ -1,0 +1,20 @@
+Observer Name,Observer Address,County,Precinct City,Precinct Name,Party,Signature Block,Chair Signature,Secretary Signature,Amended
+John Smith,"1234 Place Ave, Columbus, OH 43085",Franklin,Columbus,1A,Democratic,central_committee,TestSignature.jpg,TestSignature.jpg,No
+Jane Smith,"4321 Avenue Pl, Columbus, OH 43085",Franklin,Columbus,3B,Democratic,central_committee,TestSignature.jpg,TestSignature.jpg,Yes
+Michael Michaelson,"1111 Central Cir, Columbus, OH 43085",Franklin,Columbus,2F,Democratic,central_committee,TestSignature.jpg,TestSignature.jpg,No
+Michael Michaelson,"1111 Central Cir, Columbus, OH 43085",Franklin,Columbus,2E,Democratic,central_committee,TestSignature.jpg,TestSignature.jpg,No
+Michael Michaelson,"1111 Central Cir, Columbus, OH 43085",Franklin,Columbus,1D,Democratic,central_committee,TestSignature.jpg,TestSignature.jpg,No
+Michael Michaelson,"1111 Central Cir, Columbus, OH 43085",Franklin,Columbus,3A,Democratic,central_committee,TestSignature.jpg,TestSignature.jpg,No
+Michael Michaelson,"1111 Central Cir, Columbus, OH 43085",Franklin,Upper Arlington,1A,Democratic,central_committee,TestSignature.jpg,TestSignature.jpg,No
+Michael Michaelson,"1111Central Cir, Columbus, OH 43085 ",Franklin,Upper Arlington,2A,Democratic,central_committee,TestSignature.jpg,TestSignature.jpg,No
+Michael Michaelson,"1111Central Cir, Columbus, OH 43085",Franklin,Upper Arlington,3A,Democratic,central_committee,TestSignature.jpg,TestSignature.jpg,No
+Michael Michaelson,"1111 Central Cir, Columbus, OH 43085",Franklin,Upper Arlington,4B,Democratic,central_committee,TestSignature.jpg,TestSignature.jpg,No
+Michael Michaelson,"1111 Central Cir, Columbus, OH 43085",Franklin,Upper Arlington,4C,Democratic,central_committee,TestSignature.jpg,TestSignature.jpg,No
+Michael Michaelson,"1111 Central Cir, Columbus, OH 43085",Franklin,Upper Arlington,4D,Democratic,central_committee,TestSignature.jpg,TestSignature.jpg,No
+Michael Michaelson,"1111 Central Cir, Columbus, OH 43085",Franklin,Upper Arlington,4E,Democratic,central_committee,TestSignature.jpg,TestSignature.jpg,No
+Michael Michaelson,"1111 Central Cir, Columbus, OH 43085",Franklin,Upper Arlington,5A,Democratic,central_committee,TestSignature.jpg,TestSignature.jpg,Yes
+James Jameson,"2222 Cedar Road, Cleveland Heights,  OH 44118",Cuyahoga,Cleveland,1A,Democratic,central_committee,TestSignature.jpg,TestSignature.jpg,No
+James Jameson,"2222 Cedar Road, Cleveland Heights,  OH 44118",Cuyahoga,Cleveland,1B,Democratic,central_committee,TestSignature.jpg,TestSignature.jpg,No
+James Jameson,"2222 Cedar Road, Cleveland Heights,  OH 44118",Cuyahoga,Cleveland Heights,3D,Democratic,central_committee,TestSignature.jpg,TestSignature.jpg,No
+Some Guy,"54321 Hill Road, The Village of Indian Hill, OH 12345",Hamilton,"The Village of Inidan Hill",1F,Democratic,central_committee,TestSignature.jpg,TestSignature.jpg,No
+ 

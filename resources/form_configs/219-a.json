@@ -1,0 +1,163 @@
+{
+    "form_name": "219-a",
+    "date_today": [
+        230,
+        145
+    ],
+    "central_committee_signature_field": {
+        "check_box": [
+            152,
+            172
+        ],
+        "county_or_state_name": [
+            175,
+            195
+        ],
+        "party_name": [
+            410,
+            195
+        ],
+        "chairperson_signature": [
+            230,
+            235,
+            354,
+            255
+        ],
+        "secretary_signature": [
+            370,
+            235,
+            494,
+            255
+        ]
+    },
+    "candidate_signature_field": {
+        "check_box": [
+            154,
+            302
+        ],
+        "candidate_signatures": [
+            [
+                200,
+                321,
+                324,
+                341
+            ],
+            [
+                370,
+                321,
+                494,
+                341
+            ],
+            [
+                200,
+                345,
+                324,
+                365
+            ],
+            [
+                370,
+                345,
+                494,
+                365
+            ],
+            [
+                200,
+                369,
+                324,
+                389
+            ],
+            [
+                370,
+                369,
+                494,
+                389
+            ]
+        ]
+    },
+    "ballot_committee_signature_field": {
+        "check_box": [
+            154,
+            400
+        ],
+        "committee_stance": [
+            384,
+            400
+        ],
+        "committee_issue" : [
+            290,
+            433
+        ],
+        "committee_name" : [
+            175,
+            463
+        ],
+        "committee_signatures": [
+            [
+                200,
+                515,
+                293,
+                530
+            ],
+            [
+                370,
+                515,
+                463,
+                530
+            ],
+            [
+                200,
+                539,
+                293,
+                554
+            ],
+            [
+                370,
+                539,
+                463,
+                554
+            ],
+            [
+                200,
+                558,
+                293,
+                573
+            ],
+            [
+                370,
+                558,
+                463,
+                573
+            ]
+        ]
+    },
+    "specify_appointment": {
+        "county": [
+            415,
+            600
+        ],
+        "date_election": [
+            250,
+            658
+        ]
+    },
+    "observer_appointees": [
+        {
+            "name": [
+                200,
+                690
+            ],
+            "address_line_1": [
+                200,
+                711
+            ],
+            "address_line_2": [
+                155,
+                732
+            ],
+            "amendment_check_box": [
+                155,
+                752
+            ]
+        }
+    ]
+}

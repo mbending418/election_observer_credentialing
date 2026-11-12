@@ -1,0 +1,46 @@
+{
+    "date_of_election": "11/03/2026",
+    "signature_option_key": "Signature Option",
+    "observer_name_key": "Observer Name",
+    "observer_address_key": ["Observer Address", "Observer Address Line 2"],
+    "county_name_key": "County Name",
+
+    "precinct_city_key":  "Precinct City",
+    "precinct_name_key":  "Precinct Name",
+    "date_observation_key": "Date of Observation",
+    "date_observation_end_key": "Date of Observation End",
+    "amended_key" : "Amended Checkbox",
+    "name_of_contest_key" : "Name of Contest",
+
+    "central_committee_signature_keys": [
+        "Chair Signature",
+        "Secretary Signature"
+    ],
+    "county_or_state_key": "County or State Credentialing Body",
+    "party_name_key": "Party Name",
+
+    "candidate_signature_keys" : [
+	"Candidate Signature 1",
+	"Candidate Signature 2",
+	"Candidate Signature 3",
+	"Candidate Signature 4",
+	"Candidate Signature 5"
+    ],
+
+    "ballot_committee_signature_keys": [
+ 	"Ballot Committee Signature 1",
+	"Ballot Committee Signature 2",
+	"Ballot Committee Signature 3",
+	"Ballot Committee Signature 4",
+	"Ballot Committee Signature 5"
+    ],
+    "ballot_committee_chair_signature_key" : "Ballot Committee Chair Signature",
+    "stance_key" : "Stance",
+    "issue_key" : "Ballot Issue Name",
+    "committee_key": "Ballot Committee Name",
+
+    "single_candidate_signature_key" : "Single Candidate Signature",
+    "candidate_name_key" : "Candidate Name",
+
+    "email_key" : "Observer Email"
+}
